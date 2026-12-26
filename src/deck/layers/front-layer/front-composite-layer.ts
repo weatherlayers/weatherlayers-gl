@@ -135,11 +135,7 @@ export class FrontCompositeLayer<DataT = any, ExtraPropsT extends {} = {}> exten
             ? FrontTypeToColor[FrontType.COLD]
             : FrontTypeToColor[FrontType.WARM])
           : FrontTypeToColor[getType(d.d)],
-        getAngle: d => getType(d.d) === FrontType.STATIONARY
-          ? (d.alternate
-            ? d.direction
-            : d.direction + 180)
-          : d.direction,
+        getAngle: d => d.direction + (getType(d.d) === FrontType.STATIONARY && !d.alternate ? 180 : 0),
         iconAtlas: iconAtlasTexture,
         iconMapping: iconStyle.iconMapping,
         sizeBasis: 'height',
@@ -160,7 +156,6 @@ export class FrontCompositeLayer<DataT = any, ExtraPropsT extends {} = {}> exten
           getText: d => `${d.index}`,
           getSize: DEFAULT_TEXT_SIZE,
           getColor: DEFAULT_TEXT_COLOR,
-          getAngle: 0,
           outlineWidth: DEFAULT_TEXT_OUTLINE_WIDTH,
           outlineColor: DEFAULT_TEXT_OUTLINE_COLOR,
           fontFamily: DEFAULT_TEXT_FONT_FAMILY,

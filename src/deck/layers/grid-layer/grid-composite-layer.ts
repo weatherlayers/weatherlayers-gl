@@ -147,7 +147,6 @@ export class GridCompositeLayer<ExtraPropsT extends {} = {}> extends CompositeLa
           getText: d => textFormatFunction(d.properties.value, unitFormat),
           getSize: textSize,
           getColor: d => paletteScale ? paletteColorToGl(paletteScale(d.properties.value).rgba()) : textColor,
-          getAngle: 0,
           outlineWidth: textOutlineWidth,
           outlineColor: textOutlineColor,
           fontFamily: textFontFamily,
