@@ -70,6 +70,11 @@ export function addBasemapVectorLandLayer(map) {
   }
 }
 
+// layers below land are still pickable, use to ignore picking there
+export function isBasemapVectorLand(map, x, y) {
+  return map.queryRenderedFeatures([x, y], { layers: [BASEMAP_VECTOR_LAND_LAYER_ID] }).length > 0;
+}
+
 export function updateBasemapVectorStyle(map) {
   for (let layer of TEXT_LAYERS) {
     map.setPaintProperty(layer, 'text-color', '#ccc');

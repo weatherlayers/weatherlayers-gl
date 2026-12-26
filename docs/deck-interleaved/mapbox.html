@@ -39,7 +39,7 @@
   <script type="module">
     import { WEATHER_LAYERS_ACCESS_TOKEN, MAPBOX_ACCESS_TOKEN } from '../auth.js';
     import { NO_DATA, initConfig, initGui, isOceanDataset, cssToColor, waitForDeck } from '../config.js';
-    import { BASEMAP_VECTOR_STYLE_URL, BASEMAP_VECTOR_LAYER_BEFORE_ID, BASEMAP_VECTOR_LAND_LAYER_ID, addBasemapVectorLandLayer, updateBasemapVectorStyle } from '../basemap.js';
+    import { BASEMAP_VECTOR_STYLE_URL, BASEMAP_VECTOR_LAYER_BEFORE_ID, BASEMAP_VECTOR_LAND_LAYER_ID, addBasemapVectorLandLayer, isBasemapVectorLand, updateBasemapVectorStyle } from '../basemap.js';
     import { InfoControl } from '../info-control.js';
     import { FpsControl } from '../fps-control.js';
 
@@ -101,7 +101,11 @@
       const tooltipControl = new WeatherLayers.TooltipControl({ followCursor: true });
       deckgl.setProps({
         onLoad: () => deckgl.getCanvas() && tooltipControl.addTo(deckgl.getCanvas().parentElement),
-        onHover: event => tooltipControl.updatePickingInfo(event),
+        onHover: event => {
+          // ocean datasets are drawn below land, hide tooltip there
+          const isHidden = isOceanDataset(config.dataset) && isBasemapVectorLand(map, event.x, event.y);
+          tooltipControl.updatePickingInfo(isHidden ? undefined : event);
+        },
       });
       deckgl.props.onLoad();
 
