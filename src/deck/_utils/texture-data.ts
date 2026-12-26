@@ -37,12 +37,12 @@ function maskData(data: TextureDataArray, nodata: number | null): TextureDataArr
     return data;
   }
 
-  // sea_ice_fraction:
-  // - real nodata: 1.27999997138977
-  // - meta nodata: 1.27999997138977095, parsed in JS as 1.279999971389771
+  // GDAL_NODATA is parsed from text as float64, round it to the data precision to allow for exact comparison
+  // e.g. 1.28 is stored in Float32Array as 1.2799999713897705
+  const typedNodata = data instanceof Float32Array ? Math.fround(nodata) : nodata;
   const maskedData = data.slice(0);
   for (let i = 0; i < maskedData.length; i++) {
-    if (Math.abs(maskedData[i] - nodata) < Number.EPSILON * 2) {
+    if (maskedData[i] === typedNodata) {
       maskedData[i] = NaN;
     }
   }
