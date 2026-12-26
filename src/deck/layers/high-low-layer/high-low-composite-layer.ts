@@ -14,7 +14,7 @@ import {ImageType} from '../../_utils/image-type.js';
 import type {ImageUnscale} from '../../_utils/image-unscale.js';
 import type {UnitFormat} from '../../_utils/unit-format.js';
 import {randomString} from '../../_utils/random-string.js';
-import {isViewportInZoomBounds, getViewportPixelOffset, getViewportAngle} from '../../_utils/viewport.js';
+import {isViewportInZoomBounds} from '../../_utils/viewport.js';
 import {parsePalette, type Palette, type Scale} from '../../_utils/palette.js';
 import {paletteColorToGl} from '../../_utils/color.js';
 import {getHighLowPoints, HighLowType} from './high-low-point.js';
@@ -100,7 +100,6 @@ export class HighLowCompositeLayer<ExtraPropsT extends {} = {}> extends Composit
   };
 
   renderLayers(): LayersList {
-    const {viewport} = this.context;
     const {props, points, minValue, maxValue} = this.state;
     if (!props || !points || typeof minValue !== 'number' || typeof maxValue !== 'number') {
       return [];
@@ -113,12 +112,12 @@ export class HighLowCompositeLayer<ExtraPropsT extends {} = {}> extends Composit
       new TextLayer(this.getSubLayerProps({
         id: 'type',
         data: points,
-        getPixelOffset: [0, -getViewportPixelOffset(viewport, (textSize * 1.2) / 2)],
+        getPixelOffset: [0, -(textSize * 1.2) / 2],
         getPosition: d => d.geometry.coordinates as [number, number] as Position,
         getText: d => d.properties.type,
         getSize: textSize * 1.2,
         getColor: d => paletteScale ? paletteColorToGl(paletteScale(d.properties.value).rgba()) : textColor,
-        getAngle: getViewportAngle(viewport, 0),
+        getAngle: 0,
         outlineWidth: textOutlineWidth,
         outlineColor: textOutlineColor,
         fontFamily: textFontFamily,
@@ -138,12 +137,12 @@ export class HighLowCompositeLayer<ExtraPropsT extends {} = {}> extends Composit
       new TextLayer(this.getSubLayerProps({
         id: 'value',
         data: points,
-        getPixelOffset: [0, getViewportPixelOffset(viewport, (textSize * 1.2) / 2)],
+        getPixelOffset: [0, (textSize * 1.2) / 2],
         getPosition: d => d.geometry.coordinates as [number, number] as Position,
         getText: d => textFormatFunction(d.properties.value, unitFormat),
         getSize: textSize,
         getColor: d => paletteScale ? paletteColorToGl(paletteScale(d.properties.value).rgba()) : textColor,
-        getAngle: getViewportAngle(viewport, 0),
+        getAngle: 0,
         outlineWidth: textOutlineWidth,
         outlineColor: textOutlineColor,
         fontFamily: textFontFamily,

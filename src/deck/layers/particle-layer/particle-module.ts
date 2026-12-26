@@ -1,4 +1,4 @@
-import type {ShaderModule} from '@luma.gl/shadertools';
+import type {ShaderModule} from '@luma.gl/shaders';
 import {sourceCode, tokens} from './particle-module.glsl';
 
 export type ParticleModuleProps = {

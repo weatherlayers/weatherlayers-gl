@@ -1,10 +1,10 @@
-import {COORDINATE_SYSTEM} from '@deck.gl/core';
 import type {Color, LayerProps, DefaultProps, UpdateParameters, LayerContext} from '@deck.gl/core';
 import {LineLayer} from '@deck.gl/layers';
 import type {LineLayerProps, BitmapBoundingBox} from '@deck.gl/layers';
 import type {Buffer, Texture} from '@luma.gl/core';
 import {BufferTransform} from '@luma.gl/engine';
 import {DEFAULT_LINE_WIDTH, DEFAULT_LINE_COLOR, ensureDefaultProps} from '../../_utils/props.js';
+import {ensureWebGLDevice} from '../../_utils/device.js';
 import {ImageInterpolation} from '../../_utils/image-interpolation.js';
 import {ImageType} from '../../_utils/image-type.js';
 import type {ImageUnscale} from '../../_utils/image-unscale.js';
@@ -110,30 +110,34 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
 
     return {
       ...parentShaders,
-      inject: {
-        ...parentShaders.inject,
-        'vs:#decl': (parentShaders.inject?.['vs:#decl'] || '') + `
-          in float instanceOpacities;
-          out float drop;
-          const float DROP_POSITION_Z = -1.;
-        `,
-        'vs:#main-start': (parentShaders.inject?.['vs:#main-start'] || '') + `
-          drop = float(instanceSourcePositions.z == DROP_POSITION_Z || instanceTargetPositions.z == DROP_POSITION_Z);
-        `,
-        'vs:DECKGL_FILTER_COLOR': (parentShaders.inject?.['vs:DECKGL_FILTER_COLOR'] || '') + `
-          color.a = color.a * instanceOpacities;
-        `,
-        'fs:#decl': (parentShaders.inject?.['fs:#decl'] || '') + `
-          in float drop;
-        `,
-        'fs:#main-start': (parentShaders.inject?.['fs:#main-start'] || '') + `
-          if (drop > 0.5) discard;
-        `,
-      },
+      plugins: [...(parentShaders.plugins ?? []), {
+        name: 'particle-line',
+        injections: {
+          'glsl:vs:#decl': `
+            in float instanceOpacities;
+            out float drop;
+            const float DROP_POSITION_Z = -1.;
+          `,
+          'glsl:vs:#main-start': `
+            drop = float(instanceSourcePositions.z == DROP_POSITION_Z || instanceTargetPositions.z == DROP_POSITION_Z);
+          `,
+          'glsl:vs:DECKGL_FILTER_COLOR': `
+            color.a = color.a * instanceOpacities;
+          `,
+          'glsl:fs:#decl': `
+            in float drop;
+          `,
+          'glsl:fs:#main-start': `
+            if (drop > 0.5) discard;
+          `,
+        },
+      }],
     };
   }
 
   initializeState(): void {
+    ensureWebGLDevice(this.context.device);
+
     super.initializeState();
 
     const attributeManager = this.getAttributeManager()!;
@@ -372,7 +376,7 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     // update particle positions and colors age0
     transform.model.shaderInputs.setProps({
       [bitmapModule.name]: {
-        viewportGlobe, bounds, _imageCoordinateSystem: COORDINATE_SYSTEM.LNGLAT,
+        viewportGlobe, bounds, _imageCoordinateSystem: 'lnglat',
       } satisfies BitmapModuleProps,
       [rasterModule.name]: {
         imageTexture: imageTexture ?? createEmptyTextureCached(device),
