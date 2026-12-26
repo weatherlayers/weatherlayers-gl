@@ -4,12 +4,14 @@ import type {Texture} from '@luma.gl/core';
 import type {TextureData} from '../../_utils/texture-data.js';
 import {createTextureCached, createEmptyTextureCached} from '../../_utils/texture.js';
 import {isRepeatBounds} from '../../_utils/bounds.js';
+import {bleedImageCached} from '../../_utils/bleed.js';
 import {ContourBitmapLayer} from './contour-bitmap-layer.js';
 import type {ContourBitmapLayerProps} from './contour-bitmap-layer.js';
 
 type _ContourLayerProps = ContourBitmapLayerProps & {
   image: TextureData | null;
   image2: TextureData | null;
+  imageBleed: number;
 };
 
 export type ContourLayerProps = _ContourLayerProps & LayerProps;
@@ -21,6 +23,7 @@ const defaultProps: DefaultProps<ContourLayerProps> = {
   imageTexture2: undefined,
   image: {type: 'object', value: null}, // object instead of image to allow reading raw data
   image2: {type: 'object', value: null}, // object instead of image to allow reading raw data
+  imageBleed: {type: 'number', value: 0},
 };
 
 export class ContourLayer<ExtraPropsT extends {} = {}> extends CompositeLayer<ExtraPropsT & Required<_ContourLayerProps>> {
@@ -60,7 +63,7 @@ export class ContourLayer<ExtraPropsT extends {} = {}> extends CompositeLayer<Ex
   }
 
   updateState(params: UpdateParameters<this>): void {
-    const {image, image2, imageUnscale, bounds} = params.props;
+    const {image, image2, imageBleed, imageUnscale, bounds} = params.props;
 
     super.updateState(params);
 
@@ -68,12 +71,13 @@ export class ContourLayer<ExtraPropsT extends {} = {}> extends CompositeLayer<Ex
       throw new Error('imageUnscale can be applied to Uint8 data only');
     }
 
-    if (image !== params.oldProps.image || image2 !== params.oldProps.image2) {
+    if (image !== params.oldProps.image || image2 !== params.oldProps.image2 || imageBleed !== params.oldProps.imageBleed) {
       const {device} = this.context;
       const {image, image2} = this.props;
+      const repeat = isRepeatBounds(bounds as GeoJSON.BBox);
   
-      const imageTexture = image ? createTextureCached(device, image, isRepeatBounds(bounds as GeoJSON.BBox)) : null;
-      const imageTexture2 = image2 ? createTextureCached(device, image2, isRepeatBounds(bounds as GeoJSON.BBox)) : null;
+      const imageTexture = image ? createTextureCached(device, bleedImageCached(image, imageBleed, repeat), repeat) : null;
+      const imageTexture2 = image2 ? createTextureCached(device, bleedImageCached(image2, imageBleed, repeat), repeat) : null;
   
       this.setState({imageTexture, imageTexture2});
     }

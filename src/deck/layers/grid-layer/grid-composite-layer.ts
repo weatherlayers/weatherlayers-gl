@@ -8,6 +8,8 @@ import type {TextFormatFunction} from '../../_utils/props.js';
 import {loadTextureData} from '../../_utils/texture-data.js';
 import type {TextureData} from '../../_utils/texture-data.js';
 import {createTextureCached} from '../../_utils/texture.js';
+import {isRepeatBounds} from '../../_utils/bounds.js';
+import {bleedImageCached} from '../../_utils/bleed.js';
 import {ImageInterpolation} from '../../_utils/image-interpolation.js';
 import {ImageType} from '../../_utils/image-type.js';
 import type {ImageUnscale} from '../../_utils/image-unscale.js';
@@ -24,6 +26,7 @@ import {GridStyle, GRID_ICON_STYLES} from './grid-style.js';
 type _GridCompositeLayerProps = CompositeLayerProps & {
   image: TextureData | null;
   image2: TextureData | null;
+  imageBleed: number;
   imageSmoothing: number;
   imageInterpolation: ImageInterpolation;
   imageWeight: number;
@@ -55,6 +58,7 @@ export type GridCompositeLayerProps = _GridCompositeLayerProps & LayerProps;
 const defaultProps: DefaultProps<GridCompositeLayerProps> = {
   image: {type: 'object', value: null}, // object instead of image to allow reading raw data
   image2: {type: 'object', value: null}, // object instead of image to allow reading raw data
+  imageBleed: {type: 'number', value: 0},
   imageSmoothing: {type: 'number', value: 0},
   imageInterpolation: {type: 'object', value: ImageInterpolation.CUBIC},
   imageWeight: {type: 'number', value: 0},
@@ -170,7 +174,7 @@ export class GridCompositeLayer<ExtraPropsT extends {} = {}> extends CompositeLa
   }
 
   updateState(params: UpdateParameters<this>): void {
-    const {image, image2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, style, density, unitFormat, textFormatFunction, textFontFamily, textSize, textColor, textOutlineWidth, textOutlineColor, iconSize, iconColor, palette, visible} = params.props;
+    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, style, density, unitFormat, textFormatFunction, textFontFamily, textSize, textColor, textOutlineWidth, textOutlineColor, iconSize, iconColor, palette, visible} = params.props;
 
     super.updateState(params);
 
@@ -198,6 +202,7 @@ export class GridCompositeLayer<ExtraPropsT extends {} = {}> extends CompositeLa
     if (
       image !== params.oldProps.image ||
       image2 !== params.oldProps.image2 ||
+      imageBleed !== params.oldProps.imageBleed ||
       imageSmoothing !== params.oldProps.imageSmoothing ||
       imageInterpolation !== params.oldProps.imageInterpolation ||
       imageWeight !== params.oldProps.imageWeight ||
@@ -263,13 +268,18 @@ export class GridCompositeLayer<ExtraPropsT extends {} = {}> extends CompositeLa
   }
 
   private _updateFeatures(): void {
-    const {image, image2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, bounds} = ensureDefaultProps(this.props, defaultProps);
+    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, bounds} = ensureDefaultProps(this.props, defaultProps);
     const {positions} = this.state;
     if (!image || !positions) {
       return;
     }
 
-    const imageProperties = {image, image2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue};
+    const repeat = isRepeatBounds(bounds as GeoJSON.BBox);
+    const imageProperties = {
+      image: bleedImageCached(image, imageBleed, repeat),
+      image2: image2 ? bleedImageCached(image2, imageBleed, repeat) : null,
+      imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue,
+    };
     const points = getRasterPoints(imageProperties, bounds as GeoJSON.BBox, positions).features.filter(d => !isNaN(d.properties.value));
 
     this.setState({points});
