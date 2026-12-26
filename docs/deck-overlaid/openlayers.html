@@ -70,7 +70,7 @@
       const element = document.createElement('div');
       element.style.pointerEvents = 'none';
       const deckgl = window.deckgl = new deck.Deck({
-        deviceProps: { type: 'webgl' }, // WeatherLayers GL doesn't support WebGPU
+        deviceProps: { type: 'webgl' },
         parent: element,
         initialViewState: {
           longitude: 30,
