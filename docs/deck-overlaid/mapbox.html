@@ -65,6 +65,7 @@
 
       // overlaid deck.gl
       const deckLayer = new deck.MapboxOverlay({
+        deviceProps: { type: 'webgl' },
         interleaved: false,
         layers: [],
       });

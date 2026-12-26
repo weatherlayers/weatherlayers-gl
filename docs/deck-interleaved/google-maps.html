@@ -63,6 +63,7 @@
 
       // interleaved deck.gl
       const deckLayer = new deck.GoogleMapsOverlay({
+        deviceProps: { type: 'webgl' },
         interleaved: true,
         layers: [],
       });

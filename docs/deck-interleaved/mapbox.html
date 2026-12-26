@@ -66,6 +66,7 @@
 
       // interleaved deck.gl
       const deckLayer = new deck.MapboxOverlay({
+        deviceProps: { type: 'webgl' },
         interleaved: true,
         layers: [],
       });
