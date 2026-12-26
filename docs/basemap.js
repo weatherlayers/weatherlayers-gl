@@ -4,6 +4,7 @@
 export const BASEMAP_RASTER_STYLE_URL = 'https://tiles.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png';
 export const BASEMAP_VECTOR_STYLE_URL = 'https://tiles.basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
 export const BASEMAP_VECTOR_LAYER_BEFORE_ID = 'waterway_label';
+export const BASEMAP_VECTOR_LAND_LAYER_ID = 'earth';
 export const BASEMAP_ATTRIBUTION = '© <a href="https://carto.com/about-carto/" target="_blank" rel="noopener">CARTO</a>, © <a href="http://www.openstreetmap.org/about/" target="_blank">OpenStreetMap</a> contributors';
 
 const TEXT_LAYERS = [
@@ -40,6 +41,24 @@ const LINE_LAYERS = [
 const FILL_LAYERS = [
   'water',
 ];
+
+// the style draws land as background and water above it, add a land layer to allow for placing ocean layers below land
+export function addBasemapVectorLandLayer(map) {
+  // above landuse, because landuse includes marine areas
+  map.addLayer({
+    id: BASEMAP_VECTOR_LAND_LAYER_ID,
+    type: 'fill',
+    source: 'protomaps',
+    'source-layer': 'earth',
+    paint: { 'fill-color': '#0e0e0e' },
+  }, 'waterway');
+
+  // ocean is drawn by background, keep inland water only
+  for (let layer of ['water', 'water_shadow']) {
+    map.setFilter(layer, ['all', ['==', ['geometry-type'], 'Polygon'], ['!=', ['get', 'kind'], 'ocean']]);
+  }
+  map.setPaintProperty('background', 'background-color', '#222');
+}
 
 export function updateBasemapVectorStyle(map) {
   for (let layer of TEXT_LAYERS) {

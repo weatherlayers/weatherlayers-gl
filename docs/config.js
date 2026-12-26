@@ -4,7 +4,14 @@ export const NO_DATA = 'no data';
 
 const DEFAULT_DATASET = 'gfs/wind_10m_above_ground';
 
+// datasets with nodata on land
+const OCEAN_MODELS = /^(cmems_|gfswave|meteofrance_mfwam)/;
+
 const CURRENT_DATETIME = new Date().toISOString();
+
+export function isOceanDataset(dataset) {
+  return OCEAN_MODELS.test(dataset);
+}
 
 export async function initConfig({ datasets, deckgl, webgl2, globe } = {}) {
   const config = {
@@ -18,7 +25,7 @@ export async function initConfig({ datasets, deckgl, webgl2, globe } = {}) {
       datetimeInterpolate: true,
     } : {}),
 
-    imageBleed: 0,
+    imageBleed: 0, // dataset-specific
     imageSmoothing: 0,
     imageInterpolation: deckgl ? WeatherLayers.ImageInterpolation.CUBIC : WeatherLayers.ImageInterpolation.NEAREST,
     imageMinValue: 0, // dataset-specific
