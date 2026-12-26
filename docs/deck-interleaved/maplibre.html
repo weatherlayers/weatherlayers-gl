@@ -39,8 +39,8 @@
     import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.9.1/dist/maplibre-gl.mjs';
 
     import { WEATHER_LAYERS_ACCESS_TOKEN } from '../auth.js';
-    import { NO_DATA, initConfig, initGui, cssToColor, waitForDeck } from '../config.js';
-    import { BASEMAP_VECTOR_STYLE_URL, BASEMAP_VECTOR_LAYER_BEFORE_ID, updateBasemapVectorStyle } from '../basemap.js';
+    import { NO_DATA, initConfig, initGui, isOceanDataset, cssToColor, waitForDeck } from '../config.js';
+    import { BASEMAP_VECTOR_STYLE_URL, BASEMAP_VECTOR_LAYER_BEFORE_ID, BASEMAP_VECTOR_LAND_LAYER_ID, addBasemapVectorLandLayer, updateBasemapVectorStyle } from '../basemap.js';
     import { InfoControl } from '../info-control.js';
     import { FpsControl } from '../fps-control.js';
 
@@ -62,6 +62,7 @@
       });
       await new Promise(resolve => map.once('style.load', resolve));
       updateBasemapVectorStyle(map);
+      addBasemapVectorLandLayer(map);
 
       // interleaved deck.gl
       const deckLayer = new deck.MapLibreOverlay({
@@ -123,7 +124,12 @@
         config.datetimes = datetimes;
         config.datetime = datetime;
 
+        // draw ocean datasets below land
+        const beforeId = isOceanDataset(dataset) ? BASEMAP_VECTOR_LAND_LAYER_ID : BASEMAP_VECTOR_LAYER_BEFORE_ID;
+
         if (forceUpdate) {
+          config.imageBleed = isOceanDataset(dataset) ? 3 : 0;
+
           config.raster.enabled = true;
 
           config.contour.enabled = !!layers?.contourLayer;
@@ -153,6 +159,7 @@
               // data properties
               image,
               image2,
+              imageBleed: config.imageBleed,
               imageSmoothing: config.imageSmoothing,
               imageInterpolation: config.imageInterpolation,
               imageWeight,
@@ -174,13 +181,14 @@
               pickable: true,
               extensions: [new deck.ClipExtension()],
               clipBounds: [-181, -85.051129, 181, 85.051129],
-              beforeId: BASEMAP_VECTOR_LAYER_BEFORE_ID,
+              beforeId,
             }),
             new WeatherLayers.ContourLayer({
               id: 'contour',
               // data properties
               image,
               image2,
+              imageBleed: config.imageBleed,
               imageSmoothing: config.imageSmoothing,
               imageInterpolation: config.imageInterpolation,
               imageWeight,
@@ -199,13 +207,14 @@
               opacity: config.contour.opacity,
               extensions: [new deck.ClipExtension()],
               clipBounds: [-181, -85.051129, 181, 85.051129],
-              beforeId: BASEMAP_VECTOR_LAYER_BEFORE_ID,
+              beforeId,
             }),
             new WeatherLayers.HighLowLayer({
               id: 'highLow',
               // data properties
               image,
               image2,
+              imageBleed: config.imageBleed,
               imageSmoothing: config.imageSmoothing,
               imageInterpolation: config.imageInterpolation,
               imageWeight,
@@ -224,13 +233,14 @@
               textOutlineWidth: config.highLow.textOutlineWidth,
               palette: config.highLow.palette ? palette : null,
               opacity: config.highLow.opacity,
-              beforeId: BASEMAP_VECTOR_LAYER_BEFORE_ID,
+              beforeId,
             }),
             new WeatherLayers.GridLayer({
               id: 'grid',
               // data properties
               image,
               image2,
+              imageBleed: config.imageBleed,
               imageSmoothing: config.imageSmoothing,
               imageInterpolation: config.imageInterpolation,
               imageWeight,
@@ -253,13 +263,14 @@
               iconColor: cssToColor(config.grid.iconColor),
               palette: config.grid.palette ? palette : null,
               opacity: config.grid.opacity,
-              beforeId: BASEMAP_VECTOR_LAYER_BEFORE_ID,
+              beforeId,
             }),
             new WeatherLayers.ParticleLayer({
               id: 'particle',
               // data properties
               image,
               image2,
+              imageBleed: config.imageBleed,
               imageSmoothing: config.imageSmoothing,
               imageInterpolation: config.imageInterpolation,
               imageWeight,
@@ -281,7 +292,7 @@
               animate: config.particle.animate,
               extensions: [new deck.ClipExtension()],
               clipBounds: [-181, -85.051129, 181, 85.051129],
-              beforeId: BASEMAP_VECTOR_LAYER_BEFORE_ID,
+              beforeId,
             }),
           ],
         });

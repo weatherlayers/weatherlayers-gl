@@ -7,6 +7,8 @@ import type {CollisionFilterExtensionProps} from '@deck.gl/extensions';
 import {DEFAULT_TEXT_FORMAT_FUNCTION, DEFAULT_TEXT_FONT_FAMILY, DEFAULT_TEXT_SIZE, DEFAULT_TEXT_COLOR, DEFAULT_TEXT_OUTLINE_WIDTH, DEFAULT_TEXT_OUTLINE_COLOR, ensureDefaultProps} from '../../_utils/props.js';
 import type {TextFormatFunction} from '../../_utils/props.js';
 import type {TextureData} from '../../_utils/texture-data.js';
+import {isRepeatBounds} from '../../_utils/bounds.js';
+import {bleedImageCached} from '../../_utils/bleed.js';
 import {ImageInterpolation} from '../../_utils/image-interpolation.js';
 import {ImageType} from '../../_utils/image-type.js';
 import type {ImageUnscale} from '../../_utils/image-unscale.js';
@@ -31,6 +33,7 @@ function getHighLowPointCollisionPriority(highLowPoint: GeoJSON.Feature<GeoJSON.
 type _HighLowCompositeLayerProps = CompositeLayerProps & {
   image: TextureData | null;
   image2: TextureData | null;
+  imageBleed: number;
   imageSmoothing: number;
   imageInterpolation: ImageInterpolation;
   imageWeight: number;
@@ -59,6 +62,7 @@ export type HighLowCompositeLayerProps = _HighLowCompositeLayerProps & LayerProp
 const defaultProps: DefaultProps<HighLowCompositeLayerProps> = {
   image: {type: 'object', value: null}, // object instead of image to allow reading raw data
   image2: {type: 'object', value: null}, // object instead of image to allow reading raw data
+  imageBleed: {type: 'number', value: 0},
   imageSmoothing: {type: 'number', value: 0},
   imageInterpolation: {type: 'object', value: ImageInterpolation.CUBIC},
   imageWeight: {type: 'number', value: 0},
@@ -166,7 +170,7 @@ export class HighLowCompositeLayer<ExtraPropsT extends {} = {}> extends Composit
   }
 
   updateState(params: UpdateParameters<this>): void {
-    const {image, image2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, radius, unitFormat, textFormatFunction, textFontFamily, textSize, textColor, textOutlineWidth, textOutlineColor, palette, visible} = params.props;
+    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, radius, unitFormat, textFormatFunction, textFontFamily, textSize, textColor, textOutlineWidth, textOutlineColor, palette, visible} = params.props;
 
     super.updateState(params);
 
@@ -182,6 +186,7 @@ export class HighLowCompositeLayer<ExtraPropsT extends {} = {}> extends Composit
     if (
       image !== params.oldProps.image ||
       image2 !== params.oldProps.image2 ||
+      imageBleed !== params.oldProps.imageBleed ||
       imageSmoothing !== params.oldProps.imageSmoothing ||
       imageInterpolation !== params.oldProps.imageInterpolation ||
       imageWeight !== params.oldProps.imageWeight ||
@@ -215,7 +220,7 @@ export class HighLowCompositeLayer<ExtraPropsT extends {} = {}> extends Composit
   }
 
   private async _updateFeatures(): Promise<void> {
-    const {image, image2, imageSmoothing, imageInterpolation, imageType, imageUnscale, imageMinValue, imageMaxValue, imageWeight, bounds, radius} = ensureDefaultProps(this.props, defaultProps);
+    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageType, imageUnscale, imageMinValue, imageMaxValue, imageWeight, bounds, radius} = ensureDefaultProps(this.props, defaultProps);
     if (!image) {
       return;
     }
@@ -223,7 +228,12 @@ export class HighLowCompositeLayer<ExtraPropsT extends {} = {}> extends Composit
     const requestId = randomString();
     this.state.requestId = requestId;
 
-    const imageProperties = {image, image2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue};
+    const repeat = isRepeatBounds(bounds as GeoJSON.BBox);
+    const imageProperties = {
+      image: bleedImageCached(image, imageBleed, repeat),
+      image2: image2 ? bleedImageCached(image2, imageBleed, repeat) : null,
+      imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue,
+    };
     const points = (await getHighLowPoints(imageProperties, bounds as GeoJSON.BBox, radius)).features;
 
     // discard displaying obsolete points

@@ -15,7 +15,7 @@
   <title>WeatherLayers</title>
   <link href="https://weatherlayers.com/assets/logo.png" rel="icon" type="image/png">
   <script src="https://unpkg.com/stats.js@0.17.0/build/stats.min.js"></script>
-  <link href="https://unpkg.com//dist/maplibre-gl.css" rel="stylesheet" />
+  <link href="https://unpkg.com/maplibre-gl@6.9.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/deck.gl@9.4.2/dist/dist.dev.js"></script>
   <script src="https://unpkg.com/geotiff@3.0.5/dist-browser/geotiff.js"></script>
   <script src="../../dist/weatherlayers-client.umd.min.js"></script>
@@ -39,8 +39,8 @@
     import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.9.1/dist/maplibre-gl.mjs';
 
     import { WEATHER_LAYERS_ACCESS_TOKEN } from '../auth.js';
-    import { NO_DATA, initConfig, initGui, cssToColor, waitForDeck } from '../config.js';
-    import { BASEMAP_VECTOR_STYLE_URL, BASEMAP_VECTOR_LAYER_BEFORE_ID, updateBasemapVectorStyle } from '../basemap.js';
+    import { NO_DATA, initConfig, initGui, isOceanDataset, cssToColor, waitForDeck } from '../config.js';
+    import { BASEMAP_VECTOR_STYLE_URL, BASEMAP_VECTOR_LAYER_BEFORE_ID, BASEMAP_VECTOR_LAND_LAYER_ID, addBasemapVectorLandLayer, updateBasemapVectorStyle } from '../basemap.js';
     import { InfoControl } from '../info-control.js';
     import { FpsControl } from '../fps-control.js';
 
@@ -62,6 +62,7 @@
       });
       await new Promise(resolve => map.once('style.load', resolve));
       updateBasemapVectorStyle(map);
+      addBasemapVectorLandLayer(map);
       map.setProjection({ type: 'globe' });
 
       // interleaved deck.gl
@@ -130,7 +131,12 @@
         config.datetimes = datetimes;
         config.datetime = datetime;
 
+        // draw ocean datasets below land
+        const beforeId = isOceanDataset(dataset) ? BASEMAP_VECTOR_LAND_LAYER_ID : BASEMAP_VECTOR_LAYER_BEFORE_ID;
+
         if (forceUpdate) {
+          config.imageBleed = isOceanDataset(dataset) ? 3 : 0;
+
           config.raster.enabled = true;
 
           config.contour.enabled = !!layers?.contourLayer;
@@ -160,6 +166,7 @@
               // data properties
               image,
               image2,
+              imageBleed: config.imageBleed,
               imageSmoothing: config.imageSmoothing,
               imageInterpolation: config.imageInterpolation,
               imageWeight,
@@ -179,13 +186,14 @@
               gridColor: cssToColor(config.raster.gridColor),
               opacity: config.raster.opacity,
               pickable: true,
-              beforeId: BASEMAP_VECTOR_LAYER_BEFORE_ID,
+              beforeId,
             }),
             new WeatherLayers.ContourLayer({
               id: 'contour',
               // data properties
               image,
               image2,
+              imageBleed: config.imageBleed,
               imageSmoothing: config.imageSmoothing,
               imageInterpolation: config.imageInterpolation,
               imageWeight,
@@ -202,13 +210,14 @@
               color: cssToColor(config.contour.color),
               palette: config.contour.palette ? palette : null,
               opacity: config.contour.opacity,
-              beforeId: BASEMAP_VECTOR_LAYER_BEFORE_ID,
+              beforeId,
             }),
             new WeatherLayers.HighLowLayer({
               id: 'highLow',
               // data properties
               image,
               image2,
+              imageBleed: config.imageBleed,
               imageSmoothing: config.imageSmoothing,
               imageInterpolation: config.imageInterpolation,
               imageWeight,
@@ -227,13 +236,14 @@
               textOutlineWidth: config.highLow.textOutlineWidth,
               palette: config.highLow.palette ? palette : null,
               opacity: config.highLow.opacity,
-              beforeId: BASEMAP_VECTOR_LAYER_BEFORE_ID,
+              beforeId,
             }),
             new WeatherLayers.GridLayer({
               id: 'grid',
               // data properties
               image,
               image2,
+              imageBleed: config.imageBleed,
               imageSmoothing: config.imageSmoothing,
               imageInterpolation: config.imageInterpolation,
               imageWeight,
@@ -256,13 +266,14 @@
               iconColor: cssToColor(config.grid.iconColor),
               palette: config.grid.palette ? palette : null,
               opacity: config.grid.opacity,
-              beforeId: BASEMAP_VECTOR_LAYER_BEFORE_ID,
+              beforeId,
             }),
             new WeatherLayers.ParticleLayer({
               id: 'particle',
               // data properties
               image,
               image2,
+              imageBleed: config.imageBleed,
               imageSmoothing: config.imageSmoothing,
               imageInterpolation: config.imageInterpolation,
               imageWeight,
@@ -282,7 +293,7 @@
               palette: config.particle.palette ? palette : null,
               opacity: config.particle.opacity,
               animate: config.particle.animate,
-              beforeId: BASEMAP_VECTOR_LAYER_BEFORE_ID,
+              beforeId,
             }),
           ],
         });
