@@ -43,8 +43,19 @@ const FILL_LAYERS = [
 ];
 
 // the style draws land as background and water above it, add a land layer to allow for placing ocean layers below land
+// resulting order: landuse, ocean, (ocean layers), land, borders, inland water, roads, labels
 export function addBasemapVectorLandLayer(map) {
+  const oceanFilter = ['==', ['get', 'kind'], 'ocean'];
+
   // above landuse, because landuse includes marine areas
+  map.addLayer({
+    id: 'ocean',
+    type: 'fill',
+    source: 'protomaps',
+    'source-layer': 'water',
+    filter: ['all', ['==', ['geometry-type'], 'Polygon'], oceanFilter],
+    paint: { 'fill-color': '#222' },
+  }, 'waterway');
   map.addLayer({
     id: BASEMAP_VECTOR_LAND_LAYER_ID,
     type: 'fill',
@@ -53,11 +64,10 @@ export function addBasemapVectorLandLayer(map) {
     paint: { 'fill-color': '#0e0e0e' },
   }, 'waterway');
 
-  // ocean is drawn by background, keep inland water only
+  // keep inland water only
   for (let layer of ['water', 'water_shadow']) {
-    map.setFilter(layer, ['all', ['==', ['geometry-type'], 'Polygon'], ['!=', ['get', 'kind'], 'ocean']]);
+    map.setFilter(layer, ['all', ['==', ['geometry-type'], 'Polygon'], ['!', oceanFilter]]);
   }
-  map.setPaintProperty('background', 'background-color', '#222');
 }
 
 export function updateBasemapVectorStyle(map) {
