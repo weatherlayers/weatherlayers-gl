@@ -72,6 +72,7 @@
 
       // interleaved deck.gl
       const deckLayer = new DeckLayer({
+        'deck.deviceProps': { type: 'webgl' },
         'deck.layers': [],
       });
       map.add(deckLayer);

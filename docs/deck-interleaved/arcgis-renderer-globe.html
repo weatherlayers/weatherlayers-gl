@@ -84,6 +84,7 @@
 
       // interleaved deck.gl
       const deckRenderer = new DeckRenderer(view, {
+        deviceProps: { type: 'webgl' },
         layers: [],
       });
       externalRenderers.add(view, deckRenderer);
