@@ -6,10 +6,14 @@ vec4 getPixel(sampler2D image, vec2 imageDownscaleResolution, bool isRepeatBound
     uv.x = fract(uv.x);
   }
 
+  ivec2 imageResolution = textureSize(image, 0);
+  vec2 position = uv * vec2(imageResolution);
+
   // with odd imageSmoothing, positions are exactly between pixels, small epsilon avoids picking a random side by rounding errors
-  ivec2 imageSize = textureSize(image, 0);
-  ivec2 texel = ivec2(floor(uv * vec2(imageSize) + 1. / 512.));
-  return texelFetch(image, clamp(texel, ivec2(0), imageSize - 1), 0);
+  position += 1. / 512.;
+
+  ivec2 pixelPosition = clamp(ivec2(floor(position)), ivec2(0), imageResolution - 1);
+  return texelFetch(image, pixelPosition, 0);
 }
 
 // cubic B-spline

@@ -14,12 +14,17 @@ function getPixel(image: TextureData, imageDownscaleResolution: ImageDownscaleRe
     uvX = frac(uvX);
   }
 
-  // with odd imageSmoothing, positions are exactly between pixels, small epsilon avoids picking a random side by rounding errors
-  const x = Math.max(0, Math.min(width - 1, Math.floor(uvX * width + 1 / 512)));
-  const y = Math.max(0, Math.min(height - 1, Math.floor(uvY * height + 1 / 512)));
+  let positionX = uvX * width;
+  let positionY = uvY * height;
 
+  // with odd imageSmoothing, positions are exactly between pixels, small epsilon avoids picking a random side by rounding errors
+  positionX += 1 / 512;
+  positionY += 1 / 512;
+
+  const pixelPositionX = Math.max(0, Math.min(width - 1, Math.floor(positionX)));
+  const pixelPositionY = Math.max(0, Math.min(height - 1, Math.floor(positionY)));
   return new Array(bandsCount).fill(undefined).map((_, band) => {
-    return data[(x + y * width) * bandsCount + band];
+    return data[(pixelPositionX + pixelPositionY * width) * bandsCount + band];
   });
 }
 
