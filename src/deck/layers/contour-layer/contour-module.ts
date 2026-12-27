@@ -7,9 +7,13 @@ export type ContourModuleProps = {
   width: number;
 };
 
-type ContourModuleUniforms = {[key: string]: any};
+type ContourModuleUniforms = {
+  interval: number;
+  majorInterval: number;
+  width: number;
+};
 
-function getUniforms(props: Partial<ContourModuleProps> = {}): ContourModuleUniforms {
+function getUniforms(props: Partial<ContourModuleProps> = {}): Partial<ContourModuleUniforms> {
   return {
     interval: props.interval,
     majorInterval: props.majorInterval,
@@ -27,4 +31,4 @@ export const contourModule = {
     width: 'f32',
   },
   getUniforms,
-} as const satisfies ShaderModule<ContourModuleProps, ContourModuleUniforms>;
+} as const satisfies ShaderModule<ContourModuleProps, ContourModuleUniforms, {}>;

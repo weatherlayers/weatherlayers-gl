@@ -13,7 +13,12 @@ export type BitmapModuleProps = {
   transparentColor?: Color | null;
 };
 
-type BitmapModuleUniforms = {[key: string]: any};
+type BitmapModuleUniforms = {
+  bounds: [number, number, number, number];
+  isRepeatBounds: number;
+  coordinateConversion: number;
+  transparentColor: [number, number, number, number];
+};
 
 function isRectangularBounds(bounds: BitmapBoundingBox): bounds is [number, number, number, number] {
   return Number.isFinite(bounds[0]);
@@ -63,7 +68,7 @@ function _getCoordinateUniforms(props: Partial<BitmapModuleProps> = {}): {coordi
   return {coordinateConversion: 0, bounds}; // bounds are used by particle layer in globe
 }
 
-function getUniforms(props: Partial<BitmapModuleProps> = {}): BitmapModuleUniforms {
+function getUniforms(props: Partial<BitmapModuleProps> = {}): Partial<BitmapModuleUniforms> {
   const {bounds, coordinateConversion} = _getCoordinateUniforms(props);
 
   return {
@@ -85,4 +90,4 @@ export const bitmapModule = {
     transparentColor: 'vec4<f32>',
   },
   getUniforms,
-} as const satisfies ShaderModule<BitmapModuleProps, BitmapModuleUniforms>;
+} as const satisfies ShaderModule<BitmapModuleProps, BitmapModuleUniforms, {}>;

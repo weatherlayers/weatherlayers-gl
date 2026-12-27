@@ -24,9 +24,29 @@ export type RasterModuleProps = {
   gridColor?: Color | null;
 };
 
-type RasterModuleUniforms = {[key: string]: any};
+type RasterModuleUniforms = {
+  imageResolution: [number, number];
+  imageSmoothing: number;
+  imageInterpolation: number;
+  imageWeight: number;
+  imageType: number;
+  imageUnscale: [number, number];
+  imageMinValue: number;
+  imageMaxValue: number;
+  borderEnabled: number;
+  borderWidth: number;
+  borderColor: [number, number, number, number];
+  gridEnabled: number;
+  gridSize: number;
+  gridColor: [number, number, number, number];
+};
 
-function getUniforms(props: Partial<RasterModuleProps> = {}): RasterModuleUniforms {
+type RasterModuleBindings = {
+  imageTexture: Texture;
+  imageTexture2: Texture;
+};
+
+function getUniforms(props: Partial<RasterModuleProps> = {}): Partial<RasterModuleUniforms & RasterModuleBindings> {
   return {
     imageTexture: props.imageTexture,
     imageTexture2: props.imageTexture2,
@@ -68,4 +88,4 @@ export const rasterModule = {
     gridColor: 'vec4<f32>',
   },
   getUniforms,
-} as const satisfies ShaderModule<RasterModuleProps, RasterModuleUniforms>;
+} as const satisfies ShaderModule<RasterModuleProps, RasterModuleUniforms, RasterModuleBindings>;
