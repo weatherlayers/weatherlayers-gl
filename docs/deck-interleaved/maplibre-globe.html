@@ -69,6 +69,7 @@
       const deckLayer = new deck.MapLibreOverlay({
         deviceProps: { type: 'webgl' },
         interleaved: true,
+        views: new deck.GlobeView({ id: 'maplibre', resolution: 72 }),
         layers: [],
       });
       map.addControl(deckLayer);
