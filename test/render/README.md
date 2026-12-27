@@ -1,0 +1,26 @@
+# Render tests
+
+Layers are rendered in headless Chromium and compared with images in `golden-images`. The setup is adapted from [deck.gl render tests](https://github.com/visgl/deck.gl/tree/master/test/render), with [Vitest browser mode](https://vitest.dev/guide/browser/), Playwright and pixelmatch.
+
+Install the browser, needed only once:
+
+```
+npx playwright install chromium
+```
+
+Run all tests, or a single file:
+
+```
+npm run test-render
+npm run test-render -- raster
+```
+
+A test fails if less than 99% of the drawn pixels match. The rendered image and the difference are saved as `golden-images/*-fail.png` and `golden-images/*-diff.png`.
+
+If the change is expected, update the golden images and check them before committing:
+
+```
+npm run test-render -- -u
+```
+
+Software rendering is used, so that the images don't depend on GPU. Bugs specific to a GPU are not covered, test them on a real device.
