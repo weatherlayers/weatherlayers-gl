@@ -125,6 +125,12 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
           'glsl:vs:#main-start': /* glsl */ `
             drop = float(isDropped(instanceSourcePositions64Low.xy) || isDropped(instanceTargetPositions64Low.xy));
           `,
+          'glsl:vs:#main-end': /* glsl */ `
+            if (drop > 0.5) {
+              // skip dropped lines before rasterization, they can be long because of randomized positions
+              gl_Position = vec4(0.);
+            }
+          `,
           'glsl:vs:DECKGL_FILTER_COLOR': /* glsl */ `
             int particleAge = gl_InstanceID / int(particle.numParticles);
             color.a = color.a * (1. - float(particleAge) / particle.maxAge);
