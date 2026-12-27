@@ -9,12 +9,19 @@ precision highp float;
 @include "../../_utils/pixel-value.glsl"
 
 in vec3 sourcePosition;
+in vec3 sourcePosition64Low;
 in vec4 sourceColor;
 out vec3 targetPosition;
+out vec3 targetPosition64Low;
 out vec4 targetColor;
 
 const float DROP_POSITION_Z = -1.;
 const vec4 HIDE_COLOR = vec4(0);
+
+// Float32 is not precise enough for small particle movements in high zoom levels, positions are split to high and low part
+// - high part is a multiple of POSITION_STEP, so that adding and wrapping multiples of POSITION_STEP up to 512 is exact in Float32
+// - low part is in [0, POSITION_STEP)
+const float POSITION_STEP = 1. / 32768.; // degrees, ~3 m
 
 const float _EARTH_RADIUS = 6370972.0; // meters
 
@@ -75,7 +82,7 @@ vec2 randPointToPosition(vec2 point) {
   }
 }
 
-vec2 movePositionBySpeed(vec2 position, vec2 speed) {
+vec2 getPositionOffsetBySpeed(vec2 position, vec2 speed) {
   // float dist = sqrt(speed.x * speed.x + speed.y + speed.y) * 10000.;
   // float bearing = degrees(-atan2(speed.y, speed.x));
   // targetPosition.xy = destinationPoint(position.xy, dist, bearing);
@@ -88,7 +95,7 @@ vec2 movePositionBySpeed(vec2 position, vec2 speed) {
     offset = vec2(speed.x, speed.y * distortion); // slower latitude
   }
 
-  return position + offset;
+  return offset;
 }
 
 bool isPositionInBounds(vec2 position, vec4 bounds) {
@@ -106,6 +113,8 @@ void main() {
   float particleIndex = mod(float(gl_VertexID), particle.numParticles);
   float particleAge = floor(float(gl_VertexID) / particle.numParticles);
 
+  targetPosition64Low = sourcePosition64Low;
+
   // update particles age0
   // older particles age1-age(N-1) are copied with buffer.copyData
   if (particleAge > 0.) {
@@ -117,8 +126,8 @@ void main() {
     vec2 particleSeed = vec2(particleIndex * particle.seed / particle.numParticles);
     vec2 point = randPoint(particleSeed);
     vec2 position = randPointToPosition(point);
-    targetPosition.xy = position;
-    targetPosition.x = wrapLongitude(targetPosition.x);
+    targetPosition.xy = floor(vec2(wrapLongitude(position.x), position.y) / POSITION_STEP) * POSITION_STEP;
+    targetPosition64Low = vec3(randPoint(particleSeed + 3.7) * POSITION_STEP, 0.);
     targetColor = HIDE_COLOR;
     return;
   }
@@ -146,7 +155,7 @@ void main() {
     return;
   }
 
-  vec2 uv = getUV(sourcePosition.xy); // imageTexture is in COORDINATE_SYSTEM.LNGLAT, no coordinate conversion needed
+  vec2 uv = getUV(sourcePosition.xy + sourcePosition64Low.xy); // imageTexture is in COORDINATE_SYSTEM.LNGLAT, no coordinate conversion needed
   vec4 pixel = getPixelSmoothInterpolate(imageTexture, imageTexture2, raster.imageResolution, raster.imageSmoothing, raster.imageInterpolation, raster.imageWeight, bitmap2.isRepeatBounds, uv);
   if (!hasPixelValue(pixel, raster.imageUnscale)) {
     // drop nodata
@@ -168,8 +177,11 @@ void main() {
 
   // update position
   vec2 speed = getPixelVectorValue(pixel, raster.imageType, raster.imageUnscale) * particle.speedFactor;
-  targetPosition.xy = movePositionBySpeed(sourcePosition.xy, speed);
+  vec2 positionLow = sourcePosition64Low.xy + getPositionOffsetBySpeed(sourcePosition.xy, speed);
+  vec2 positionCarry = floor(positionLow / POSITION_STEP) * POSITION_STEP;
+  targetPosition.xy = sourcePosition.xy + positionCarry;
   targetPosition.x = wrapLongitude(targetPosition.x);
+  targetPosition64Low = vec3(positionLow - positionCarry, 0.);
 
   // update color
   targetColor = sourceColor; // dummy use so that sourceColor attribute is detected by shader layout introspection in WEBGLRenderPipeline
