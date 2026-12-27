@@ -10,10 +10,10 @@ export type ParticleModuleProps = {
 
   numParticles: number;
   maxAge: number;
-  speedFactor: number;
+  speedFactor?: number;
 
-  time: number;
-  seed: number;
+  time?: number;
+  seed?: number;
 };
 
 type ParticleModuleUniforms = {[K in keyof typeof tokens]: any};
@@ -28,10 +28,10 @@ function getUniforms(props: Partial<ParticleModuleProps> = {}): ParticleModuleUn
 
     [tokens['numParticles'] ?? 'numParticles']: props.numParticles,
     [tokens['maxAge'] ?? 'maxAge']: props.maxAge,
-    [tokens['speedFactor'] ?? 'speedFactor']: props.speedFactor,
+    [tokens['speedFactor'] ?? 'speedFactor']: props.speedFactor ?? 0,
 
-    [tokens['time'] ?? 'time']: props.time,
-    [tokens['seed'] ?? 'seed']: props.seed,
+    [tokens['time'] ?? 'time']: props.time ?? 0,
+    [tokens['seed'] ?? 'seed']: props.seed ?? 0,
   };
 }
 
@@ -55,3 +55,6 @@ export const particleModule = {
   },
   getUniforms,
 } as const satisfies ShaderModule<ParticleModuleProps, ParticleModuleUniforms>;
+
+export const numParticlesToken = tokens['numParticles'] ?? 'numParticles';
+export const maxAgeToken = tokens['maxAge'] ?? 'maxAge';
