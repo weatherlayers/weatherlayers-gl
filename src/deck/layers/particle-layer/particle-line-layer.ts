@@ -120,10 +120,9 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
           'glsl:vs:#decl': `
             in float instanceOpacities;
             out float drop;
-            const float DROP_POSITION_Z = -1.;
           `,
           'glsl:vs:#main-start': `
-            drop = float(instanceSourcePositions.z == DROP_POSITION_Z || instanceTargetPositions.z == DROP_POSITION_Z);
+            drop = float(instanceSourcePositions64Low.x < 0. || instanceTargetPositions64Low.x < 0.); // see DROP_POSITION_LOW_X
           `,
           'glsl:vs:DECKGL_FILTER_COLOR': `
             color.a = color.a * instanceOpacities;
@@ -148,22 +147,22 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     attributeManager.remove(['instanceSourcePositions', 'instanceSourcePositions64Low', 'instanceTargetPositions', 'instanceTargetPositions64Low', 'instanceColors', 'instanceWidths']);
     attributeManager.addInstanced({
       instanceSourcePositions: {
-        size: 3,
+        size: 2,
         type: 'float32',
         noAlloc: true,
       },
       instanceSourcePositions64Low: {
-        size: 3,
+        size: 2,
         type: 'float32',
         noAlloc: true,
       },
       instanceTargetPositions: {
-        size: 3,
+        size: 2,
         type: 'float32',
         noAlloc: true,
       },
       instanceTargetPositions64Low: {
-        size: 3,
+        size: 2,
         type: 'float32',
         noAlloc: true,
       },
@@ -274,10 +273,10 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     // |pos0,pos1,pos2,...,pos(N-1)|pos0,pos1,pos2,...,pos(N-1)|pos0,pos1,pos2,...,pos(N-1)|...|pos0,pos1,pos2,...,pos(N-1)|
     const numInstances = currentNumParticles * maxAge;
     const numAgedInstances = currentNumParticles * (maxAge - 1);
-    const sourcePositions = device.createBuffer(new Float32Array(numInstances * 3));
-    const targetPositions = device.createBuffer(new Float32Array(numInstances * 3));
-    const sourcePositions64Low = device.createBuffer(new Float32Array(numInstances * 3));
-    const targetPositions64Low = device.createBuffer(new Float32Array(numInstances * 3));
+    const sourcePositions = device.createBuffer(new Float32Array(numInstances * 2));
+    const targetPositions = device.createBuffer(new Float32Array(numInstances * 2));
+    const sourcePositions64Low = device.createBuffer(new Float32Array(numInstances * 2));
+    const targetPositions64Low = device.createBuffer(new Float32Array(numInstances * 2));
     const sourceColors = device.createBuffer(new Float32Array(numInstances * 4));
     const targetColors = device.createBuffer(new Float32Array(numInstances * 4));
     const opacities = device.createBuffer(new Float32Array(new Array(numInstances).fill(undefined).map((_, i) => {
@@ -297,8 +296,8 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
         [SOURCE_COLOR]: sourceColors,
       },
       bufferLayout: [
-        {name: SOURCE_POSITION, format: 'float32x3'},
-        {name: SOURCE_POSITION_64LOW, format: 'float32x3'},
+        {name: SOURCE_POSITION, format: 'float32x2'},
+        {name: SOURCE_POSITION_64LOW, format: 'float32x2'},
         {name: SOURCE_COLOR, format: 'float32x4'}, // unorm8x4?
       ],
 
@@ -366,15 +365,15 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
       sourceBuffer: sourcePositions,
       sourceOffset: 0,
       destinationBuffer: targetPositions,
-      destinationOffset: currentNumParticles * Float32Array.BYTES_PER_ELEMENT * 3,
-      size: numAgedInstances * Float32Array.BYTES_PER_ELEMENT * 3,
+      destinationOffset: currentNumParticles * Float32Array.BYTES_PER_ELEMENT * 2,
+      size: numAgedInstances * Float32Array.BYTES_PER_ELEMENT * 2,
     });
     commandEncoder.copyBufferToBuffer({
       sourceBuffer: sourcePositions64Low,
       sourceOffset: 0,
       destinationBuffer: targetPositions64Low,
-      destinationOffset: currentNumParticles * Float32Array.BYTES_PER_ELEMENT * 3,
-      size: numAgedInstances * Float32Array.BYTES_PER_ELEMENT * 3,
+      destinationOffset: currentNumParticles * Float32Array.BYTES_PER_ELEMENT * 2,
+      size: numAgedInstances * Float32Array.BYTES_PER_ELEMENT * 2,
     });
 
     // update particle colors age1-age(N-1)
@@ -424,8 +423,8 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
 
     // debug logging position buffer content
     // console.log(
-    //   new Float32Array(sourcePositions.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 3).buffer),
-    //   new Float32Array(targetPositions.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 3).buffer),
+    //   new Float32Array(sourcePositions.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 2).buffer),
+    //   new Float32Array(targetPositions.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 2).buffer),
     //   new Float32Array(sourceColors.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 4).buffer),
     //   new Float32Array(targetColors.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 4).buffer)
     // );
@@ -471,10 +470,10 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
       return;
     }
 
-    sourcePositions.write(new Float32Array(numInstances * 3));
-    targetPositions.write(new Float32Array(numInstances * 3));
-    sourcePositions64Low.write(new Float32Array(numInstances * 3));
-    targetPositions64Low.write(new Float32Array(numInstances * 3));
+    sourcePositions.write(new Float32Array(numInstances * 2));
+    targetPositions.write(new Float32Array(numInstances * 2));
+    sourcePositions64Low.write(new Float32Array(numInstances * 2));
+    targetPositions64Low.write(new Float32Array(numInstances * 2));
     sourceColors.write(new Float32Array(numInstances * 4));
     targetColors.write(new Float32Array(numInstances * 4));
   }
