@@ -51,6 +51,7 @@ export default function Maplibre() {
         latitude: 7,
         zoom: 1.5,
       }}
+      maxZoom={18}
       projection={'globe'}
       onLoad={e => updateBasemapVectorStyle(e.target)}
     >

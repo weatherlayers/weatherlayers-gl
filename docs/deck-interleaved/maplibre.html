@@ -59,6 +59,7 @@
         style: BASEMAP_VECTOR_STYLE_URL,
         center: [30, 10],
         zoom: 1,
+        maxZoom: 18,
       });
       await new Promise(resolve => map.once('style.load', resolve));
       updateBasemapVectorStyle(map);

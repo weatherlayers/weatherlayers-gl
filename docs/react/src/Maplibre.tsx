@@ -52,6 +52,7 @@ export default function Maplibre() {
         latitude: 10,
         zoom: 0,
       }}
+      maxZoom={18}
       onLoad={e => updateBasemapVectorStyle(e.target)}
     >
       <DeckGLOverlay
