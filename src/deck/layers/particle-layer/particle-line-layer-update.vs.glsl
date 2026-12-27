@@ -10,7 +10,6 @@ precision highp float;
 
 in vec2 sourcePosition;
 in vec2 sourcePosition64Low;
-in vec4 sourceColor;
 out vec2 targetPosition;
 out vec2 targetPosition64Low;
 flat out uint targetColor; // unorm8x4
@@ -203,6 +202,5 @@ void main() {
   setTargetPosition(sourcePosition, sourcePosition64Low + getPositionOffsetBySpeed(sourcePosition, speed));
 
   // update color
-  targetColor = packColor(sourceColor); // dummy use so that sourceColor attribute is detected by shader layout introspection in WEBGLRenderPipeline
   targetColor = packColor(applyPalette(paletteTexture, palette.paletteBounds, palette.paletteColor, value));
 }

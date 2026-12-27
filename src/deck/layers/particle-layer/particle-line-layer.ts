@@ -27,7 +27,6 @@ const SOURCE_POSITION = 'sourcePosition';
 const TARGET_POSITION = 'targetPosition';
 const SOURCE_POSITION_64LOW = 'sourcePosition64Low';
 const TARGET_POSITION_64LOW = 'targetPosition64Low';
-const SOURCE_COLOR = 'sourceColor';
 const TARGET_COLOR = 'targetColor';
 
 type _ParticleLineLayerProps = LineLayerProps<unknown> & {
@@ -291,12 +290,10 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
       attributes: {
         [SOURCE_POSITION]: sourcePositions,
         [SOURCE_POSITION_64LOW]: sourcePositions64Low,
-        [SOURCE_COLOR]: sourceColors,
       },
       bufferLayout: [
         {name: SOURCE_POSITION, format: 'float32x2'},
         {name: SOURCE_POSITION_64LOW, format: 'float32x2'},
-        {name: SOURCE_COLOR, format: 'unorm8x4'},
       ],
 
       feedbackBuffers: {
@@ -449,7 +446,6 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     transform.model.setAttributes({
       [SOURCE_POSITION]: targetPositions,
       [SOURCE_POSITION_64LOW]: targetPositions64Low,
-      [SOURCE_COLOR]: targetColors,
     });
     transform.transformFeedback.setBuffers({
       [TARGET_POSITION]: sourcePositions,
