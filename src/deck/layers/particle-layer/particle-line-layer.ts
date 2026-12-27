@@ -70,7 +70,7 @@ const defaultProps: DefaultProps<ParticleLineLayerProps> = {
   imageMaxValue: {type: 'object', value: null},
   bounds: {type: 'array', value: [-180, -90, 180, 90], compare: true},
   minZoom: {type: 'object', value: null},
-  maxZoom: {type: 'object', value: 15}, // drop rendering artifacts in high zoom levels due to a low precision
+  maxZoom: {type: 'object', value: null},
 
   palette: {type: 'object', value: null},
   color: {type: 'color', value: DEFAULT_LINE_COLOR},
