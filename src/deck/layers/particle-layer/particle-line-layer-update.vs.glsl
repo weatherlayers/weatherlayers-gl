@@ -29,7 +29,7 @@ const float POSITION_STEP = 1. / 32768.; // degrees, ~3 m
 const vec2 DROP_MARKER = vec2(-POSITION_STEP);
 
 bool isDropped(vec2 positionLow) {
-  return positionLow.x < 0.;
+  return positionLow.x < 0.; // see DROP_MARKER
 }
 
 const float _EARTH_RADIUS = 6370972.0; // meters
