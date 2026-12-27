@@ -70,6 +70,7 @@ function generateGlobeGrid(center: GeoJSON.Position, radius: number, zoom: numbe
     globalPositions.push([0, -90]);
     globalPositions.push([0, 90]);
 
+    GLOBAL_POSITIONS_AT_ZOOM_CACHE.set(zoom, globalPositions);
     return globalPositions;
   })();
 
@@ -80,6 +81,8 @@ function generateGlobeGrid(center: GeoJSON.Position, radius: number, zoom: numbe
       globalIndex.add(position[0], position[1]);
     }
     globalIndex.finish();
+
+    GLOBAL_INDEX_AT_ZOOM_CACHE.set(zoom, globalIndex);
     return globalIndex;
   })();
 

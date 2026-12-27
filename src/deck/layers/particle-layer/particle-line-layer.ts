@@ -343,7 +343,8 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     const viewportZoomChangeFactor = 2 ** ((typeof previousViewportZoom === 'number' ? previousViewportZoom - getViewportZoom(viewport) : 0) * 4);
 
     // speed factor for current zoom level
-    const currentSpeedFactor = speedFactor / 2 ** (getViewportZoom(viewport) + 7);
+    // globe scale is PI times smaller than Mercator scale at the same zoom, see zoomAdjust in deck.gl
+    const currentSpeedFactor = speedFactor / 2 ** (getViewportZoom(viewport) + 7) / (viewportGlobe ? Math.PI : 1);
 
     // copy→TF order (instead of TF→copy) avoids bad performance on Xclipse GPU (Samsung S23 FE, S24 Plus)
     const commandEncoder = device.createCommandEncoder();
