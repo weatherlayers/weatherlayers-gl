@@ -76,8 +76,8 @@ export class ContourLayer<ExtraPropsT extends {} = {}> extends CompositeLayer<Ex
       const {image, image2} = this.props;
       const repeat = isRepeatBounds(bounds as GeoJSON.BBox);
   
-      const imageTexture = image ? createTextureCached(device, bleedImageCached(image, imageBleed, repeat), repeat) : null;
-      const imageTexture2 = image2 ? createTextureCached(device, bleedImageCached(image2, imageBleed, repeat), repeat) : null;
+      const imageTexture = image ? createTextureCached(device, bleedImageCached(image, imageBleed, repeat)) : null;
+      const imageTexture2 = image2 ? createTextureCached(device, bleedImageCached(image2, imageBleed, repeat)) : null;
   
       this.setState({imageTexture, imageTexture2});
     }
