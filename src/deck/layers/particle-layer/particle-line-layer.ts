@@ -27,7 +27,6 @@ const SOURCE_POSITION = 'sourcePosition';
 const TARGET_POSITION = 'targetPosition';
 const SOURCE_POSITION_64LOW = 'sourcePosition64Low';
 const TARGET_POSITION_64LOW = 'targetPosition64Low';
-const SOURCE_COLOR = 'sourceColor';
 const TARGET_COLOR = 'targetColor';
 
 type _ParticleLineLayerProps = LineLayerProps<unknown> & {
@@ -171,7 +170,7 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
       },
       instanceColors: {
         size: 4,
-        type: 'float32', // unorm8?
+        type: 'unorm8',
         noAlloc: true,
       },
       instanceWidths: {
@@ -279,8 +278,8 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     const targetPositions = device.createBuffer(new Float32Array(numInstances * 2));
     const sourcePositions64Low = device.createBuffer(new Float32Array(numInstances * 2));
     const targetPositions64Low = device.createBuffer(new Float32Array(numInstances * 2));
-    const sourceColors = device.createBuffer(new Float32Array(numInstances * 4));
-    const targetColors = device.createBuffer(new Float32Array(numInstances * 4));
+    const sourceColors = device.createBuffer(new Uint8Array(numInstances * 4));
+    const targetColors = device.createBuffer(new Uint8Array(numInstances * 4));
 
     // setup transform feedback for particles age0
     const transform = new BufferTransform(device, {
@@ -291,12 +290,10 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
       attributes: {
         [SOURCE_POSITION]: sourcePositions,
         [SOURCE_POSITION_64LOW]: sourcePositions64Low,
-        [SOURCE_COLOR]: sourceColors,
       },
       bufferLayout: [
         {name: SOURCE_POSITION, format: 'float32x2'},
         {name: SOURCE_POSITION_64LOW, format: 'float32x2'},
-        {name: SOURCE_COLOR, format: 'float32x4'}, // unorm8x4?
       ],
 
       feedbackBuffers: {
@@ -380,8 +377,8 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
       sourceBuffer: sourceColors,
       sourceOffset: 0,
       destinationBuffer: targetColors,
-      destinationOffset: currentNumParticles * Float32Array.BYTES_PER_ELEMENT * 4,
-      size: numAgedInstances * Float32Array.BYTES_PER_ELEMENT * 4,
+      destinationOffset: currentNumParticles * Uint8Array.BYTES_PER_ELEMENT * 4,
+      size: numAgedInstances * Uint8Array.BYTES_PER_ELEMENT * 4,
     });
 
     const commandBuffer = commandEncoder.finish();
@@ -424,8 +421,8 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     //   new Float32Array(targetPositions.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 2).buffer),
     //   new Float32Array(sourcePositions64Low.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 2).buffer),
     //   new Float32Array(targetPositions64Low.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 2).buffer),
-    //   new Float32Array(sourceColors.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 4).buffer),
-    //   new Float32Array(targetColors.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 4).buffer)
+    //   new Uint8Array(sourceColors.readSyncWebGL().slice(0, 4 * Uint8Array.BYTES_PER_ELEMENT * 4).buffer),
+    //   new Uint8Array(targetColors.readSyncWebGL().slice(0, 4 * Uint8Array.BYTES_PER_ELEMENT * 4).buffer)
     // );
 
     this.state.previousViewportZoom = getViewportZoom(viewport);
@@ -449,7 +446,6 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     transform.model.setAttributes({
       [SOURCE_POSITION]: targetPositions,
       [SOURCE_POSITION_64LOW]: targetPositions64Low,
-      [SOURCE_COLOR]: targetColors,
     });
     transform.transformFeedback.setBuffers({
       [TARGET_POSITION]: sourcePositions,
@@ -473,8 +469,8 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     targetPositions.write(new Float32Array(numInstances * 2));
     sourcePositions64Low.write(new Float32Array(numInstances * 2));
     targetPositions64Low.write(new Float32Array(numInstances * 2));
-    sourceColors.write(new Float32Array(numInstances * 4));
-    targetColors.write(new Float32Array(numInstances * 4));
+    sourceColors.write(new Uint8Array(numInstances * 4));
+    targetColors.write(new Uint8Array(numInstances * 4));
   }
 
   private _deleteTransformFeedback(): void {
