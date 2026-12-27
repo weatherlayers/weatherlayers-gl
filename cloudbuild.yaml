@@ -1,9 +1,9 @@
 steps:
-  - name: node:20
+  - name: node:26
     args:
       - install
     entrypoint: npm
-  - name: node:20
+  - name: node:26
     args:
       - run
       - build
