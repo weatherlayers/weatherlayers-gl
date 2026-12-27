@@ -4,7 +4,7 @@ import type {Color} from '@deck.gl/core';
 import {deckColorToGl} from '../../_utils/color.js';
 import {ImageInterpolation} from '../../_utils/image-interpolation.js';
 import {ImageType} from '../../_utils/image-type.js';
-import {sourceCode} from './raster-module.glsl.js';
+import sourceCode from './raster-module.glsl.js';
 
 export type RasterModuleProps = {
   imageTexture: Texture;

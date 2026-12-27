@@ -1,4 +1,5 @@
-export const sourceCode = /* glsl */ `uniform sampler2D paletteTexture;
+export default /* glsl */ `\
+uniform sampler2D paletteTexture;
 
 layout(std140) uniform paletteUniforms {
   vec2 paletteBounds;

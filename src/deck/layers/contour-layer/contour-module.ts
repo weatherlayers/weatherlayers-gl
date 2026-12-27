@@ -1,5 +1,5 @@
 import type {ShaderModule} from '@luma.gl/shaders/api';
-import {sourceCode} from './contour-module.glsl.js';
+import sourceCode from './contour-module.glsl.js';
 
 export type ContourModuleProps = {
   interval: number;

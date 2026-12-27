@@ -1,4 +1,5 @@
-export const sourceCode = /* glsl */ `layout(std140) uniform particleUniforms {
+export default /* glsl */ `\
+layout(std140) uniform particleUniforms {
   float viewportGlobe;
   vec2 viewportGlobeCenter;
   float viewportGlobeRadius;

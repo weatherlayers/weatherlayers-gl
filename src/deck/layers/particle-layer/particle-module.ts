@@ -1,5 +1,5 @@
 import type {ShaderModule} from '@luma.gl/shaders/api';
-import {sourceCode} from './particle-module.glsl.js';
+import sourceCode from './particle-module.glsl.js';
 
 export type ParticleModuleProps = {
   viewportGlobe?: boolean;

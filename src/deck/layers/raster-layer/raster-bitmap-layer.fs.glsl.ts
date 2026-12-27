@@ -1,7 +1,8 @@
-import {sourceCode as pixel} from '../../_utils/pixel.glsl.js';
-import {sourceCode as pixelValue} from '../../_utils/pixel-value.glsl.js';
+import pixel from '../../_utils/pixel.glsl.js';
+import pixelValue from '../../_utils/pixel-value.glsl.js';
 
-export const sourceCode = /* glsl */ `#version 300 es
+export default /* glsl */ `\
+#version 300 es
 #define SHADER_NAME raster-bitmap-layer-fragment-shader
 
 #ifdef GL_ES

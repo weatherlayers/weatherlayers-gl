@@ -4,7 +4,7 @@ import type {Color} from '@deck.gl/core';
 import type {BitmapBoundingBox} from '@deck.gl/layers';
 import {deckColorToGl} from '../../_utils/color.js';
 import {isRepeatBounds} from '../../_utils/bounds.js';
-import {sourceCode} from './bitmap-module.glsl.js';
+import sourceCode from './bitmap-module.glsl.js';
 
 export type BitmapModuleProps = {
   viewportGlobe?: boolean;

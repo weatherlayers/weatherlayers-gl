@@ -20,7 +20,7 @@ import {paletteModule} from '../../shaderlib/palette-module/palette-module.js';
 import type {PaletteModuleProps} from '../../shaderlib/palette-module/palette-module.js';
 import {contourModule} from './contour-module.js';
 import type {ContourModuleProps} from './contour-module.js';
-import {sourceCode as fs} from './contour-bitmap-layer.fs.glsl.js';
+import fs from './contour-bitmap-layer.fs.glsl.js';
 
 type _ContourBitmapLayerProps = BitmapLayerProps & {
   imageTexture: Texture | null;

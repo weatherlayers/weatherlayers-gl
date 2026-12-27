@@ -2,7 +2,7 @@ import type {Texture} from '@luma.gl/core';
 import type {ShaderModule} from '@luma.gl/shaders/api';
 import type {Color} from '@deck.gl/core';
 import {deckColorToGl} from '../../_utils/color.js';
-import {sourceCode} from './palette-module.glsl.js';
+import sourceCode from './palette-module.glsl.js';
 
 export type PaletteModuleProps = {
   paletteTexture?: Texture;
