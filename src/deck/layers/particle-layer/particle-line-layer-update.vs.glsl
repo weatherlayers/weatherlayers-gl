@@ -8,20 +8,29 @@ precision highp float;
 @include "../../_utils/pixel.glsl"
 @include "../../_utils/pixel-value.glsl"
 
-in vec3 sourcePosition;
-in vec3 sourcePosition64Low;
+in vec2 sourcePosition;
+in vec2 sourcePosition64Low;
 in vec4 sourceColor;
-out vec3 targetPosition;
-out vec3 targetPosition64Low;
+out vec2 targetPosition;
+out vec2 targetPosition64Low;
 out vec4 targetColor;
 
-const float DROP_POSITION_Z = -1.;
 const vec4 HIDE_COLOR = vec4(0);
 
 // Float32 is not precise enough for small particle movements in high zoom levels, positions are split to high and low part
 // - high part is a multiple of POSITION_STEP, so that adding and wrapping multiples of POSITION_STEP up to 512 is exact in Float32
 // - low part is in [0, POSITION_STEP)
 const float POSITION_STEP = 1. / 32768.; // degrees, ~3 m
+
+// marks a dropped particle, stored in place of the low part, which is otherwise never negative
+// - not a separate field, because it's needed for each trail point, to discard lines from and to dropped particles
+// - not detected by color, because it doesn't work on some Android devices
+// - small, to not enlarge the discarded lines
+const vec2 DROP_MARKER = vec2(-POSITION_STEP);
+
+bool isDropped(vec2 positionLow) {
+  return positionLow.x < 0.; // see DROP_MARKER
+}
 
 const float _EARTH_RADIUS = 6370972.0; // meters
 
@@ -116,9 +125,9 @@ vec2 floorPosition(vec2 position) {
 // position is a multiple of POSITION_STEP, positionLow can be outside of [0, POSITION_STEP)
 void setTargetPosition(vec2 position, vec2 positionLow) {
   vec2 positionCarry = floorPosition(positionLow);
-  targetPosition.xy = position + positionCarry;
+  targetPosition = position + positionCarry;
   targetPosition.x = wrapLongitude(targetPosition.x);
-  targetPosition64Low.xy = positionLow - positionCarry;
+  targetPosition64Low = positionLow - positionCarry;
 }
 
 void main() {
@@ -131,7 +140,7 @@ void main() {
     return;
   }
 
-  if (sourcePosition.z == DROP_POSITION_Z) {
+  if (isDropped(sourcePosition64Low)) {
     // generate random position to prevent converging particles
     vec2 particleSeed = vec2(particleIndex * particle.seed / particle.numParticles);
     vec2 position = randPointToPosition(randPoint(particleSeed));
@@ -142,32 +151,32 @@ void main() {
 
   if (particle.viewportZoomChangeFactor > 1. && mod(particleIndex, particle.viewportZoomChangeFactor) >= 1.) {
     // drop when zooming out
-    setTargetPosition(sourcePosition.xy, sourcePosition64Low.xy);
-    targetPosition.z = DROP_POSITION_Z;
+    setTargetPosition(sourcePosition, sourcePosition64Low);
+    targetPosition64Low = DROP_MARKER;
     targetColor = HIDE_COLOR;
     return;
   }
 
   if (abs(mod(particleIndex, particle.maxAge + 2.) - mod(particle.time, particle.maxAge + 2.)) < 1.) {
     // drop by maxAge, +2 because only non-randomized pairs are rendered
-    setTargetPosition(sourcePosition.xy, sourcePosition64Low.xy);
-    targetPosition.z = DROP_POSITION_Z;
+    setTargetPosition(sourcePosition, sourcePosition64Low);
+    targetPosition64Low = DROP_MARKER;
     targetColor = HIDE_COLOR;
     return;
   }
 
-  if (!isPositionInBounds(sourcePosition.xy, bitmap2.bounds)) {
+  if (!isPositionInBounds(sourcePosition, bitmap2.bounds)) {
     // drop out of bounds
-    setTargetPosition(sourcePosition.xy, sourcePosition64Low.xy);
+    setTargetPosition(sourcePosition, sourcePosition64Low);
     targetColor = HIDE_COLOR;
     return;
   }
 
-  vec2 uv = getUV(sourcePosition.xy + sourcePosition64Low.xy); // imageTexture is in COORDINATE_SYSTEM.LNGLAT, no coordinate conversion needed
+  vec2 uv = getUV(sourcePosition + sourcePosition64Low); // imageTexture is in COORDINATE_SYSTEM.LNGLAT, no coordinate conversion needed
   vec4 pixel = getPixelSmoothInterpolate(imageTexture, imageTexture2, raster.imageResolution, raster.imageSmoothing, raster.imageInterpolation, raster.imageWeight, bitmap2.isRepeatBounds, uv);
   if (!hasPixelValue(pixel, raster.imageUnscale)) {
     // drop nodata
-    setTargetPosition(sourcePosition.xy, sourcePosition64Low.xy);
+    setTargetPosition(sourcePosition, sourcePosition64Low);
     targetColor = HIDE_COLOR;
     return;
   }
@@ -178,14 +187,14 @@ void main() {
     (!isNaN(raster.imageMaxValue) && value > raster.imageMaxValue)
   ) {
     // drop value out of bounds
-    setTargetPosition(sourcePosition.xy, sourcePosition64Low.xy);
+    setTargetPosition(sourcePosition, sourcePosition64Low);
     targetColor = HIDE_COLOR;
     return;
   }
 
   // update position
   vec2 speed = getPixelVectorValue(pixel, raster.imageType, raster.imageUnscale) * particle.speedFactor;
-  setTargetPosition(sourcePosition.xy, sourcePosition64Low.xy + getPositionOffsetBySpeed(sourcePosition.xy, speed));
+  setTargetPosition(sourcePosition, sourcePosition64Low + getPositionOffsetBySpeed(sourcePosition, speed));
 
   // update color
   targetColor = sourceColor; // dummy use so that sourceColor attribute is detected by shader layout introspection in WEBGLRenderPipeline
