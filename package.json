@@ -98,8 +98,7 @@
     "rollup-plugin-typescript2": "^0.37.0",
     "rollup-plugin-visualizer": "^7.3.0",
     "tsx": "^4.23.16",
-    "typescript": "^6.0.3",
-    "webpack-glsl-minify": "^1.5.0"
+    "typescript": "^6.0.3"
   },
   "peerDependencies": {
     "@deck.gl/core": "^10.0.0",

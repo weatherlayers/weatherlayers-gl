@@ -13,13 +13,13 @@ import {parsePalette} from '../../_utils/palette.js';
 import type {Palette} from '../../_utils/palette.js';
 import {createPaletteTexture} from '../../_utils/palette-texture.js';
 import {createEmptyTextureCached} from '../../_utils/texture.js';
-import {bitmapModule, coordinateConversionToken} from '../../shaderlib/bitmap-module/bitmap-module.js';
+import {bitmapModule} from '../../shaderlib/bitmap-module/bitmap-module.js';
 import type {BitmapModuleProps} from '../../shaderlib/bitmap-module/bitmap-module.js';
 import {rasterModule} from '../../shaderlib/raster-module/raster-module.js';
 import type {RasterModuleProps} from '../../shaderlib/raster-module/raster-module.js';
 import {paletteModule} from '../../shaderlib/palette-module/palette-module.js';
 import type {PaletteModuleProps} from '../../shaderlib/palette-module/palette-module.js';
-import {sourceCode as fs} from './raster-bitmap-layer.fs.glsl';
+import {sourceCode as fs} from './raster-bitmap-layer.fs.glsl.js';
 
 type _RasterBitmapLayerProps = BitmapLayerProps & {
   imageTexture: Texture | null;
@@ -83,7 +83,7 @@ export class RasterBitmapLayer<ExtraPropsT extends {} = {}> extends BitmapLayer<
 
     return {
       ...parentShaders,
-      vs: parentShaders.vs.replaceAll('bitmap.coordinateConversion', `bitmap2.${coordinateConversionToken}`),
+      vs: parentShaders.vs.replaceAll('bitmap.coordinateConversion', 'bitmap2.coordinateConversion'),
       fs,
       modules: [...parentShaders.modules.filter((module: any) => module.name !== 'bitmap'), bitmapModule, rasterModule, paletteModule],
     };

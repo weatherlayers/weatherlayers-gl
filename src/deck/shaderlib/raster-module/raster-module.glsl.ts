@@ -1,4 +1,4 @@
-uniform sampler2D imageTexture;
+export const sourceCode = /* glsl */ `uniform sampler2D imageTexture;
 uniform sampler2D imageTexture2;
 
 layout(std140) uniform rasterUniforms {
@@ -17,3 +17,4 @@ layout(std140) uniform rasterUniforms {
   float gridSize;
   vec4 gridColor;
 } raster;
+`;

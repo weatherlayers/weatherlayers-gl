@@ -19,9 +19,9 @@ import {rasterModule} from '../../shaderlib/raster-module/raster-module.js';
 import type {RasterModuleProps} from '../../shaderlib/raster-module/raster-module.js';
 import {paletteModule} from '../../shaderlib/palette-module/palette-module.js';
 import type {PaletteModuleProps} from '../../shaderlib/palette-module/palette-module.js';
-import {particleModule, numParticlesToken, maxAgeToken} from './particle-module.js';
+import {particleModule} from './particle-module.js';
 import type {ParticleModuleProps} from './particle-module.js';
-import {sourceCode as updateVs} from './particle-line-layer-update.vs.glsl';
+import {sourceCode as updateVs} from './particle-line-layer-update.vs.glsl.js';
 
 const SOURCE_POSITION = 'sourcePosition';
 const TARGET_POSITION = 'targetPosition';
@@ -126,8 +126,8 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
             drop = float(isDropped(instanceSourcePositions64Low.xy) || isDropped(instanceTargetPositions64Low.xy));
           `,
           'glsl:vs:DECKGL_FILTER_COLOR': `
-            int particleAge = gl_InstanceID / int(particle.${numParticlesToken});
-            color.a = color.a * (1. - float(particleAge) / particle.${maxAgeToken});
+            int particleAge = gl_InstanceID / int(particle.numParticles);
+            color.a = color.a * (1. - float(particleAge) / particle.maxAge);
           `,
           'glsl:fs:#decl': `
             in float drop;

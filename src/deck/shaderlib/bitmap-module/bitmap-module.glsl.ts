@@ -1,4 +1,4 @@
-layout(std140) uniform bitmap2Uniforms {
+export const sourceCode = /* glsl */ `layout(std140) uniform bitmap2Uniforms {
   vec4 bounds;
   bool isRepeatBounds;
   float coordinateConversion;
@@ -57,3 +57,4 @@ vec2 getUVWithCoordinateConversion(vec2 texCoord, vec2 texPos) {
   }
   return uv;
 }
+`;

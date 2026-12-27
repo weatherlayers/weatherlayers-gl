@@ -1,12 +1,15 @@
-#version 300 es
+import {sourceCode as pixel} from '../../_utils/pixel.glsl.js';
+import {sourceCode as pixelValue} from '../../_utils/pixel-value.glsl.js';
+
+export const sourceCode = /* glsl */ `#version 300 es
 #define SHADER_NAME raster-bitmap-layer-fragment-shader
 
 #ifdef GL_ES
 precision highp float;
 #endif
 
-@include "../../_utils/pixel.glsl"
-@include "../../_utils/pixel-value.glsl"
+${pixel}
+${pixelValue}
 
 in vec2 vTexCoord;
 in vec2 vTexPos;
@@ -78,3 +81,4 @@ void main(void) {
     fragColor = vec4(paletteValue, directionValue, 0, 1);
   }
 }
+`;

@@ -6,7 +6,6 @@ import resolve from '@rollup/plugin-node-resolve';
 import typescript from 'rollup-plugin-typescript2';
 import babel from '@rollup/plugin-babel';
 import commonjs from '@rollup/plugin-commonjs';
-import glslMinify from './rollup-plugin-glsl-minify.js';
 import worker from 'rollup-plugin-worker-factory';
 import dts from 'rollup-plugin-dts';
 import postcss from 'rollup-plugin-postcss';
@@ -97,7 +96,6 @@ function bundle(entrypoint, filename, format, options = {}) {
       sharedTypescript({
         clean: options.stats,
       }),
-      glslMinify({ minimize: options.minimize }),
       worker({
         plugins: [
           resolve(),

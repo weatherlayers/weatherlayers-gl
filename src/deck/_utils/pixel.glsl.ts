@@ -1,4 +1,4 @@
-vec4 getPixel(sampler2D image, vec2 imageDownscaleResolution, vec2 iuv, vec2 offset) {
+export const sourceCode = /* glsl */ `vec4 getPixel(sampler2D image, vec2 imageDownscaleResolution, vec2 iuv, vec2 offset) {
   vec2 uv = (iuv + offset + 0.5) / imageDownscaleResolution;
 
   return texture(image, uv);
@@ -96,3 +96,4 @@ vec4 getPixelSmoothInterpolate(sampler2D image, sampler2D image2, vec2 imageReso
 
   return getPixelInterpolate(image, image2, imageDownscaleResolution, imageInterpolation, imageWeight, isRepeatBounds, uv);
 }
+`;

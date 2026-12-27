@@ -1,5 +1,5 @@
 import type {ShaderModule} from '@luma.gl/shaders/api';
-import {sourceCode, tokens} from './contour-module.glsl';
+import {sourceCode} from './contour-module.glsl.js';
 
 export type ContourModuleProps = {
   interval: number;
@@ -7,13 +7,13 @@ export type ContourModuleProps = {
   width: number;
 };
 
-type ContourModuleUniforms = {[K in keyof typeof tokens]: any};
+type ContourModuleUniforms = {[key: string]: any};
 
 function getUniforms(props: Partial<ContourModuleProps> = {}): ContourModuleUniforms {
   return {
-    [tokens['interval'] ?? 'interval']: props.interval,
-    [tokens['majorInterval'] ?? 'majorInterval']: props.majorInterval,
-    [tokens['width'] ?? 'width']: props.width,
+    interval: props.interval,
+    majorInterval: props.majorInterval,
+    width: props.width,
   };
 }
 
@@ -22,9 +22,9 @@ export const contourModule = {
   vs: sourceCode,
   fs: sourceCode,
   uniformTypes: {
-    [tokens['interval'] ?? 'interval']: 'f32',
-    [tokens['majorInterval'] ?? 'majorInterval']: 'f32',
-    [tokens['width'] ?? 'width']: 'f32',
+    interval: 'f32',
+    majorInterval: 'f32',
+    width: 'f32',
   },
   getUniforms,
 } as const satisfies ShaderModule<ContourModuleProps, ContourModuleUniforms>;

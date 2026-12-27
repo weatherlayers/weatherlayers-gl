@@ -1,12 +1,15 @@
-#version 300 es
+import {sourceCode as pixel} from '../../_utils/pixel.glsl.js';
+import {sourceCode as pixelValue} from '../../_utils/pixel-value.glsl.js';
+
+export const sourceCode = /* glsl */ `#version 300 es
 #define SHADER_NAME particle-line-layer-update-vertex-shader
 
 #ifdef GL_ES
 precision highp float;
 #endif
 
-@include "../../_utils/pixel.glsl"
-@include "../../_utils/pixel-value.glsl"
+${pixel}
+${pixelValue}
 
 in vec2 sourcePosition;
 in vec2 sourcePosition64Low;
@@ -204,3 +207,4 @@ void main() {
   // update color
   targetColor = packColor(applyPalette(paletteTexture, palette.paletteBounds, palette.paletteColor, value));
 }
+`;

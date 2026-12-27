@@ -1,4 +1,4 @@
-layout(std140) uniform particleUniforms {
+export const sourceCode = /* glsl */ `layout(std140) uniform particleUniforms {
   float viewportGlobe;
   vec2 viewportGlobeCenter;
   float viewportGlobeRadius;
@@ -12,3 +12,4 @@ layout(std140) uniform particleUniforms {
   float time;
   float seed;
 } particle;
+`;
