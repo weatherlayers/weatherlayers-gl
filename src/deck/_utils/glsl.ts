@@ -1,5 +1,5 @@
 export function frac(x: number): number { 
-  return x % 1;
+  return x - Math.floor(x);
 }
 
 export function add(x: number[], y: number[]): number[] { 

@@ -4,14 +4,19 @@ import type {TextureData} from './texture-data.js';
 
 type ImageDownscaleResolution = [width: number, height: number];
 
-function getPixel(image: TextureData, imageDownscaleResolution: ImageDownscaleResolution, iuvX: number, iuvY: number, offsetX: number, offsetY: number): number[] {
+function getPixel(image: TextureData, imageDownscaleResolution: ImageDownscaleResolution, isRepeatBounds: boolean, iuvX: number, iuvY: number, offsetX: number, offsetY: number): number[] {
   const {data, width, height} = image;
   const bandsCount = data.length / (width * height);
 
-  const uvX = (iuvX + offsetX + 0.5) / imageDownscaleResolution[0];
+  let uvX = (iuvX + offsetX + 0.5) / imageDownscaleResolution[0];
   const uvY = (iuvY + offsetY + 0.5) / imageDownscaleResolution[1];
-  const x = Math.max(0, Math.min(width - 1, Math.floor(uvX * width)));
-  const y = Math.max(0, Math.min(height - 1, Math.floor(uvY * height)));
+  if (isRepeatBounds) {
+    uvX = frac(uvX);
+  }
+
+  // small epsilon, so that positions exactly between pixels are not split by rounding errors
+  const x = Math.max(0, Math.min(width - 1, Math.floor(uvX * width + 1 / 512)));
+  const y = Math.max(0, Math.min(height - 1, Math.floor(uvY * height + 1 / 512)));
 
   return new Array(bandsCount).fill(undefined).map((_, band) => {
     return data[(x + y * width) * bandsCount + band];
@@ -42,7 +47,7 @@ function spline(c0: number[], c1: number[], c2: number[], c3: number[], a: numbe
 /**
  * see https://www.shadertoy.com/view/XsSXDy
  */
-function getPixelCubic(image: TextureData, imageDownscaleResolution: ImageDownscaleResolution, uvX: number, uvY: number): number[] {
+function getPixelCubic(image: TextureData, imageDownscaleResolution: ImageDownscaleResolution, isRepeatBounds: boolean, uvX: number, uvY: number): number[] {
   const tuvX = uvX * imageDownscaleResolution[0] - 0.5;
   const tuvY = uvY * imageDownscaleResolution[1] - 0.5;
   const iuvX = Math.floor(tuvX);
@@ -51,10 +56,10 @@ function getPixelCubic(image: TextureData, imageDownscaleResolution: ImageDownsc
   const fuvY = frac(tuvY);
 
   return spline(
-    spline(getPixel(image, imageDownscaleResolution, iuvX, iuvY, -1, -1), getPixel(image, imageDownscaleResolution, iuvX, iuvY, 0, -1), getPixel(image, imageDownscaleResolution, iuvX, iuvY, 1, -1), getPixel(image, imageDownscaleResolution, iuvX, iuvY, 2, -1), fuvX),
-    spline(getPixel(image, imageDownscaleResolution, iuvX, iuvY, -1,  0), getPixel(image, imageDownscaleResolution, iuvX, iuvY, 0,  0), getPixel(image, imageDownscaleResolution, iuvX, iuvY, 1,  0), getPixel(image, imageDownscaleResolution, iuvX, iuvY, 2,  0), fuvX),
-    spline(getPixel(image, imageDownscaleResolution, iuvX, iuvY, -1,  1), getPixel(image, imageDownscaleResolution, iuvX, iuvY, 0,  1), getPixel(image, imageDownscaleResolution, iuvX, iuvY, 1,  1), getPixel(image, imageDownscaleResolution, iuvX, iuvY, 2,  1), fuvX),
-    spline(getPixel(image, imageDownscaleResolution, iuvX, iuvY, -1,  2), getPixel(image, imageDownscaleResolution, iuvX, iuvY, 0,  2), getPixel(image, imageDownscaleResolution, iuvX, iuvY, 1,  2), getPixel(image, imageDownscaleResolution, iuvX, iuvY, 2,  2), fuvX),
+    spline(getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, -1, -1), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, 0, -1), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, 1, -1), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, 2, -1), fuvX),
+    spline(getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, -1,  0), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, 0,  0), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, 1,  0), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, 2,  0), fuvX),
+    spline(getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, -1,  1), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, 0,  1), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, 1,  1), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, 2,  1), fuvX),
+    spline(getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, -1,  2), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, 0,  2), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, 1,  2), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, 2,  2), fuvX),
     fuvY
   );
 }
@@ -62,7 +67,7 @@ function getPixelCubic(image: TextureData, imageDownscaleResolution: ImageDownsc
 /**
  * see https://gamedev.stackexchange.com/questions/101953/low-quality-bilinear-sampling-in-webgl-opengl-directx
  */
-function getPixelLinear(image: TextureData, imageDownscaleResolution: ImageDownscaleResolution, uvX: number, uvY: number): number[] {
+function getPixelLinear(image: TextureData, imageDownscaleResolution: ImageDownscaleResolution, isRepeatBounds: boolean, uvX: number, uvY: number): number[] {
   const tuvX = uvX * imageDownscaleResolution[0] - 0.5;
   const tuvY = uvY * imageDownscaleResolution[1] - 0.5;
   const iuvX = Math.floor(tuvX);
@@ -71,28 +76,28 @@ function getPixelLinear(image: TextureData, imageDownscaleResolution: ImageDowns
   const fuvY = frac(tuvY);
 
   return mix(
-    mix(getPixel(image, imageDownscaleResolution, iuvX, iuvY, 0, 0), getPixel(image, imageDownscaleResolution, iuvX, iuvY, 1, 0), fuvX),
-    mix(getPixel(image, imageDownscaleResolution, iuvX, iuvY, 0, 1), getPixel(image, imageDownscaleResolution, iuvX, iuvY, 1, 1), fuvX),
+    mix(getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, 0, 0), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, 1, 0), fuvX),
+    mix(getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, 0, 1), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, 1, 1), fuvX),
     fuvY
   );
 }
 
-function getPixelNearest(image: TextureData, imageDownscaleResolution: ImageDownscaleResolution, uvX: number, uvY: number): number[] {
+function getPixelNearest(image: TextureData, imageDownscaleResolution: ImageDownscaleResolution, isRepeatBounds: boolean, uvX: number, uvY: number): number[] {
   const tuvX = uvX * imageDownscaleResolution[0] - 0.5;
   const tuvY = uvY * imageDownscaleResolution[1] - 0.5;
   const iuvX = Math.round(tuvX); // nearest
   const iuvY = Math.round(tuvY); // nearest
   
-  return getPixel(image, imageDownscaleResolution, iuvX, iuvY, 0, 0);
+  return getPixel(image, imageDownscaleResolution, isRepeatBounds, iuvX, iuvY, 0, 0);
 }
 
-function getPixelFilter(image: TextureData, imageDownscaleResolution: ImageDownscaleResolution, imageInterpolation: ImageInterpolation, uvX: number, uvY: number): number[] {
+function getPixelFilter(image: TextureData, imageDownscaleResolution: ImageDownscaleResolution, imageInterpolation: ImageInterpolation, isRepeatBounds: boolean, uvX: number, uvY: number): number[] {
   if (imageInterpolation === ImageInterpolation.CUBIC) {
-    return getPixelCubic(image, imageDownscaleResolution, uvX, uvY);
+    return getPixelCubic(image, imageDownscaleResolution, isRepeatBounds, uvX, uvY);
   } else if (imageInterpolation === ImageInterpolation.LINEAR) {
-    return getPixelLinear(image, imageDownscaleResolution, uvX, uvY);
+    return getPixelLinear(image, imageDownscaleResolution, isRepeatBounds, uvX, uvY);
   } else {
-    return getPixelNearest(image, imageDownscaleResolution, uvX, uvY);
+    return getPixelNearest(image, imageDownscaleResolution, isRepeatBounds, uvX, uvY);
   }
 }
 
@@ -106,11 +111,11 @@ export function getPixelInterpolate(image: TextureData, image2: TextureData | nu
     mixOne(0 + 0.5 / imageDownscaleResolution[1], 1 - 0.5 / imageDownscaleResolution[1], uvY);
 
   if (image2 && imageWeight > 0) {
-    const pixel = getPixelFilter(image, imageDownscaleResolution, imageInterpolation, uvWithOffsetX, uvWithOffsetY);
-    const pixel2 = getPixelFilter(image2, imageDownscaleResolution, imageInterpolation, uvWithOffsetX, uvWithOffsetY);
+    const pixel = getPixelFilter(image, imageDownscaleResolution, imageInterpolation, isRepeatBounds, uvWithOffsetX, uvWithOffsetY);
+    const pixel2 = getPixelFilter(image2, imageDownscaleResolution, imageInterpolation, isRepeatBounds, uvWithOffsetX, uvWithOffsetY);
     return mix(pixel, pixel2, imageWeight);
   } else {
-    return getPixelFilter(image, imageDownscaleResolution, imageInterpolation, uvWithOffsetX, uvWithOffsetY);
+    return getPixelFilter(image, imageDownscaleResolution, imageInterpolation, isRepeatBounds, uvWithOffsetX, uvWithOffsetY);
   }
 }
 
