@@ -60,7 +60,7 @@
         zoomControl: false,
         attributionControl: false,
       });
-      L.tileLayer(BASEMAP_RASTER_STYLE_URL, { maxZoom: 22 }).addTo(map);
+      L.tileLayer(BASEMAP_RASTER_STYLE_URL, { maxZoom: 18 }).addTo(map);
 
       // overlaid deck.gl
       const deckLayer = new DeckGlLeaflet.LeafletLayer({
