@@ -6,7 +6,7 @@ vec4 getPixel(sampler2D image, vec2 imageDownscaleResolution, bool isRepeatBound
     uv.x = fract(uv.x);
   }
 
-  // small epsilon, so that positions exactly between texels are not split by rounding errors
+  // with odd imageSmoothing, positions are exactly between pixels, small epsilon avoids picking a random side by rounding errors
   ivec2 imageSize = textureSize(image, 0);
   ivec2 texel = ivec2(floor(uv * vec2(imageSize) + 1. / 512.));
   return texelFetch(image, clamp(texel, ivec2(0), imageSize - 1), 0);

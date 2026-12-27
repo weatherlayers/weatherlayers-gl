@@ -14,7 +14,7 @@ function getPixel(image: TextureData, imageDownscaleResolution: ImageDownscaleRe
     uvX = frac(uvX);
   }
 
-  // small epsilon, so that positions exactly between pixels are not split by rounding errors
+  // with odd imageSmoothing, positions are exactly between pixels, small epsilon avoids picking a random side by rounding errors
   const x = Math.max(0, Math.min(width - 1, Math.floor(uvX * width + 1 / 512)));
   const y = Math.max(0, Math.min(height - 1, Math.floor(uvY * height + 1 / 512)));
 
