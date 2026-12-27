@@ -62,7 +62,7 @@
         }),
         layers: [],
       });
-      map.addLayer(new ol.layer.Tile({ source: new ol.source.XYZ({ url: BASEMAP_RASTER_STYLE_URL }), maxZoom: 18 }));
+      map.addLayer(new ol.layer.Tile({ source: new ol.source.XYZ({ url: BASEMAP_RASTER_STYLE_URL, maxZoom: 18 }) }));
 
       // overlaid deck.gl
       // see https://github.com/visgl/deck.gl/blob/8.9-release/examples/get-started/pure-js/openlayers/app.js
