@@ -29,8 +29,6 @@ const SOURCE_POSITION_64LOW = 'sourcePosition64Low';
 const TARGET_POSITION_64LOW = 'targetPosition64Low';
 const SOURCE_COLOR = 'sourceColor';
 const TARGET_COLOR = 'targetColor';
-const SOURCE_DROP = 'sourceDrop';
-const TARGET_DROP = 'targetDrop';
 
 type _ParticleLineLayerProps = LineLayerProps<unknown> & {
   imageTexture: Texture | null;
@@ -103,8 +101,6 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     targetPositions64Low?: Buffer;
     sourceColors?: Buffer;
     targetColors?: Buffer;
-    sourceDrops?: Buffer;
-    targetDrops?: Buffer;
     opacities?: Buffer;
     transform?: BufferTransform;
     previousViewportZoom?: number;
@@ -123,19 +119,22 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
         injections: {
           'glsl:vs:#decl': `
             in float instanceOpacities;
-            out float hide;
+            out float drop;
+            bool isDropped(vec2 positionLow) {
+              return positionLow.x < 0.; // see DROP_MARKER
+            }
           `,
           'glsl:vs:#main-start': `
-            hide = float(instanceColors.a == 0.); // see HIDE_COLOR
+            drop = float(isDropped(instanceSourcePositions64Low.xy) || isDropped(instanceTargetPositions64Low.xy));
           `,
           'glsl:vs:DECKGL_FILTER_COLOR': `
             color.a = color.a * instanceOpacities;
           `,
           'glsl:fs:#decl': `
-            in float hide;
+            in float drop;
           `,
           'glsl:fs:#main-start': `
-            if (hide > 0.5) discard;
+            if (drop > 0.5) discard;
           `,
         },
       }],
@@ -283,9 +282,6 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     const targetPositions64Low = device.createBuffer(new Float32Array(numInstances * 2));
     const sourceColors = device.createBuffer(new Float32Array(numInstances * 4));
     const targetColors = device.createBuffer(new Float32Array(numInstances * 4));
-    // only age0 is updated, no need to keep drops for older particles
-    const sourceDrops = device.createBuffer(new Float32Array(currentNumParticles));
-    const targetDrops = device.createBuffer(new Float32Array(currentNumParticles));
     const opacities = device.createBuffer(new Float32Array(new Array(numInstances).fill(undefined).map((_, i) => {
       const particleAge = Math.floor(i / currentNumParticles);
       return 1 - particleAge / maxAge;
@@ -301,22 +297,19 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
         [SOURCE_POSITION]: sourcePositions,
         [SOURCE_POSITION_64LOW]: sourcePositions64Low,
         [SOURCE_COLOR]: sourceColors,
-        [SOURCE_DROP]: sourceDrops,
       },
       bufferLayout: [
         {name: SOURCE_POSITION, format: 'float32x2'},
         {name: SOURCE_POSITION_64LOW, format: 'float32x2'},
         {name: SOURCE_COLOR, format: 'float32x4'}, // unorm8x4?
-        {name: SOURCE_DROP, format: 'float32'},
       ],
 
       feedbackBuffers: {
         [TARGET_POSITION]: targetPositions,
         [TARGET_POSITION_64LOW]: targetPositions64Low,
         [TARGET_COLOR]: targetColors,
-        [TARGET_DROP]: targetDrops,
       },
-      varyings: [TARGET_POSITION, TARGET_POSITION_64LOW, TARGET_COLOR, TARGET_DROP],
+      varyings: [TARGET_POSITION, TARGET_POSITION_64LOW, TARGET_COLOR],
     });
 
     this.setState({
@@ -330,8 +323,6 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
       targetPositions64Low,
       sourceColors,
       targetColors,
-      sourceDrops,
-      targetDrops,
       opacities,
       transform,
       previousViewportZoom: 0,
@@ -347,8 +338,8 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
 
     const {device, viewport, timeline} = this.context;
     const {imageTexture, imageTexture2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, bounds, color, maxAge, speedFactor, fps} = ensureDefaultProps(this.props, defaultProps);
-    const {paletteTexture, paletteBounds, currentNumParticles, numAgedInstances, sourcePositions, targetPositions, sourcePositions64Low, targetPositions64Low, sourceColors, targetColors, sourceDrops, targetDrops, transform, previousViewportZoom, previousTime} = this.state;
-    if (!imageTexture || typeof currentNumParticles !== 'number' || typeof numAgedInstances !== 'number' || !sourcePositions || !targetPositions || !sourcePositions64Low || !targetPositions64Low || !sourceColors || !targetColors || !sourceDrops || !targetDrops || !transform) {
+    const {paletteTexture, paletteBounds, currentNumParticles, numAgedInstances, sourcePositions, targetPositions, sourcePositions64Low, targetPositions64Low, sourceColors, targetColors, transform, previousViewportZoom, previousTime} = this.state;
+    if (!imageTexture || typeof currentNumParticles !== 'number' || typeof numAgedInstances !== 'number' || !sourcePositions || !targetPositions || !sourcePositions64Low || !targetPositions64Low || !sourceColors || !targetColors || !transform) {
       return;
     }
 
@@ -447,8 +438,8 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
 
   // see https://github.com/visgl/luma.gl/pull/1883
   private _swapTransformFeedback(): void {
-    const {sourcePositions, targetPositions, sourcePositions64Low, targetPositions64Low, sourceColors, targetColors, sourceDrops, targetDrops, transform} = this.state;
-    if (!sourcePositions || !targetPositions || !sourcePositions64Low || !targetPositions64Low || !sourceColors || !targetColors || !sourceDrops || !targetDrops || !transform) {
+    const {sourcePositions, targetPositions, sourcePositions64Low, targetPositions64Low, sourceColors, targetColors, transform} = this.state;
+    if (!sourcePositions || !targetPositions || !sourcePositions64Low || !targetPositions64Low || !sourceColors || !targetColors || !transform) {
       return;
     }
 
@@ -458,20 +449,16 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     this.state.targetPositions64Low = sourcePositions64Low;
     this.state.sourceColors = targetColors;
     this.state.targetColors = sourceColors;
-    this.state.sourceDrops = targetDrops;
-    this.state.targetDrops = sourceDrops;
 
     transform.model.setAttributes({
       [SOURCE_POSITION]: targetPositions,
       [SOURCE_POSITION_64LOW]: targetPositions64Low,
       [SOURCE_COLOR]: targetColors,
-      [SOURCE_DROP]: targetDrops,
     });
     transform.transformFeedback.setBuffers({
       [TARGET_POSITION]: sourcePositions,
       [TARGET_POSITION_64LOW]: sourcePositions64Low,
       [TARGET_COLOR]: sourceColors,
-      [TARGET_DROP]: sourceDrops,
     });
   }
 
@@ -481,8 +468,8 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
       return;
     }
 
-    const {currentNumParticles, numInstances, sourcePositions, targetPositions, sourcePositions64Low, targetPositions64Low, sourceColors, targetColors, sourceDrops, targetDrops} = this.state;
-    if (typeof currentNumParticles !== 'number' || typeof numInstances !== 'number' || !sourcePositions || !targetPositions || !sourcePositions64Low || !targetPositions64Low || !sourceColors || !targetColors || !sourceDrops || !targetDrops) {
+    const {numInstances, sourcePositions, targetPositions, sourcePositions64Low, targetPositions64Low, sourceColors, targetColors} = this.state;
+    if (typeof numInstances !== 'number' || !sourcePositions || !targetPositions || !sourcePositions64Low || !targetPositions64Low || !sourceColors || !targetColors) {
       return;
     }
 
@@ -492,8 +479,6 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     targetPositions64Low.write(new Float32Array(numInstances * 2));
     sourceColors.write(new Float32Array(numInstances * 4));
     targetColors.write(new Float32Array(numInstances * 4));
-    sourceDrops.write(new Float32Array(currentNumParticles));
-    targetDrops.write(new Float32Array(currentNumParticles));
   }
 
   private _deleteTransformFeedback(): void {
@@ -502,8 +487,8 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
       return;
     }
 
-    const {sourcePositions, targetPositions, sourcePositions64Low, targetPositions64Low, sourceColors, targetColors, sourceDrops, targetDrops, opacities, transform} = this.state;
-    if (!sourcePositions || !targetPositions || !sourcePositions64Low || !targetPositions64Low || !sourceColors || !targetColors || !sourceDrops || !targetDrops || !opacities || !transform) {
+    const {sourcePositions, targetPositions, sourcePositions64Low, targetPositions64Low, sourceColors, targetColors, opacities, transform} = this.state;
+    if (!sourcePositions || !targetPositions || !sourcePositions64Low || !targetPositions64Low || !sourceColors || !targetColors || !opacities || !transform) {
       return;
     }
 
@@ -513,8 +498,6 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     targetPositions64Low.destroy();
     sourceColors.destroy();
     targetColors.destroy();
-    sourceDrops.destroy();
-    targetDrops.destroy();
     opacities.destroy();
     transform.destroy();
 
@@ -527,8 +510,6 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
       targetPositions64Low: undefined,
       sourceColors: undefined,
       targetColors: undefined,
-      sourceDrops: undefined,
-      targetDrops: undefined,
       opacities: undefined,
       transform: undefined,
     });
