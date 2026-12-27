@@ -9,12 +9,19 @@ precision highp float;
 @include "../../_utils/pixel-value.glsl"
 
 in vec3 sourcePosition;
+in vec3 sourcePosition64Low;
 in vec4 sourceColor;
 out vec3 targetPosition;
+out vec3 targetPosition64Low;
 out vec4 targetColor;
 
 const float DROP_POSITION_Z = -1.;
 const vec4 HIDE_COLOR = vec4(0);
+
+// Float32 is not precise enough for small particle movements in high zoom levels, positions are split to high and low part
+// - high part is a multiple of POSITION_STEP, so that adding and wrapping multiples of POSITION_STEP up to 512 is exact in Float32
+// - low part is in [0, POSITION_STEP)
+const float POSITION_STEP = 1. / 32768.; // degrees, ~3 m
 
 const float _EARTH_RADIUS = 6370972.0; // meters
 
@@ -75,7 +82,7 @@ vec2 randPointToPosition(vec2 point) {
   }
 }
 
-vec2 movePositionBySpeed(vec2 position, vec2 speed) {
+vec2 getPositionOffsetBySpeed(vec2 position, vec2 speed) {
   // float dist = sqrt(speed.x * speed.x + speed.y + speed.y) * 10000.;
   // float bearing = degrees(-atan2(speed.y, speed.x));
   // targetPosition.xy = destinationPoint(position.xy, dist, bearing);
@@ -88,7 +95,7 @@ vec2 movePositionBySpeed(vec2 position, vec2 speed) {
     offset = vec2(speed.x, speed.y * distortion); // slower latitude
   }
 
-  return position + offset;
+  return offset;
 }
 
 bool isPositionInBounds(vec2 position, vec4 bounds) {
@@ -100,6 +107,18 @@ bool isPositionInBounds(vec2 position, vec4 bounds) {
     boundsMin.x <= lng && lng <= boundsMax.x &&
     boundsMin.y <= lat && lat <= boundsMax.y
   );
+}
+
+vec2 floorPosition(vec2 position) {
+  return floor(position / POSITION_STEP) * POSITION_STEP;
+}
+
+// position is a multiple of POSITION_STEP, positionLow can be outside of [0, POSITION_STEP)
+void setTargetPosition(vec2 position, vec2 positionLow) {
+  vec2 positionCarry = floorPosition(positionLow);
+  targetPosition.xy = position + positionCarry;
+  targetPosition.x = wrapLongitude(targetPosition.x);
+  targetPosition64Low.xy = positionLow - positionCarry;
 }
 
 void main() {
@@ -115,17 +134,15 @@ void main() {
   if (sourcePosition.z == DROP_POSITION_Z) {
     // generate random position to prevent converging particles
     vec2 particleSeed = vec2(particleIndex * particle.seed / particle.numParticles);
-    vec2 point = randPoint(particleSeed);
-    vec2 position = randPointToPosition(point);
-    targetPosition.xy = position;
-    targetPosition.x = wrapLongitude(targetPosition.x);
+    vec2 position = randPointToPosition(randPoint(particleSeed));
+    setTargetPosition(floorPosition(position), randPoint(particleSeed + 3.7) * POSITION_STEP);
     targetColor = HIDE_COLOR;
     return;
   }
 
   if (particle.viewportZoomChangeFactor > 1. && mod(particleIndex, particle.viewportZoomChangeFactor) >= 1.) {
     // drop when zooming out
-    targetPosition.xy = sourcePosition.xy;
+    setTargetPosition(sourcePosition.xy, sourcePosition64Low.xy);
     targetPosition.z = DROP_POSITION_Z;
     targetColor = HIDE_COLOR;
     return;
@@ -133,7 +150,7 @@ void main() {
 
   if (abs(mod(particleIndex, particle.maxAge + 2.) - mod(particle.time, particle.maxAge + 2.)) < 1.) {
     // drop by maxAge, +2 because only non-randomized pairs are rendered
-    targetPosition.xy = sourcePosition.xy;
+    setTargetPosition(sourcePosition.xy, sourcePosition64Low.xy);
     targetPosition.z = DROP_POSITION_Z;
     targetColor = HIDE_COLOR;
     return;
@@ -141,16 +158,16 @@ void main() {
 
   if (!isPositionInBounds(sourcePosition.xy, bitmap2.bounds)) {
     // drop out of bounds
-    targetPosition.xy = sourcePosition.xy;
+    setTargetPosition(sourcePosition.xy, sourcePosition64Low.xy);
     targetColor = HIDE_COLOR;
     return;
   }
 
-  vec2 uv = getUV(sourcePosition.xy); // imageTexture is in COORDINATE_SYSTEM.LNGLAT, no coordinate conversion needed
+  vec2 uv = getUV(sourcePosition.xy + sourcePosition64Low.xy); // imageTexture is in COORDINATE_SYSTEM.LNGLAT, no coordinate conversion needed
   vec4 pixel = getPixelSmoothInterpolate(imageTexture, imageTexture2, raster.imageResolution, raster.imageSmoothing, raster.imageInterpolation, raster.imageWeight, bitmap2.isRepeatBounds, uv);
   if (!hasPixelValue(pixel, raster.imageUnscale)) {
     // drop nodata
-    targetPosition.xy = sourcePosition.xy;
+    setTargetPosition(sourcePosition.xy, sourcePosition64Low.xy);
     targetColor = HIDE_COLOR;
     return;
   }
@@ -161,15 +178,14 @@ void main() {
     (!isNaN(raster.imageMaxValue) && value > raster.imageMaxValue)
   ) {
     // drop value out of bounds
-    targetPosition.xy = sourcePosition.xy;
+    setTargetPosition(sourcePosition.xy, sourcePosition64Low.xy);
     targetColor = HIDE_COLOR;
     return;
   }
 
   // update position
   vec2 speed = getPixelVectorValue(pixel, raster.imageType, raster.imageUnscale) * particle.speedFactor;
-  targetPosition.xy = movePositionBySpeed(sourcePosition.xy, speed);
-  targetPosition.x = wrapLongitude(targetPosition.x);
+  setTargetPosition(sourcePosition.xy, sourcePosition64Low.xy + getPositionOffsetBySpeed(sourcePosition.xy, speed));
 
   // update color
   targetColor = sourceColor; // dummy use so that sourceColor attribute is detected by shader layout introspection in WEBGLRenderPipeline
