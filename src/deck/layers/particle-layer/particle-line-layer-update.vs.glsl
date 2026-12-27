@@ -133,8 +133,8 @@ void main() {
   if (particle.viewportZoomChangeFactor > 1. && mod(particleIndex, particle.viewportZoomChangeFactor) >= 1.) {
     // drop when zooming out
     targetPosition.xy = sourcePosition.xy;
-    targetPosition64Low.xy = sourcePosition64Low.xy;
     targetPosition.z = DROP_POSITION_Z;
+    targetPosition64Low.xy = sourcePosition64Low.xy;
     targetColor = HIDE_COLOR;
     return;
   }
@@ -142,8 +142,8 @@ void main() {
   if (abs(mod(particleIndex, particle.maxAge + 2.) - mod(particle.time, particle.maxAge + 2.)) < 1.) {
     // drop by maxAge, +2 because only non-randomized pairs are rendered
     targetPosition.xy = sourcePosition.xy;
-    targetPosition64Low.xy = sourcePosition64Low.xy;
     targetPosition.z = DROP_POSITION_Z;
+    targetPosition64Low.xy = sourcePosition64Low.xy;
     targetColor = HIDE_COLOR;
     return;
   }
