@@ -19,7 +19,7 @@ import {rasterModule} from '../../shaderlib/raster-module/raster-module.js';
 import type {RasterModuleProps} from '../../shaderlib/raster-module/raster-module.js';
 import {paletteModule} from '../../shaderlib/palette-module/palette-module.js';
 import type {PaletteModuleProps} from '../../shaderlib/palette-module/palette-module.js';
-import fs from './raster-bitmap-layer.fs.glsl.js';
+import fs from './raster-bitmap-layer-fragment.glsl.js';
 
 type _RasterBitmapLayerProps = BitmapLayerProps & {
   imageTexture: Texture | null;

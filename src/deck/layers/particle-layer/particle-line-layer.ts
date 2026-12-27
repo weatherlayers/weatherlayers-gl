@@ -21,7 +21,7 @@ import {paletteModule} from '../../shaderlib/palette-module/palette-module.js';
 import type {PaletteModuleProps} from '../../shaderlib/palette-module/palette-module.js';
 import {particleModule} from './particle-module.js';
 import type {ParticleModuleProps} from './particle-module.js';
-import updateVs from './particle-line-layer-update.vs.glsl.js';
+import updateVs from './particle-line-layer-update-vertex.glsl.js';
 
 const SOURCE_POSITION = 'sourcePosition';
 const TARGET_POSITION = 'targetPosition';
