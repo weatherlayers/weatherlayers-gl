@@ -19,6 +19,16 @@ import tsc from 'typescript';
 
 const CATALOG_URL = process.env.CATALOG_URL ?? 'https://catalog.weatherlayers.com';
 
+// reuse TypeScript plugin instances, because each instance keeps its own TypeScript program in memory
+const typescriptPlugins = new Map();
+function sharedTypescript(options) {
+  const key = JSON.stringify(options);
+  if (!typescriptPlugins.has(key)) {
+    typescriptPlugins.set(key, typescript({ typescript: tsc, ...options }));
+  }
+  return typescriptPlugins.get(key);
+}
+
 function bundle(entrypoint, filename, format, options = {}) {
   if (format === 'cjs') {
     filename = filename.replace('.js', `${options.minimize ? '.min' : ''}.cjs`);
@@ -84,8 +94,7 @@ function bundle(entrypoint, filename, format, options = {}) {
       ...(options.resolve ? [resolve()] : []),
       babel({ babelHelpers: 'runtime' }),
       commonjs(),
-      typescript({
-        typescript: tsc,
+      sharedTypescript({
         clean: options.stats,
       }),
       glslMinify({ minimize: options.minimize }),
@@ -93,8 +102,7 @@ function bundle(entrypoint, filename, format, options = {}) {
         plugins: [
           resolve(),
           commonjs(),
-          typescript({
-            typescript: tsc,
+          sharedTypescript({
             clean: options.stats,
             tsconfigOverride: {
               compilerOptions: {

@@ -47,7 +47,7 @@
   "browser": "./dist/weatherlayers-deck.umd.min.js",
   "types": "./dist/weatherlayers-deck.d.ts",
   "scripts": {
-    "build": "rimraf dist && NODE_OPTIONS=--max-old-space-size=8192 rollup -c",
+    "build": "rimraf dist && NODE_OPTIONS=--max-old-space-size=4096 rollup -c",
     "dev": "NODE_OPTIONS=--max-old-space-size=8192 rollup -c -w",
     "test": "tsx --test src/**/*.test.ts",
     "prepublishOnly": "npm run build"
