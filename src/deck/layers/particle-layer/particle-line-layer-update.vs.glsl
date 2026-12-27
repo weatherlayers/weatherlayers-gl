@@ -11,9 +11,11 @@ precision highp float;
 in vec2 sourcePosition;
 in vec2 sourcePosition64Low;
 in vec4 sourceColor;
+in float sourceDrop;
 out vec2 targetPosition;
 out vec2 targetPosition64Low;
 out vec4 targetColor;
+out float targetDrop; // 1 = generate random position in the next step
 
 const vec4 HIDE_COLOR = vec4(0);
 
@@ -21,9 +23,6 @@ const vec4 HIDE_COLOR = vec4(0);
 // - high part is a multiple of POSITION_STEP, so that adding and wrapping multiples of POSITION_STEP up to 512 is exact in Float32
 // - low part is in [0, POSITION_STEP)
 const float POSITION_STEP = 1. / 32768.; // degrees, ~3 m
-
-// dropped particles are marked by a negative low part, it's small to not enlarge the discarded lines
-const float DROP_POSITION_LOW_X = -POSITION_STEP;
 
 const float _EARTH_RADIUS = 6370972.0; // meters
 
@@ -133,7 +132,9 @@ void main() {
     return;
   }
 
-  if (sourcePosition64Low.x < 0.) {
+  targetDrop = 0.;
+
+  if (sourceDrop > 0.5) {
     // generate random position to prevent converging particles
     vec2 particleSeed = vec2(particleIndex * particle.seed / particle.numParticles);
     vec2 position = randPointToPosition(randPoint(particleSeed));
@@ -145,16 +146,16 @@ void main() {
   if (particle.viewportZoomChangeFactor > 1. && mod(particleIndex, particle.viewportZoomChangeFactor) >= 1.) {
     // drop when zooming out
     setTargetPosition(sourcePosition, sourcePosition64Low);
-    targetPosition64Low.x = DROP_POSITION_LOW_X;
     targetColor = HIDE_COLOR;
+    targetDrop = 1.;
     return;
   }
 
   if (abs(mod(particleIndex, particle.maxAge + 2.) - mod(particle.time, particle.maxAge + 2.)) < 1.) {
     // drop by maxAge, +2 because only non-randomized pairs are rendered
     setTargetPosition(sourcePosition, sourcePosition64Low);
-    targetPosition64Low.x = DROP_POSITION_LOW_X;
     targetColor = HIDE_COLOR;
+    targetDrop = 1.;
     return;
   }
 
