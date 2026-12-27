@@ -13,9 +13,9 @@ in vec2 sourcePosition64Low;
 in vec4 sourceColor;
 out vec2 targetPosition;
 out vec2 targetPosition64Low;
-out vec4 targetColor;
+flat out uint targetColor; // unorm8x4
 
-const vec4 HIDE_COLOR = vec4(0);
+const uint HIDE_COLOR = 0u;
 
 // Float32 is not precise enough for small particle movements in high zoom levels, positions are split to high and low part
 // - high part is a multiple of POSITION_STEP, so that adding and wrapping multiples of POSITION_STEP up to 512 is exact in Float32
@@ -130,6 +130,12 @@ void setTargetPosition(vec2 position, vec2 positionLow) {
   targetPosition64Low = positionLow - positionCarry;
 }
 
+// transform feedback can't write unorm8x4, pack it to uint
+uint packColor(vec4 color) {
+  uvec4 bytes = uvec4(floor(clamp(color, 0., 1.) * 255. + 0.5));
+  return bytes.r | (bytes.g << 8u) | (bytes.b << 16u) | (bytes.a << 24u);
+}
+
 void main() {
   float particleIndex = float(gl_VertexID % int(particle.numParticles));
   int particleAge = gl_VertexID / int(particle.numParticles);
@@ -197,6 +203,6 @@ void main() {
   setTargetPosition(sourcePosition, sourcePosition64Low + getPositionOffsetBySpeed(sourcePosition, speed));
 
   // update color
-  targetColor = sourceColor; // dummy use so that sourceColor attribute is detected by shader layout introspection in WEBGLRenderPipeline
-  targetColor = applyPalette(paletteTexture, palette.paletteBounds, palette.paletteColor, value);
+  targetColor = packColor(sourceColor); // dummy use so that sourceColor attribute is detected by shader layout introspection in WEBGLRenderPipeline
+  targetColor = packColor(applyPalette(paletteTexture, palette.paletteBounds, palette.paletteColor, value));
 }
