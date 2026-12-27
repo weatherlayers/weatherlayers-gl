@@ -1,10 +1,16 @@
-import type {Viewport, WebMercatorViewport, _GlobeViewport as GlobeViewport, LayerExtension} from '@deck.gl/core';
+import type {Viewport, WebMercatorViewport, GlobeViewport, LayerExtension} from '@deck.gl/core';
 import {ClipExtension} from '@deck.gl/extensions';
 import {distance} from './geodesy.js';
 import {MERCATOR_BOUNDS, wrapBounds, clipBounds, isPositionInBounds} from './bounds.js';
 
+// value of PROJECTION_MODE.GLOBE, not exported from deck.gl
+const PROJECTION_MODE_GLOBE = 2 satisfies GlobeViewport['projectionMode'];
+
+// default subdivision step of images in globe, in degrees, equivalent to `resolution: 72` in GlobeView (360 / 5)
+const GLOBE_SUBDIVISION_STEP = 5;
+
 export function isViewportGlobe(viewport: Viewport): viewport is GlobeViewport {
-  return !!viewport.resolution;
+  return viewport.projectionMode === PROJECTION_MODE_GLOBE;
 }
 
 export function isViewportMercator(viewport: Viewport): viewport is WebMercatorViewport {
@@ -20,6 +26,11 @@ export function isViewportInZoomBounds(viewport: Viewport, minZoom: number | nul
     return false;
   }
   return true;
+}
+
+// GlobeView is not subdivided by default since deck.gl 10, but images need it to follow the globe curvature
+export function getViewportSubdivisionStep(viewport: Viewport, step: number): number {
+  return step || (isViewportGlobe(viewport) ? GLOBE_SUBDIVISION_STEP : 0);
 }
 
 export function getViewportGlobeCenter(viewport: GlobeViewport): [number, number] {
@@ -54,16 +65,6 @@ export function getViewportBounds(viewport: WebMercatorViewport): [number, numbe
 // TODO: report deck.gl bug
 export function getViewportZoom(viewport: Viewport): number {
   return isViewportGlobe(viewport) ? Math.log2(viewport.scale) : viewport.zoom;
-}
-
-// see https://github.com/visgl/deck.gl/issues/9592
-export function getViewportPixelOffset(viewport: Viewport, offset: number): number {
-  return offset * (isViewportGlobe(viewport) ? -1 : 1);
-}
-
-// see https://github.com/visgl/deck.gl/issues/9592
-export function getViewportAngle(viewport: Viewport, angle: number): number {
-  return angle + (isViewportGlobe(viewport) ? 180 : 0);
 }
 
 // remove or use?

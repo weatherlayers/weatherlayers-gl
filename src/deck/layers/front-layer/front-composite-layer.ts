@@ -8,7 +8,7 @@ import type {Texture} from '@luma.gl/core';
 import {DEFAULT_TEXT_FONT_FAMILY, DEFAULT_TEXT_SIZE, DEFAULT_TEXT_COLOR, DEFAULT_TEXT_OUTLINE_WIDTH, DEFAULT_TEXT_OUTLINE_COLOR, ensureDefaultProps} from '../../_utils/props.js';
 import {loadTextureData} from '../../_utils/texture-data.js';
 import {createTextureCached} from '../../_utils/texture.js';
-import {isViewportInZoomBounds, getViewportAngle} from '../../_utils/viewport.js';
+import {isViewportInZoomBounds} from '../../_utils/viewport.js';
 import type {IconStyle} from '../../_utils/icon-style.js';
 import {FrontType, iconStyle} from './front-type.js';
 import {getFrontLine} from './front-line.js';
@@ -75,7 +75,6 @@ export class FrontCompositeLayer<DataT = any, ExtraPropsT extends {} = {}> exten
   };
 
   renderLayers(): LayersList {
-    const {viewport} = this.context;
     const {props, frontLines, debugFrontPoints} = this.state;
     if (!props || !frontLines || !debugFrontPoints) {
       return [];
@@ -136,11 +135,7 @@ export class FrontCompositeLayer<DataT = any, ExtraPropsT extends {} = {}> exten
             ? FrontTypeToColor[FrontType.COLD]
             : FrontTypeToColor[FrontType.WARM])
           : FrontTypeToColor[getType(d.d)],
-        getAngle: d => getType(d.d) === FrontType.STATIONARY
-          ? (d.alternate
-            ? getViewportAngle(viewport, d.direction)
-            : getViewportAngle(viewport, d.direction + 180))
-          : getViewportAngle(viewport, d.direction),
+        getAngle: d => d.direction + (getType(d.d) === FrontType.STATIONARY && !d.alternate ? 180 : 0),
         iconAtlas: iconAtlasTexture,
         iconMapping: iconStyle.iconMapping,
         sizeBasis: 'height',
@@ -161,7 +156,6 @@ export class FrontCompositeLayer<DataT = any, ExtraPropsT extends {} = {}> exten
           getText: d => `${d.index}`,
           getSize: DEFAULT_TEXT_SIZE,
           getColor: DEFAULT_TEXT_COLOR,
-          getAngle: getViewportAngle(viewport, 0),
           outlineWidth: DEFAULT_TEXT_OUTLINE_WIDTH,
           outlineColor: DEFAULT_TEXT_OUTLINE_COLOR,
           fontFamily: DEFAULT_TEXT_FONT_FAMILY,

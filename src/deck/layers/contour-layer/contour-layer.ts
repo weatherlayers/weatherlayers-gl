@@ -1,4 +1,4 @@
-import {CompositeLayer, COORDINATE_SYSTEM} from '@deck.gl/core';
+import {CompositeLayer} from '@deck.gl/core';
 import type {LayerProps, DefaultProps, UpdateParameters, LayersList} from '@deck.gl/core';
 import type {Texture} from '@luma.gl/core';
 import type {TextureData} from '../../_utils/texture-data.js';
@@ -49,7 +49,7 @@ export class ContourLayer<ExtraPropsT extends {} = {}> extends CompositeLayer<Ex
           id: 'bitmap',
           imageTexture,
           imageTexture2,
-          _imageCoordinateSystem: COORDINATE_SYSTEM.LNGLAT,
+          _imageCoordinateSystem: 'lnglat',
           parameters: {
             depthCompare: 'always', // disable depth test to avoid conflict with Maplibre globe depth buffer, see https://github.com/visgl/deck.gl/issues/9357
             ...this.props.parameters,

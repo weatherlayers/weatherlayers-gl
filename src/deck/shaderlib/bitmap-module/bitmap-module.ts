@@ -1,5 +1,4 @@
-import type {ShaderModule} from '@luma.gl/shadertools';
-import {COORDINATE_SYSTEM} from '@deck.gl/core';
+import type {ShaderModule} from '@luma.gl/shaders';
 import type {CoordinateSystem} from '@deck.gl/core';
 import type {Color} from '@deck.gl/core';
 import type {BitmapBoundingBox} from '@deck.gl/layers';
@@ -37,22 +36,21 @@ function lngLatToWorld(lngLat: number[]): [number, number] {
 
 // copied from https://github.com/visgl/deck.gl/blob/master/modules/layers/src/bitmap-layer/bitmap-layer.ts
 function _getCoordinateUniforms(props: Partial<BitmapModuleProps> = {}): {coordinateConversion: number; bounds: [number, number, number, number]} {
-  const {LNGLAT, CARTESIAN, DEFAULT} = COORDINATE_SYSTEM;
   let {viewportGlobe, bounds, _imageCoordinateSystem: imageCoordinateSystem} = props;
   if (!isRectangularBounds(bounds!)) {
     throw new Error('_imageCoordinateSystem only supports rectangular bounds');
   }
 
-  if (imageCoordinateSystem !== DEFAULT) {
+  if (imageCoordinateSystem !== 'default') {
     // The default behavior (linearly interpolated tex coords)
-    const defaultImageCoordinateSystem = viewportGlobe ? LNGLAT : CARTESIAN;
-    imageCoordinateSystem = imageCoordinateSystem === LNGLAT ? LNGLAT : CARTESIAN;
+    const defaultImageCoordinateSystem = viewportGlobe ? 'lnglat' : 'cartesian';
+    imageCoordinateSystem = imageCoordinateSystem === 'lnglat' ? 'lnglat' : 'cartesian';
 
-    if (imageCoordinateSystem === LNGLAT && defaultImageCoordinateSystem === CARTESIAN) {
+    if (imageCoordinateSystem === 'lnglat' && defaultImageCoordinateSystem === 'cartesian') {
       // LNGLAT in Mercator, e.g. display LNGLAT-encoded image in WebMercator projection
       return {coordinateConversion: -1, bounds};
     }
-    if (imageCoordinateSystem === CARTESIAN && defaultImageCoordinateSystem === LNGLAT) {
+    if (imageCoordinateSystem === 'cartesian' && defaultImageCoordinateSystem === 'lnglat') {
       // Mercator in LNGLAT, e.g. display WebMercator encoded image in Globe projection
       const bottomLeft = lngLatToWorld([bounds[0], bounds[1]]);
       const topRight = lngLatToWorld([bounds[2], bounds[3]]);

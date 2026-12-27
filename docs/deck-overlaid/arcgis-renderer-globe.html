@@ -15,8 +15,8 @@
   <title>WeatherLayers</title>
   <link href="https://weatherlayers.com/assets/logo.png" rel="icon" type="image/png">
   <script src="https://unpkg.com/stats.js@0.17.0/build/stats.min.js"></script>
-  <script src="https://unpkg.com/deck.gl@9.4.2/dist/dist.dev.js"></script>
-  <script src="https://unpkg.com/@deck.gl/arcgis@9.4.2/dist/dist.dev.js"></script>
+  <script src="https://unpkg.com/deck.gl@10.0.0/dist/dist.dev.js"></script>
+  <script src="https://unpkg.com/@deck.gl/arcgis@10.0.0/dist/dist.dev.js"></script>
   <link rel="stylesheet" href="https://js.arcgis.com/4.29/esri/themes/light/main.css">
   <script src="https://unpkg.com/geotiff@3.0.5/dist-browser/geotiff.js"></script>
   <script src="../../dist/weatherlayers-client.umd.min.js"></script>
@@ -85,10 +85,11 @@
 
       // overlaid deck.gl
       const deckgl = window.deckgl = new deck.Deck({
+        deviceProps: { type: 'webgl' },
         parent: document.getElementById('deck'),
         initialViewState: {},
         controller: false,
-        views: [new deck._GlobeView({ resolution: 5 })],
+        views: [new deck.GlobeView({ resolution: 72 })],
         layers: [],
       });
       // see https://github.com/visgl/deck.gl/blob/master/modules/arcgis/src/deck-renderer.js#L6

@@ -1,4 +1,4 @@
-import type {ShaderModule} from '@luma.gl/shadertools';
+import type {ShaderModule} from '@luma.gl/shaders';
 import {sourceCode, tokens} from './contour-module.glsl';
 
 export type ContourModuleProps = {

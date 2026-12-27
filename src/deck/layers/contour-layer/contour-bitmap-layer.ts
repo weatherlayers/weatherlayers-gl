@@ -3,10 +3,11 @@ import {BitmapLayer} from '@deck.gl/layers';
 import type {BitmapLayerProps, BitmapBoundingBox} from '@deck.gl/layers';
 import type {Texture} from '@luma.gl/core';
 import {DEFAULT_LINE_WIDTH, DEFAULT_LINE_COLOR, ensureDefaultProps} from '../../_utils/props.js';
+import {ensureWebGLDevice} from '../../_utils/device.js';
 import {ImageInterpolation} from '../../_utils/image-interpolation.js';
 import {ImageType} from '../../_utils/image-type.js';
 import type {ImageUnscale} from '../../_utils/image-unscale.js';
-import {isViewportGlobe, isViewportInZoomBounds} from '../../_utils/viewport.js';
+import {isViewportGlobe, isViewportInZoomBounds, getViewportSubdivisionStep} from '../../_utils/viewport.js';
 import {parsePalette} from '../../_utils/palette.js';
 import type {Palette} from '../../_utils/palette.js';
 import {createPaletteTexture} from '../../_utils/palette-texture.js';
@@ -85,6 +86,16 @@ export class ContourBitmapLayer<ExtraPropsT extends {} = {}> extends BitmapLayer
       fs,
       modules: [...parentShaders.modules.filter((module: any) => module.name !== 'bitmap'), bitmapModule, rasterModule, paletteModule, contourModule],
     };
+  }
+
+  initializeState(): void {
+    ensureWebGLDevice(this.context.device);
+
+    super.initializeState();
+  }
+
+  getSubdivisionStep(): number {
+    return getViewportSubdivisionStep(this.context.viewport, super.getSubdivisionStep());
   }
 
   updateState(params: UpdateParameters<this>): void {

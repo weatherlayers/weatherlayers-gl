@@ -14,7 +14,7 @@ import {ImageInterpolation} from '../../_utils/image-interpolation.js';
 import {ImageType} from '../../_utils/image-type.js';
 import type {ImageUnscale} from '../../_utils/image-unscale.js';
 import type {UnitFormat} from '../../_utils/unit-format.js';
-import {isViewportInZoomBounds, getViewportAngle} from '../../_utils/viewport.js';
+import {isViewportInZoomBounds} from '../../_utils/viewport.js';
 import {getViewportGridPositions} from '../../_utils/viewport-grid.js';
 import {getRasterPoints} from '../../_utils/raster-data.js';
 import type {RasterPointProperties} from '../../_utils/raster-data.js';
@@ -100,7 +100,6 @@ export class GridCompositeLayer<ExtraPropsT extends {} = {}> extends CompositeLa
   };
 
   renderLayers(): LayersList {
-    const {viewport} = this.context;
     const {props, points} = this.state;
     if (!props || !points) {
       return [];
@@ -128,7 +127,7 @@ export class GridCompositeLayer<ExtraPropsT extends {} = {}> extends CompositeLa
           getIcon: d => `${Math.min(Math.max(Math.floor(iconBoundsRatio(d.properties.value) * iconCount), 0), iconCount - 1)}`,
           getSize: d => Array.isArray(iconSize) ? iconSize[0] + (iconBoundsRatio(d.properties.value) * iconSizeDelta) : iconSize,
           getColor: d => paletteScale ? paletteColorToGl(paletteScale(d.properties.value).rgba()) : iconColor,
-          getAngle: d => getViewportAngle(viewport, d.properties.direction ? 360 - d.properties.direction : 0),
+          getAngle: d => d.properties.direction ? 360 - d.properties.direction : 0,
           iconAtlas: iconAtlasTexture,
           iconMapping: iconStyle.iconMapping,
           sizeBasis: 'height',
@@ -148,7 +147,6 @@ export class GridCompositeLayer<ExtraPropsT extends {} = {}> extends CompositeLa
           getText: d => textFormatFunction(d.properties.value, unitFormat),
           getSize: textSize,
           getColor: d => paletteScale ? paletteColorToGl(paletteScale(d.properties.value).rgba()) : textColor,
-          getAngle: getViewportAngle(viewport, 0),
           outlineWidth: textOutlineWidth,
           outlineColor: textOutlineColor,
           fontFamily: textFontFamily,
