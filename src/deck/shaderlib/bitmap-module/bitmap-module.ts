@@ -1,4 +1,4 @@
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 import type {CoordinateSystem} from '@deck.gl/core';
 import type {Color} from '@deck.gl/core';
 import type {BitmapBoundingBox} from '@deck.gl/layers';
