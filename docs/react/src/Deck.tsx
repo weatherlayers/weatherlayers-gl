@@ -55,7 +55,7 @@ export default function App() {
           id: 'basemap',
           data: BASEMAP_RASTER_STYLE_URL,
           minZoom: 0,
-          maxZoom: 22,
+          maxZoom: 18,
           tileSize: 256,
           renderSubLayers: props => {
             const {bbox: {west, south, east, north}} = props.tile;
