@@ -1,3 +1,4 @@
+export default /* glsl */ `\
 uniform sampler2D imageTexture;
 uniform sampler2D imageTexture2;
 
@@ -17,3 +18,4 @@ layout(std140) uniform rasterUniforms {
   float gridSize;
   vec4 gridColor;
 } raster;
+`;

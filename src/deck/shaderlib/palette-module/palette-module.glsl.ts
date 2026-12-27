@@ -1,3 +1,4 @@
+export default /* glsl */ `\
 uniform sampler2D paletteTexture;
 
 layout(std140) uniform paletteUniforms {
@@ -17,3 +18,4 @@ vec4 applyPalette(sampler2D paletteTexture, vec2 paletteBounds, vec4 paletteColo
     return paletteColor;
   }
 }
+`;

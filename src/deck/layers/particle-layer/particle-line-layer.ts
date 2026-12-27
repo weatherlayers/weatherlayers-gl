@@ -19,9 +19,9 @@ import {rasterModule} from '../../shaderlib/raster-module/raster-module.js';
 import type {RasterModuleProps} from '../../shaderlib/raster-module/raster-module.js';
 import {paletteModule} from '../../shaderlib/palette-module/palette-module.js';
 import type {PaletteModuleProps} from '../../shaderlib/palette-module/palette-module.js';
-import {particleModule, numParticlesToken, maxAgeToken} from './particle-module.js';
+import {particleModule} from './particle-module.js';
 import type {ParticleModuleProps} from './particle-module.js';
-import {sourceCode as updateVs} from './particle-line-layer-update.vs.glsl';
+import updateVs from './particle-line-layer-update-vertex.glsl.js';
 
 const SOURCE_POSITION = 'sourcePosition';
 const TARGET_POSITION = 'targetPosition';
@@ -116,23 +116,23 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
       plugins: [...(parentShaders.plugins ?? []), {
         name: 'particle-line',
         injections: {
-          'glsl:vs:#decl': `
+          'glsl:vs:#decl': /* glsl */ `
             out float drop;
             bool isDropped(vec2 positionLow) {
               return positionLow.x < 0.; // see DROP_MARKER
             }
           `,
-          'glsl:vs:#main-start': `
+          'glsl:vs:#main-start': /* glsl */ `
             drop = float(isDropped(instanceSourcePositions64Low.xy) || isDropped(instanceTargetPositions64Low.xy));
           `,
-          'glsl:vs:DECKGL_FILTER_COLOR': `
-            int particleAge = gl_InstanceID / int(particle.${numParticlesToken});
-            color.a = color.a * (1. - float(particleAge) / particle.${maxAgeToken});
+          'glsl:vs:DECKGL_FILTER_COLOR': /* glsl */ `
+            int particleAge = gl_InstanceID / int(particle.numParticles);
+            color.a = color.a * (1. - float(particleAge) / particle.maxAge);
           `,
-          'glsl:fs:#decl': `
+          'glsl:fs:#decl': /* glsl */ `
             in float drop;
           `,
-          'glsl:fs:#main-start': `
+          'glsl:fs:#main-start': /* glsl */ `
             if (drop > 0.5) discard;
           `,
         },

@@ -1,3 +1,7 @@
+import pixel from '../../_utils/pixel.glsl.js';
+import pixelValue from '../../_utils/pixel-value.glsl.js';
+
+export default /* glsl */ `\
 #version 300 es
 #define SHADER_NAME contour-bitmap-layer-fragment-shader
 
@@ -5,8 +9,8 @@
 precision highp float;
 #endif
 
-@include "../../_utils/pixel.glsl"
-@include "../../_utils/pixel-value.glsl"
+${pixel}
+${pixelValue}
 
 in vec2 vTexCoord;
 in vec2 vTexPos;
@@ -15,7 +19,7 @@ out vec4 fragColor;
 void main(void) {
   vec2 uv = getUVWithCoordinateConversion(vTexCoord, vTexPos);
   
-  vec4 pixel = getPixelSmoothInterpolate(imageTexture, imageTexture2, raster.imageResolution, raster.imageSmoothing, raster.imageInterpolation, raster.imageWeight, bitmap2.isRepeatBounds, uv);
+  vec4 pixel = getPixelSmoothInterpolate(imageTexture, imageTexture2, raster.imageResolution, raster.imageSmoothing, raster.imageInterpolation, raster.imageWeight, bool(bitmap2.isRepeatBounds), uv);
   if (!hasPixelValue(pixel, raster.imageUnscale)) {
     // drop nodata
     discard;
@@ -56,3 +60,4 @@ void main(void) {
   geometry.uv = uv;
   DECKGL_FILTER_COLOR(fragColor, geometry);
 }
+`;

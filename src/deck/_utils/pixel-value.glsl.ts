@@ -1,3 +1,4 @@
+export default /* glsl */ `\
 const float _PI_ = 3.1415926536;
 
 // see https://stackoverflow.com/a/27228836/1823988
@@ -64,3 +65,4 @@ float getPixelDirectionValue(vec4 pixel, float imageType, vec2 imageUnscale) {
     return 0.;
   }
 }
+`;

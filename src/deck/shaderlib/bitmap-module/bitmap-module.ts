@@ -4,7 +4,7 @@ import type {Color} from '@deck.gl/core';
 import type {BitmapBoundingBox} from '@deck.gl/layers';
 import {deckColorToGl} from '../../_utils/color.js';
 import {isRepeatBounds} from '../../_utils/bounds.js';
-import {sourceCode, tokens} from './bitmap-module.glsl';
+import sourceCode from './bitmap-module.glsl.js';
 
 export type BitmapModuleProps = {
   viewportGlobe?: boolean;
@@ -13,7 +13,12 @@ export type BitmapModuleProps = {
   transparentColor?: Color | null;
 };
 
-type BitmapModuleUniforms = {[K in keyof typeof tokens]: any};
+type BitmapModuleUniforms = {
+  bounds: [number, number, number, number];
+  isRepeatBounds: number;
+  coordinateConversion: number;
+  transparentColor: [number, number, number, number];
+};
 
 function isRectangularBounds(bounds: BitmapBoundingBox): bounds is [number, number, number, number] {
   return Number.isFinite(bounds[0]);
@@ -63,14 +68,14 @@ function _getCoordinateUniforms(props: Partial<BitmapModuleProps> = {}): {coordi
   return {coordinateConversion: 0, bounds}; // bounds are used by particle layer in globe
 }
 
-function getUniforms(props: Partial<BitmapModuleProps> = {}): BitmapModuleUniforms {
+function getUniforms(props: Partial<BitmapModuleProps> = {}): Partial<BitmapModuleUniforms> {
   const {bounds, coordinateConversion} = _getCoordinateUniforms(props);
 
   return {
-    [tokens['bounds'] ?? 'bounds']: bounds,
-    [tokens['isRepeatBounds'] ?? 'isRepeatBounds']: isRepeatBounds(bounds) ? 1 : 0,
-    [tokens['coordinateConversion'] ?? 'coordinateConversion']: coordinateConversion,
-    [tokens['transparentColor'] ?? 'transparentColor']: props.transparentColor ? deckColorToGl(props.transparentColor) : [0, 0, 0, 0],
+    bounds: bounds,
+    isRepeatBounds: isRepeatBounds(bounds) ? 1 : 0,
+    coordinateConversion: coordinateConversion,
+    transparentColor: props.transparentColor ? deckColorToGl(props.transparentColor) : [0, 0, 0, 0],
   };
 }
 
@@ -79,12 +84,10 @@ export const bitmapModule = {
   vs: sourceCode,
   fs: sourceCode,
   uniformTypes: {
-    [tokens['bounds'] ?? 'bounds']: 'vec4<f32>',
-    [tokens['isRepeatBounds'] ?? 'isRepeatBounds']: 'f32',
-    [tokens['coordinateConversion'] ?? 'coordinateConversion']: 'f32',
-    [tokens['transparentColor'] ?? 'transparentColor']: 'vec4<f32>',
+    bounds: 'vec4<f32>',
+    isRepeatBounds: 'f32',
+    coordinateConversion: 'f32',
+    transparentColor: 'vec4<f32>',
   },
   getUniforms,
-} as const satisfies ShaderModule<BitmapModuleProps, BitmapModuleUniforms>;
-
-export const coordinateConversionToken = tokens['coordinateConversion'] ?? 'coordinateConversion';
+} as const satisfies ShaderModule<BitmapModuleProps, BitmapModuleUniforms, {}>;

@@ -4,7 +4,7 @@ import type {Color} from '@deck.gl/core';
 import {deckColorToGl} from '../../_utils/color.js';
 import {ImageInterpolation} from '../../_utils/image-interpolation.js';
 import {ImageType} from '../../_utils/image-type.js';
-import {sourceCode, tokens} from './raster-module.glsl';
+import sourceCode from './raster-module.glsl.js';
 
 export type RasterModuleProps = {
   imageTexture: Texture;
@@ -24,26 +24,46 @@ export type RasterModuleProps = {
   gridColor?: Color | null;
 };
 
-type RasterModuleUniforms = {[K in keyof typeof tokens]: any};
+type RasterModuleUniforms = {
+  imageResolution: [number, number];
+  imageSmoothing: number;
+  imageInterpolation: number;
+  imageWeight: number;
+  imageType: number;
+  imageUnscale: [number, number];
+  imageMinValue: number;
+  imageMaxValue: number;
+  borderEnabled: number;
+  borderWidth: number;
+  borderColor: [number, number, number, number];
+  gridEnabled: number;
+  gridSize: number;
+  gridColor: [number, number, number, number];
+};
 
-function getUniforms(props: Partial<RasterModuleProps> = {}): RasterModuleUniforms {
+type RasterModuleBindings = {
+  imageTexture: Texture;
+  imageTexture2: Texture;
+};
+
+function getUniforms(props: Partial<RasterModuleProps> = {}): Partial<RasterModuleUniforms & RasterModuleBindings> {
   return {
-    [tokens['imageTexture'] ?? 'imageTexture']: props.imageTexture,
-    [tokens['imageTexture2'] ?? 'imageTexture2']: props.imageTexture2,
-    [tokens['imageResolution'] ?? 'imageResolution']: props.imageTexture ? [props.imageTexture.width, props.imageTexture.height] : [0, 0],
-    [tokens['imageSmoothing'] ?? 'imageSmoothing']: props.imageSmoothing ?? 0,
-    [tokens['imageInterpolation'] ?? 'imageInterpolation']: Object.values(ImageInterpolation).indexOf(props.imageInterpolation ?? ImageInterpolation.NEAREST),
-    [tokens['imageWeight'] ?? 'imageWeight']: props.imageTexture2 !== props.imageTexture && props.imageWeight ? props.imageWeight : 0,
-    [tokens['imageType'] ?? 'imageType']: Object.values(ImageType).indexOf(props.imageType ?? ImageType.SCALAR),
-    [tokens['imageUnscale'] ?? 'imageUnscale']: props.imageUnscale ?? [0, 0],
-    [tokens['imageMinValue'] ?? 'imageMinValue']: props.imageMinValue ?? Number.MIN_SAFE_INTEGER,
-    [tokens['imageMaxValue'] ?? 'imageMaxValue']: props.imageMaxValue ?? Number.MAX_SAFE_INTEGER,
-    [tokens['borderEnabled'] ?? 'borderEnabled']: props.borderEnabled ? 1 : 0,
-    [tokens['borderWidth'] ?? 'borderWidth']: props.borderWidth ?? 0,
-    [tokens['borderColor'] ?? 'borderColor']: props.borderColor ? deckColorToGl(props.borderColor) : [0, 0, 0, 0],
-    [tokens['gridEnabled'] ?? 'gridEnabled']: props.gridEnabled ? 1 : 0,
-    [tokens['gridSize'] ?? 'gridSize']: props.gridSize ?? 0,
-    [tokens['gridColor'] ?? 'gridColor']: props.gridColor ? deckColorToGl(props.gridColor) : [0, 0, 0, 0],
+    imageTexture: props.imageTexture,
+    imageTexture2: props.imageTexture2,
+    imageResolution: props.imageTexture ? [props.imageTexture.width, props.imageTexture.height] : [0, 0],
+    imageSmoothing: props.imageSmoothing ?? 0,
+    imageInterpolation: Object.values(ImageInterpolation).indexOf(props.imageInterpolation ?? ImageInterpolation.NEAREST),
+    imageWeight: props.imageTexture2 !== props.imageTexture && props.imageWeight ? props.imageWeight : 0,
+    imageType: Object.values(ImageType).indexOf(props.imageType ?? ImageType.SCALAR),
+    imageUnscale: props.imageUnscale ?? [0, 0],
+    imageMinValue: props.imageMinValue ?? Number.MIN_SAFE_INTEGER,
+    imageMaxValue: props.imageMaxValue ?? Number.MAX_SAFE_INTEGER,
+    borderEnabled: props.borderEnabled ? 1 : 0,
+    borderWidth: props.borderWidth ?? 0,
+    borderColor: props.borderColor ? deckColorToGl(props.borderColor) : [0, 0, 0, 0],
+    gridEnabled: props.gridEnabled ? 1 : 0,
+    gridSize: props.gridSize ?? 0,
+    gridColor: props.gridColor ? deckColorToGl(props.gridColor) : [0, 0, 0, 0],
   };
 }
 
@@ -52,20 +72,20 @@ export const rasterModule = {
   vs: sourceCode,
   fs: sourceCode,
   uniformTypes: {
-    [tokens['imageResolution'] ?? 'imageResolution']: 'vec2<f32>',
-    [tokens['imageSmoothing'] ?? 'imageSmoothing']: 'f32',
-    [tokens['imageInterpolation'] ?? 'imageInterpolation']: 'f32',
-    [tokens['imageWeight'] ?? 'imageWeight']: 'f32',
-    [tokens['imageType'] ?? 'imageType']: 'f32',
-    [tokens['imageUnscale'] ?? 'imageUnscale']: 'vec2<f32>',
-    [tokens['imageMinValue'] ?? 'imageMinValue']: 'f32',
-    [tokens['imageMaxValue'] ?? 'imageMaxValue']: 'f32',
-    [tokens['borderEnabled'] ?? 'borderEnabled']: 'f32',
-    [tokens['borderWidth'] ?? 'borderWidth']: 'f32',
-    [tokens['borderColor'] ?? 'borderColor']: 'vec4<f32>',
-    [tokens['gridEnabled'] ?? 'gridEnabled']: 'f32',
-    [tokens['gridSize'] ?? 'gridSize']: 'f32',
-    [tokens['gridColor'] ?? 'gridColor']: 'vec4<f32>',
+    imageResolution: 'vec2<f32>',
+    imageSmoothing: 'f32',
+    imageInterpolation: 'f32',
+    imageWeight: 'f32',
+    imageType: 'f32',
+    imageUnscale: 'vec2<f32>',
+    imageMinValue: 'f32',
+    imageMaxValue: 'f32',
+    borderEnabled: 'f32',
+    borderWidth: 'f32',
+    borderColor: 'vec4<f32>',
+    gridEnabled: 'f32',
+    gridSize: 'f32',
+    gridColor: 'vec4<f32>',
   },
   getUniforms,
-} as const satisfies ShaderModule<RasterModuleProps, RasterModuleUniforms>;
+} as const satisfies ShaderModule<RasterModuleProps, RasterModuleUniforms, RasterModuleBindings>;

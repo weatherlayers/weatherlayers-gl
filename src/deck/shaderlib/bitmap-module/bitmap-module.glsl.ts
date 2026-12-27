@@ -1,6 +1,7 @@
+export default /* glsl */ `\
 layout(std140) uniform bitmap2Uniforms {
   vec4 bounds;
-  bool isRepeatBounds;
+  float isRepeatBounds;
   float coordinateConversion;
   vec4 transparentColor;
 } bitmap2;
@@ -57,3 +58,4 @@ vec2 getUVWithCoordinateConversion(vec2 texCoord, vec2 texPos) {
   }
   return uv;
 }
+`;

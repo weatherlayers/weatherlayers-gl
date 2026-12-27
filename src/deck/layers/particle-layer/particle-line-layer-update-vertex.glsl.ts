@@ -1,3 +1,7 @@
+import pixel from '../../_utils/pixel.glsl.js';
+import pixelValue from '../../_utils/pixel-value.glsl.js';
+
+export default /* glsl */ `\
 #version 300 es
 #define SHADER_NAME particle-line-layer-update-vertex-shader
 
@@ -5,8 +9,8 @@
 precision highp float;
 #endif
 
-@include "../../_utils/pixel.glsl"
-@include "../../_utils/pixel-value.glsl"
+${pixel}
+${pixelValue}
 
 in vec2 sourcePosition;
 in vec2 sourcePosition64Low;
@@ -178,7 +182,7 @@ void main() {
   }
 
   vec2 uv = getUV(sourcePosition + sourcePosition64Low); // imageTexture is in COORDINATE_SYSTEM.LNGLAT, no coordinate conversion needed
-  vec4 pixel = getPixelSmoothInterpolate(imageTexture, imageTexture2, raster.imageResolution, raster.imageSmoothing, raster.imageInterpolation, raster.imageWeight, bitmap2.isRepeatBounds, uv);
+  vec4 pixel = getPixelSmoothInterpolate(imageTexture, imageTexture2, raster.imageResolution, raster.imageSmoothing, raster.imageInterpolation, raster.imageWeight, bool(bitmap2.isRepeatBounds), uv);
   if (!hasPixelValue(pixel, raster.imageUnscale)) {
     // drop nodata
     setTargetPosition(sourcePosition, sourcePosition64Low);
@@ -204,3 +208,4 @@ void main() {
   // update color
   targetColor = packColor(applyPalette(paletteTexture, palette.paletteBounds, palette.paletteColor, value));
 }
+`;

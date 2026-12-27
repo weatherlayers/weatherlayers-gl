@@ -1,3 +1,4 @@
+export default /* glsl */ `\
 layout(std140) uniform particleUniforms {
   float viewportGlobe;
   vec2 viewportGlobeCenter;
@@ -12,3 +13,4 @@ layout(std140) uniform particleUniforms {
   float time;
   float seed;
 } particle;
+`;

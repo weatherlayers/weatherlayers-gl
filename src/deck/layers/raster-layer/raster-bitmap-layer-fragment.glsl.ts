@@ -1,3 +1,7 @@
+import pixel from '../../_utils/pixel.glsl.js';
+import pixelValue from '../../_utils/pixel-value.glsl.js';
+
+export default /* glsl */ `\
 #version 300 es
 #define SHADER_NAME raster-bitmap-layer-fragment-shader
 
@@ -5,8 +9,8 @@
 precision highp float;
 #endif
 
-@include "../../_utils/pixel.glsl"
-@include "../../_utils/pixel-value.glsl"
+${pixel}
+${pixelValue}
 
 in vec2 vTexCoord;
 in vec2 vTexPos;
@@ -15,7 +19,7 @@ out vec4 fragColor;
 void main(void) {
   vec2 uv = getUVWithCoordinateConversion(vTexCoord, vTexPos);
   
-  vec4 pixel = getPixelSmoothInterpolate(imageTexture, imageTexture2, raster.imageResolution, raster.imageSmoothing, raster.imageInterpolation, raster.imageWeight, bitmap2.isRepeatBounds, uv);
+  vec4 pixel = getPixelSmoothInterpolate(imageTexture, imageTexture2, raster.imageResolution, raster.imageSmoothing, raster.imageInterpolation, raster.imageWeight, bool(bitmap2.isRepeatBounds), uv);
   if (!hasPixelValue(pixel, raster.imageUnscale)) {
     // drop nodata
     discard;
@@ -51,7 +55,7 @@ void main(void) {
 
     // copied from getPixelInterpolate
     vec2 uvWithOffset;
-    uvWithOffset.x = bitmap2.isRepeatBounds ?
+    uvWithOffset.x = bool(bitmap2.isRepeatBounds) ?
       uv.x + 0.5 / imageDownscaleResolution.x :
       mix(0. + 0.5 / imageDownscaleResolution.x, 1. - 0.5 / imageDownscaleResolution.x, uv.x);
     uvWithOffset.y =
@@ -78,3 +82,4 @@ void main(void) {
     fragColor = vec4(paletteValue, directionValue, 0, 1);
   }
 }
+`;
