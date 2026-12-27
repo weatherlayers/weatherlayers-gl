@@ -49,6 +49,7 @@ export default function App() {
         longitude: 30,
         latitude: 10,
         zoom: 0,
+        maxZoom: 18,
       }}
       layers={[
         new TileLayer({

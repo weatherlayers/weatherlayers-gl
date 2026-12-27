@@ -66,6 +66,7 @@
         map: map,
         center: [30, 10],
         zoom: 0,
+        constraints: { maxZoom: 18 },
       });
       view.ui.components = ['attribution'];
       await reactiveUtils.whenOnce(() => !view.updating);
