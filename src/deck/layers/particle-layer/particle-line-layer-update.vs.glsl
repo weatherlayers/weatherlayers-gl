@@ -109,6 +109,18 @@ bool isPositionInBounds(vec2 position, vec4 bounds) {
   );
 }
 
+vec2 floorPosition(vec2 position) {
+  return floor(position / POSITION_STEP) * POSITION_STEP;
+}
+
+// position is a multiple of POSITION_STEP, positionLow can be outside of [0, POSITION_STEP)
+void setTargetPosition(vec2 position, vec2 positionLow) {
+  vec2 positionCarry = floorPosition(positionLow);
+  targetPosition.xy = position + positionCarry;
+  targetPosition.x = wrapLongitude(targetPosition.x);
+  targetPosition64Low.xy = positionLow - positionCarry;
+}
+
 void main() {
   float particleIndex = mod(float(gl_VertexID), particle.numParticles);
   float particleAge = floor(float(gl_VertexID) / particle.numParticles);
@@ -122,10 +134,8 @@ void main() {
   if (sourcePosition.z == DROP_POSITION_Z) {
     // generate random position to prevent converging particles
     vec2 particleSeed = vec2(particleIndex * particle.seed / particle.numParticles);
-    vec2 point = randPoint(particleSeed);
-    vec2 position = randPointToPosition(point);
-    targetPosition.xy = floor(vec2(wrapLongitude(position.x), position.y) / POSITION_STEP) * POSITION_STEP;
-    targetPosition64Low.xy = randPoint(particleSeed + 3.7) * POSITION_STEP;
+    vec2 position = randPointToPosition(randPoint(particleSeed));
+    setTargetPosition(floorPosition(position), randPoint(particleSeed + 3.7) * POSITION_STEP);
     targetColor = HIDE_COLOR;
     return;
   }
@@ -180,11 +190,7 @@ void main() {
 
   // update position
   vec2 speed = getPixelVectorValue(pixel, raster.imageType, raster.imageUnscale) * particle.speedFactor;
-  vec2 positionLow = sourcePosition64Low.xy + getPositionOffsetBySpeed(sourcePosition.xy, speed);
-  vec2 positionCarry = floor(positionLow / POSITION_STEP) * POSITION_STEP;
-  targetPosition.xy = sourcePosition.xy + positionCarry;
-  targetPosition.x = wrapLongitude(targetPosition.x);
-  targetPosition64Low.xy = positionLow - positionCarry;
+  setTargetPosition(sourcePosition.xy, sourcePosition64Low.xy + getPositionOffsetBySpeed(sourcePosition.xy, speed));
 
   // update color
   targetColor = sourceColor; // dummy use so that sourceColor attribute is detected by shader layout introspection in WEBGLRenderPipeline
