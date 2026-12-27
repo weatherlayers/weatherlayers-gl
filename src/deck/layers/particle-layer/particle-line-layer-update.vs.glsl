@@ -113,8 +113,6 @@ void main() {
   float particleIndex = mod(float(gl_VertexID), particle.numParticles);
   float particleAge = floor(float(gl_VertexID) / particle.numParticles);
 
-  targetPosition64Low = sourcePosition64Low;
-
   // update particles age0
   // older particles age1-age(N-1) are copied with buffer.copyData
   if (particleAge > 0.) {
@@ -135,6 +133,7 @@ void main() {
   if (particle.viewportZoomChangeFactor > 1. && mod(particleIndex, particle.viewportZoomChangeFactor) >= 1.) {
     // drop when zooming out
     targetPosition.xy = sourcePosition.xy;
+    targetPosition64Low.xy = sourcePosition64Low.xy;
     targetPosition.z = DROP_POSITION_Z;
     targetColor = HIDE_COLOR;
     return;
@@ -143,6 +142,7 @@ void main() {
   if (abs(mod(particleIndex, particle.maxAge + 2.) - mod(particle.time, particle.maxAge + 2.)) < 1.) {
     // drop by maxAge, +2 because only non-randomized pairs are rendered
     targetPosition.xy = sourcePosition.xy;
+    targetPosition64Low.xy = sourcePosition64Low.xy;
     targetPosition.z = DROP_POSITION_Z;
     targetColor = HIDE_COLOR;
     return;
@@ -151,6 +151,7 @@ void main() {
   if (!isPositionInBounds(sourcePosition.xy, bitmap2.bounds)) {
     // drop out of bounds
     targetPosition.xy = sourcePosition.xy;
+    targetPosition64Low.xy = sourcePosition64Low.xy;
     targetColor = HIDE_COLOR;
     return;
   }
@@ -160,6 +161,7 @@ void main() {
   if (!hasPixelValue(pixel, raster.imageUnscale)) {
     // drop nodata
     targetPosition.xy = sourcePosition.xy;
+    targetPosition64Low.xy = sourcePosition64Low.xy;
     targetColor = HIDE_COLOR;
     return;
   }
@@ -171,6 +173,7 @@ void main() {
   ) {
     // drop value out of bounds
     targetPosition.xy = sourcePosition.xy;
+    targetPosition64Low.xy = sourcePosition64Low.xy;
     targetColor = HIDE_COLOR;
     return;
   }
