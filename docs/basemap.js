@@ -1,8 +1,11 @@
+import { CARTO_ACCESS_TOKEN } from './auth.js';
+
 // vector: https://github.com/CartoDB/basemap-styles/blob/master/mapboxgl/dark-matter.json
 // raster: https://github.com/CartoDB/basemap-styles/blob/master/cartocss/web-styles/dark-matter.tm2/style.mss
 
-export const BASEMAP_RASTER_STYLE_URL = 'https://tiles.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png';
-export const BASEMAP_VECTOR_STYLE_URL = 'https://tiles.basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
+// CARTO access tokens are restricted by domain
+export const BASEMAP_RASTER_STYLE_URL = `https://tiles.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png?key=${CARTO_ACCESS_TOKEN}`;
+export const BASEMAP_VECTOR_STYLE_URL = `https://tiles.basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json?key=${CARTO_ACCESS_TOKEN}`;
 export const BASEMAP_VECTOR_LAYER_BEFORE_ID = 'waterway_label';
 export const BASEMAP_VECTOR_LAND_LAYER_ID = 'earth';
 export const BASEMAP_ATTRIBUTION = '© <a href="https://carto.com/about-carto/" target="_blank" rel="noopener">CARTO</a>, © <a href="http://www.openstreetmap.org/about/" target="_blank">OpenStreetMap</a> contributors';
