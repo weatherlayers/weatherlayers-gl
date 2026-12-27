@@ -246,7 +246,7 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
       model.shaderInputs.setProps({
         [particleModule.name]: {
           numParticles: currentNumParticles, maxAge,
-        } satisfies ParticleModuleProps,
+        } satisfies Partial<ParticleModuleProps>,
       });
 
       super.draw(opts);
