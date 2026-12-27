@@ -127,7 +127,7 @@ void main() {
     vec2 point = randPoint(particleSeed);
     vec2 position = randPointToPosition(point);
     targetPosition.xy = floor(vec2(wrapLongitude(position.x), position.y) / POSITION_STEP) * POSITION_STEP;
-    targetPosition64Low = vec3(randPoint(particleSeed + 3.7) * POSITION_STEP, 0.);
+    targetPosition64Low.xy = randPoint(particleSeed + 3.7) * POSITION_STEP;
     targetColor = HIDE_COLOR;
     return;
   }
@@ -181,7 +181,7 @@ void main() {
   vec2 positionCarry = floor(positionLow / POSITION_STEP) * POSITION_STEP;
   targetPosition.xy = sourcePosition.xy + positionCarry;
   targetPosition.x = wrapLongitude(targetPosition.x);
-  targetPosition64Low = vec3(positionLow - positionCarry, 0.);
+  targetPosition64Low.xy = positionLow - positionCarry;
 
   // update color
   targetColor = sourceColor; // dummy use so that sourceColor attribute is detected by shader layout introspection in WEBGLRenderPipeline
