@@ -131,12 +131,12 @@ void setTargetPosition(vec2 position, vec2 positionLow) {
 }
 
 void main() {
-  float particleIndex = mod(float(gl_VertexID), particle.numParticles);
-  float particleAge = floor(float(gl_VertexID) / particle.numParticles);
+  float particleIndex = float(gl_VertexID % int(particle.numParticles));
+  int particleAge = gl_VertexID / int(particle.numParticles);
 
   // update particles age0
   // older particles age1-age(N-1) are copied with buffer.copyData
-  if (particleAge > 0.) {
+  if (particleAge > 0) {
     return;
   }
 

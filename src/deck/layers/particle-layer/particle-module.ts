@@ -55,3 +55,6 @@ export const particleModule = {
   },
   getUniforms,
 } as const satisfies ShaderModule<ParticleModuleProps, ParticleModuleUniforms>;
+
+export const numParticlesToken = tokens['numParticles'] ?? 'numParticles';
+export const maxAgeToken = tokens['maxAge'] ?? 'maxAge';

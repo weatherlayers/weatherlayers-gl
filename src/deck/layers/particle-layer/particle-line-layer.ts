@@ -19,7 +19,7 @@ import {rasterModule} from '../../shaderlib/raster-module/raster-module.js';
 import type {RasterModuleProps} from '../../shaderlib/raster-module/raster-module.js';
 import {paletteModule} from '../../shaderlib/palette-module/palette-module.js';
 import type {PaletteModuleProps} from '../../shaderlib/palette-module/palette-module.js';
-import {particleModule} from './particle-module.js';
+import {particleModule, numParticlesToken, maxAgeToken} from './particle-module.js';
 import type {ParticleModuleProps} from './particle-module.js';
 import {sourceCode as updateVs} from './particle-line-layer-update.vs.glsl';
 
@@ -101,7 +101,6 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     targetPositions64Low?: Buffer;
     sourceColors?: Buffer;
     targetColors?: Buffer;
-    opacities?: Buffer;
     transform?: BufferTransform;
     previousViewportZoom?: number;
     previousTime?: number;
@@ -114,11 +113,11 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
 
     return {
       ...parentShaders,
+      modules: [...parentShaders.modules, particleModule],
       plugins: [...(parentShaders.plugins ?? []), {
         name: 'particle-line',
         injections: {
           'glsl:vs:#decl': `
-            in float instanceOpacities;
             out float drop;
             bool isDropped(vec2 positionLow) {
               return positionLow.x < 0.; // see DROP_MARKER
@@ -128,7 +127,8 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
             drop = float(isDropped(instanceSourcePositions64Low.xy) || isDropped(instanceTargetPositions64Low.xy));
           `,
           'glsl:vs:DECKGL_FILTER_COLOR': `
-            color.a = color.a * instanceOpacities;
+            int particleAge = gl_InstanceID / int(particle.${numParticlesToken});
+            color.a = color.a * (1. - float(particleAge) / particle.${maxAgeToken});
           `,
           'glsl:fs:#decl': `
             in float drop;
@@ -175,11 +175,6 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
         noAlloc: true,
       },
       instanceWidths: {
-        size: 1,
-        type: 'float32',
-        noAlloc: true,
-      },
-      instanceOpacities: {
         size: 1,
         type: 'float32',
         noAlloc: true,
@@ -231,9 +226,9 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
 
     const {viewport} = this.context;
     const {model} = this.state;
-    const {minZoom, maxZoom, width, animate} = ensureDefaultProps(this.props, defaultProps);
-    const {sourcePositions, targetPositions, sourcePositions64Low, targetPositions64Low, sourceColors, opacities, transform} = this.state;
-    if (!sourcePositions || !targetPositions || !sourcePositions64Low || !targetPositions64Low || !sourceColors || !opacities || !transform) {
+    const {minZoom, maxZoom, maxAge, width, animate} = ensureDefaultProps(this.props, defaultProps);
+    const {currentNumParticles, sourcePositions, targetPositions, sourcePositions64Low, targetPositions64Low, sourceColors, transform} = this.state;
+    if (typeof currentNumParticles !== 'number' || !sourcePositions || !targetPositions || !sourcePositions64Low || !targetPositions64Low || !sourceColors || !transform) {
       return;
     }
 
@@ -244,10 +239,14 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
         instanceTargetPositions: targetPositions,
         instanceTargetPositions64Low: targetPositions64Low,
         instanceColors: sourceColors,
-        instanceOpacities: opacities,
       });
       model.setConstantAttributes({
         instanceWidths: new Float32Array([width]),
+      });
+      model.shaderInputs.setProps({
+        [particleModule.name]: {
+          numParticles: currentNumParticles, maxAge,
+        } satisfies Partial<ParticleModuleProps>,
       });
 
       super.draw(opts);
@@ -282,10 +281,6 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     const targetPositions64Low = device.createBuffer(new Float32Array(numInstances * 2));
     const sourceColors = device.createBuffer(new Float32Array(numInstances * 4));
     const targetColors = device.createBuffer(new Float32Array(numInstances * 4));
-    const opacities = device.createBuffer(new Float32Array(new Array(numInstances).fill(undefined).map((_, i) => {
-      const particleAge = Math.floor(i / currentNumParticles);
-      return 1 - particleAge / maxAge;
-    })));
 
     // setup transform feedback for particles age0
     const transform = new BufferTransform(device, {
@@ -323,7 +318,6 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
       targetPositions64Low,
       sourceColors,
       targetColors,
-      opacities,
       transform,
       previousViewportZoom: 0,
       previousTime: 0,
@@ -487,8 +481,8 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
       return;
     }
 
-    const {sourcePositions, targetPositions, sourcePositions64Low, targetPositions64Low, sourceColors, targetColors, opacities, transform} = this.state;
-    if (!sourcePositions || !targetPositions || !sourcePositions64Low || !targetPositions64Low || !sourceColors || !targetColors || !opacities || !transform) {
+    const {sourcePositions, targetPositions, sourcePositions64Low, targetPositions64Low, sourceColors, targetColors, transform} = this.state;
+    if (!sourcePositions || !targetPositions || !sourcePositions64Low || !targetPositions64Low || !sourceColors || !targetColors || !transform) {
       return;
     }
 
@@ -498,7 +492,6 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     targetPositions64Low.destroy();
     sourceColors.destroy();
     targetColors.destroy();
-    opacities.destroy();
     transform.destroy();
 
     this.setState({
@@ -510,7 +503,6 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
       targetPositions64Low: undefined,
       sourceColors: undefined,
       targetColors: undefined,
-      opacities: undefined,
       transform: undefined,
     });
   }
