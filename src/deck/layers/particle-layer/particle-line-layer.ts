@@ -121,7 +121,7 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
             in float instanceOpacities;
             out float drop;
             bool isDropped(vec2 positionLow) {
-              return positionLow.x < 0.; // see DROP_POSITION
+              return positionLow.x < 0.; // see DROP_MARKER
             }
           `,
           'glsl:vs:#main-start': `

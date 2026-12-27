@@ -26,7 +26,7 @@ const float POSITION_STEP = 1. / 32768.; // degrees, ~3 m
 // - not a separate field, because it's needed for each trail point, to discard lines from and to dropped particles
 // - not detected by color, because it doesn't work on some Android devices
 // - small, to not enlarge the discarded lines
-const vec2 DROP_POSITION = vec2(-POSITION_STEP);
+const vec2 DROP_MARKER = vec2(-POSITION_STEP);
 
 bool isDropped(vec2 positionLow) {
   return positionLow.x < 0.;
@@ -152,7 +152,7 @@ void main() {
   if (particle.viewportZoomChangeFactor > 1. && mod(particleIndex, particle.viewportZoomChangeFactor) >= 1.) {
     // drop when zooming out
     setTargetPosition(sourcePosition, sourcePosition64Low);
-    targetPosition64Low = DROP_POSITION;
+    targetPosition64Low = DROP_MARKER;
     targetColor = HIDE_COLOR;
     return;
   }
@@ -160,7 +160,7 @@ void main() {
   if (abs(mod(particleIndex, particle.maxAge + 2.) - mod(particle.time, particle.maxAge + 2.)) < 1.) {
     // drop by maxAge, +2 because only non-randomized pairs are rendered
     setTargetPosition(sourcePosition, sourcePosition64Low);
-    targetPosition64Low = DROP_POSITION;
+    targetPosition64Low = DROP_MARKER;
     targetColor = HIDE_COLOR;
     return;
   }
