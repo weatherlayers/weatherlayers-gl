@@ -7,7 +7,7 @@ import {MERCATOR_BOUNDS, wrapBounds, clipBounds, isPositionInBounds} from './bou
 const PROJECTION_MODE_GLOBE = 2 satisfies GlobeViewport['projectionMode'];
 
 // default subdivision of images in globe, in degrees
-const GLOBE_SUBDIVISION_STEP = 10;
+const GLOBE_SUBDIVISION_STEP = 5;
 
 export function isViewportGlobe(viewport: Viewport): viewport is GlobeViewport {
   return viewport.projectionMode === PROJECTION_MODE_GLOBE;
