@@ -142,26 +142,23 @@ void main() {
 
   if (particle.viewportZoomChangeFactor > 1. && mod(particleIndex, particle.viewportZoomChangeFactor) >= 1.) {
     // drop when zooming out
-    targetPosition.xy = sourcePosition.xy;
+    setTargetPosition(sourcePosition.xy, sourcePosition64Low.xy);
     targetPosition.z = DROP_POSITION_Z;
-    targetPosition64Low.xy = sourcePosition64Low.xy;
     targetColor = HIDE_COLOR;
     return;
   }
 
   if (abs(mod(particleIndex, particle.maxAge + 2.) - mod(particle.time, particle.maxAge + 2.)) < 1.) {
     // drop by maxAge, +2 because only non-randomized pairs are rendered
-    targetPosition.xy = sourcePosition.xy;
+    setTargetPosition(sourcePosition.xy, sourcePosition64Low.xy);
     targetPosition.z = DROP_POSITION_Z;
-    targetPosition64Low.xy = sourcePosition64Low.xy;
     targetColor = HIDE_COLOR;
     return;
   }
 
   if (!isPositionInBounds(sourcePosition.xy, bitmap2.bounds)) {
     // drop out of bounds
-    targetPosition.xy = sourcePosition.xy;
-    targetPosition64Low.xy = sourcePosition64Low.xy;
+    setTargetPosition(sourcePosition.xy, sourcePosition64Low.xy);
     targetColor = HIDE_COLOR;
     return;
   }
@@ -170,8 +167,7 @@ void main() {
   vec4 pixel = getPixelSmoothInterpolate(imageTexture, imageTexture2, raster.imageResolution, raster.imageSmoothing, raster.imageInterpolation, raster.imageWeight, bitmap2.isRepeatBounds, uv);
   if (!hasPixelValue(pixel, raster.imageUnscale)) {
     // drop nodata
-    targetPosition.xy = sourcePosition.xy;
-    targetPosition64Low.xy = sourcePosition64Low.xy;
+    setTargetPosition(sourcePosition.xy, sourcePosition64Low.xy);
     targetColor = HIDE_COLOR;
     return;
   }
@@ -182,8 +178,7 @@ void main() {
     (!isNaN(raster.imageMaxValue) && value > raster.imageMaxValue)
   ) {
     // drop value out of bounds
-    targetPosition.xy = sourcePosition.xy;
-    targetPosition64Low.xy = sourcePosition64Low.xy;
+    setTargetPosition(sourcePosition.xy, sourcePosition64Low.xy);
     targetColor = HIDE_COLOR;
     return;
   }
