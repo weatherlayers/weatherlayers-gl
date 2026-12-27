@@ -1,10 +1,9 @@
 import type {Device, Texture, TextureFormat} from '@luma.gl/core';
 import type {TextureData} from './texture-data.js';
 
-const repeatCache = new WeakMap<Device, WeakMap<TextureData, Texture>>();
-const clampCache = new WeakMap<Device, WeakMap<TextureData, Texture>>();
+const textureCache = new WeakMap<Device, WeakMap<TextureData, Texture>>();
 
-function getTextureFormat(device: Device, image: TextureData): TextureFormat {
+function getTextureFormat(image: TextureData): TextureFormat {
   const {data, width, height} = image;
   const bandsCount = data.length / (width * height);
 
@@ -19,10 +18,6 @@ function getTextureFormat(device: Device, image: TextureData): TextureFormat {
       throw new Error('Unsupported data format');
     }
   } else if (data instanceof Float32Array) {
-    if (!device.features.has('float32-renderable-webgl')) {
-      throw new Error('Float textures are required');
-    }
-
     if (bandsCount === 2) {
       return 'rg32float';
     } else if (bandsCount === 1) {
@@ -35,25 +30,24 @@ function getTextureFormat(device: Device, image: TextureData): TextureFormat {
   }
 }
 
-export function createTextureCached(device: Device, image: TextureData, repeat: boolean = false): Texture {
-  const cache = repeat ? repeatCache : clampCache;
-  const cache2 = cache.get(device) ?? (() => {
+export function createTextureCached(device: Device, image: TextureData): Texture {
+  const cache2 = textureCache.get(device) ?? (() => {
     const cache2 = new WeakMap<TextureData, Texture>()
-    cache.set(device, cache2);
+    textureCache.set(device, cache2);
     return cache2;
   })();
 
   const texture = cache2.get(image) ?? (() => {;
     const texture = device.createTexture({
-      format: getTextureFormat(device, image),
+      format: getTextureFormat(image),
       width: image.width,
       height: image.height,
       mipLevels: 1,
       sampler: {
-        // custom interpolation in pixel.glsl
+        // custom interpolation and repeat in pixel.glsl
         magFilter: 'nearest',
         minFilter: 'nearest',
-        addressModeU: repeat ? 'repeat' : 'clamp-to-edge',
+        addressModeU: 'clamp-to-edge',
         addressModeV: 'clamp-to-edge',
         lodMaxClamp: 0,
       },
