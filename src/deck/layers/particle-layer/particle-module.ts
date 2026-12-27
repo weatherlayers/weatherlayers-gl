@@ -16,9 +16,22 @@ export type ParticleModuleProps = {
   seed: number;
 };
 
-type ParticleModuleUniforms = {[key: string]: any};
+type ParticleModuleUniforms = {
+  viewportGlobe: number;
+  viewportGlobeCenter: [number, number];
+  viewportGlobeRadius: number;
+  viewportBounds: [number, number, number, number];
+  viewportZoomChangeFactor: number;
 
-function getUniforms(props: Partial<ParticleModuleProps> = {}): ParticleModuleUniforms {
+  numParticles: number;
+  maxAge: number;
+  speedFactor: number;
+
+  time: number;
+  seed: number;
+};
+
+function getUniforms(props: Partial<ParticleModuleProps> = {}): Partial<ParticleModuleUniforms> {
   return {
     viewportGlobe: props.viewportGlobe ? 1 : 0,
     viewportGlobeCenter: props.viewportGlobeCenter ?? [0, 0],
@@ -54,4 +67,4 @@ export const particleModule = {
     seed: 'f32',
   },
   getUniforms,
-} as const satisfies ShaderModule<ParticleModuleProps, ParticleModuleUniforms>;
+} as const satisfies ShaderModule<ParticleModuleProps, ParticleModuleUniforms, {}>;

@@ -10,9 +10,16 @@ export type PaletteModuleProps = {
   paletteColor?: Color | null;
 };
 
-type PaletteModuleUniforms = {[key: string]: any};
+type PaletteModuleUniforms = {
+  paletteBounds: [number, number];
+  paletteColor: [number, number, number, number];
+};
 
-function getUniforms(props: Partial<PaletteModuleProps> = {}): PaletteModuleUniforms {
+type PaletteModuleBindings = {
+  paletteTexture: Texture;
+};
+
+function getUniforms(props: Partial<PaletteModuleProps> = {}): Partial<PaletteModuleUniforms & PaletteModuleBindings> {
   return {
     paletteTexture: props.paletteTexture,
     paletteBounds: props.paletteBounds ?? [0, 0],
@@ -29,4 +36,4 @@ export const paletteModule = {
     paletteColor: 'vec4<f32>',
   },
   getUniforms,
-} as const satisfies ShaderModule<PaletteModuleProps, PaletteModuleUniforms>;
+} as const satisfies ShaderModule<PaletteModuleProps, PaletteModuleUniforms, PaletteModuleBindings>;
