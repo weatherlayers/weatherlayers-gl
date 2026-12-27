@@ -422,6 +422,8 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     // console.log(
     //   new Float32Array(sourcePositions.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 2).buffer),
     //   new Float32Array(targetPositions.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 2).buffer),
+    //   new Float32Array(sourcePositions64Low.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 2).buffer),
+    //   new Float32Array(targetPositions64Low.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 2).buffer),
     //   new Float32Array(sourceColors.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 4).buffer),
     //   new Float32Array(targetColors.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 4).buffer)
     // );
