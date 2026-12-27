@@ -6,7 +6,7 @@ import {MERCATOR_BOUNDS, wrapBounds, clipBounds, isPositionInBounds} from './bou
 // value of PROJECTION_MODE.GLOBE, not exported from deck.gl
 const PROJECTION_MODE_GLOBE = 2 satisfies GlobeViewport['projectionMode'];
 
-// default subdivision of images in globe, in degrees
+// default subdivision step of images in globe, in degrees, equivalent to `resolution: 72` in GlobeView (360 / 5)
 const GLOBE_SUBDIVISION_STEP = 5;
 
 export function isViewportGlobe(viewport: Viewport): viewport is GlobeViewport {
