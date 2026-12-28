@@ -32,6 +32,6 @@ If the change is expected, update the golden images on WebGL and check them befo
 npm run test-render -- -u
 ```
 
-GitHub Actions run the tests on both devices on Linux. If they fail, the images are attached to the workflow run.
+GitHub Actions run the tests on both devices on Linux, except Particle layer, its random positions differ on x64 processors. If they fail, the images are attached to the workflow run.
 
 Software rendering is used, so that the images don't depend on GPU. Bugs specific to a GPU are not covered, test them on a real device.
