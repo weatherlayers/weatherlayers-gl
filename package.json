@@ -51,6 +51,7 @@
     "dev": "NODE_OPTIONS=--max-old-space-size=8192 rollup -c -w",
     "test": "tsx --test src/**/*.test.ts",
     "test-render": "tsc -p test && vitest run --project render",
+    "test-render-webgpu": "RENDER_TEST_DEVICE=webgpu npm run test-render --",
     "prepublishOnly": "npm run build"
   },
   "dependencies": {

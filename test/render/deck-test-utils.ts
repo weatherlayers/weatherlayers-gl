@@ -9,9 +9,13 @@ import type {DeckProps, Layer} from '@deck.gl/core';
 import {luma} from '@luma.gl/core';
 import type {Device} from '@luma.gl/core';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
+import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {WIDTH, HEIGHT} from './constants.js';
 
-export type TestDeviceType = 'webgl';
+export type TestDeviceType = 'webgl' | 'webgpu';
+
+// set by the RENDER_TEST_DEVICE environment variable, see vitest.config.ts
+export const TEST_DEVICE_TYPE: TestDeviceType = import.meta.env.RENDER_TEST_DEVICE;
 
 export type OnAfterRender = (params: {deck: Deck<any>; layers: Layer[]; done: () => void}) => void;
 
@@ -46,7 +50,7 @@ export function createContainer(): HTMLDivElement {
 export function createTestDevice(type: TestDeviceType, container: HTMLDivElement): Promise<Device> {
   return luma.createDevice({
     type,
-    adapters: [webgl2Adapter],
+    adapters: [type === 'webgpu' ? webgpuAdapter : webgl2Adapter],
     webgl: {antialias: false},
     createCanvasContext: {
       container,
@@ -54,6 +58,8 @@ export function createTestDevice(type: TestDeviceType, container: HTMLDivElement
       height: HEIGHT,
       useDevicePixels: false,
       autoResize: true,
+      // WebGPU canvas is opaque by default
+      ...(type === 'webgpu' ? {alphaMode: 'premultiplied'} : {}),
     },
   });
 }
@@ -76,9 +82,33 @@ export const defaultOnAfterRender: OnAfterRender = ({deck, layers, done}) => {
 };
 
 /**
- * Creates a Deck instance, waits until the test case is rendered, and compares it with the golden image.
+ * Waits for a primitive layer that is created only after its icon atlas is loaded.
+ * Until then, its parent layers have no sublayers and are considered loaded.
  */
-export async function runRenderTest(testCase: TestCase, ctx: DeckTestContext, timeout = 30000): Promise<void> {
+export function waitForLayer(id: string): OnAfterRender {
+  let rendered = false;
+
+  return ({deck, layers, done}) => {
+    if (!layers.some(layer => layer.id === id)) {
+      return;
+    }
+
+    defaultOnAfterRender({deck, layers, done: () => {
+      if (rendered) {
+        done();
+      } else {
+        // collision map is updated at the beginning of a frame, render one more frame with everything loaded
+        rendered = true;
+        deck.redraw('test');
+      }
+    }});
+  };
+}
+
+/**
+ * Creates a Deck instance and waits until the test case is rendered.
+ */
+export async function renderTestCase(testCase: TestCase, ctx: DeckTestContext, timeout = 30000): Promise<void> {
   const {views, viewState, layers, onAfterRender = defaultOnAfterRender} = testCase;
 
   await new Promise<void>((resolve, reject) => {
@@ -120,7 +150,13 @@ export async function runRenderTest(testCase: TestCase, ctx: DeckTestContext, ti
       },
     });
   });
+}
 
+/**
+ * Renders the test case and compares it with the golden image.
+ */
+export async function runRenderTest(testCase: TestCase, ctx: DeckTestContext): Promise<void> {
+  await renderTestCase(testCase, ctx);
   await captureAndDiffScreenshot(testCase);
 }
 

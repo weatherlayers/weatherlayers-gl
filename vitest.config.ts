@@ -2,8 +2,25 @@ import {defineConfig} from 'vitest/config';
 import {playwright} from '@vitest/browser-playwright';
 import {browserCommands} from './test/setup/browser-commands.js';
 
+const renderTestDevice = process.env.RENDER_TEST_DEVICE || 'webgl';
+if (renderTestDevice !== 'webgl' && renderTestDevice !== 'webgpu') {
+  throw new Error(`Invalid RENDER_TEST_DEVICE: ${renderTestDevice}`);
+}
+
+// software rendering, so that golden images don't depend on GPU
+const chromiumArgs = [
+  '--use-angle=swiftshader',
+  '--enable-unsafe-swiftshader',
+  ...(renderTestDevice === 'webgpu' ? [
+    '--enable-unsafe-webgpu',
+    '--use-webgpu-adapter=swiftshader',
+    '--enable-features=Vulkan,WebGPU',
+  ] : []),
+];
+
 export default defineConfig({
   define: {
+    'import.meta.env.RENDER_TEST_DEVICE': JSON.stringify(renderTestDevice),
     __PACKAGE_VERSION__: JSON.stringify('test'),
     __PACKAGE_DATETIME__: JSON.stringify(''),
     __CATALOG_URL__: JSON.stringify(''),
@@ -11,6 +28,16 @@ export default defineConfig({
   // pre-bundle dependencies to avoid reloading during tests
   optimizeDeps: {
     entries: ['test/render/**/*.spec.ts'],
+    // bundle all entry points together, a second copy of luma.gl breaks `instanceof Texture`
+    include: [
+      '@deck.gl/core',
+      '@deck.gl/extensions',
+      '@deck.gl/layers',
+      '@luma.gl/core',
+      '@luma.gl/core/webgl',
+      '@luma.gl/core/webgpu',
+      '@luma.gl/engine',
+    ],
   },
   test: {
     projects: [
@@ -28,8 +55,7 @@ export default defineConfig({
             enabled: true,
             provider: playwright({
               launchOptions: {
-                // software rendering, so that golden images don't depend on GPU
-                args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+                args: chromiumArgs,
               },
               contextOptions: {
                 viewport: {width: 1024, height: 768},

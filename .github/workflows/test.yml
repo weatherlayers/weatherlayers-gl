@@ -1,0 +1,68 @@
+name: test
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+# a new push to a pull request cancels its older run
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26 # same as cloudbuild.yaml
+          cache: npm
+      - run: npm ci
+      - name: Check types
+        run: |
+          npx tsc --noEmit
+          npx tsc -p test
+      - run: npm test
+      - run: npm run build
+
+  test-render:
+    name: test-render-${{ matrix.device }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [webgl, webgpu]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26 # same as cloudbuild.yaml
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Run render tests
+        env:
+          RENDER_TEST_DEVICE: ${{ matrix.device }}
+        run: npm run test-render
+      - name: Upload images of failed tests
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: render-test-failures-${{ matrix.device }}
+          path: |
+            test/render/golden-images/*-fail.png
+            test/render/golden-images/*-diff.png
+          if-no-files-found: ignore
+          retention-days: 7

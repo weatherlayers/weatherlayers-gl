@@ -3,7 +3,7 @@
 // Copyright (c) vis.gl contributors
 
 import {afterEach, beforeAll, test} from 'vitest';
-import {createContainer, createTestDevice, finalizeDeck, runRenderTest} from './deck-test-utils.js';
+import {createContainer, createTestDevice, finalizeDeck, runRenderTest, TEST_DEVICE_TYPE} from './deck-test-utils.js';
 import type {DeckTestContext, TestCase, TestDeviceType} from './deck-test-utils.js';
 
 type SharedDeviceContext = Promise<Pick<DeckTestContext, 'container' | 'device'>>;
@@ -20,16 +20,29 @@ function getSharedDeviceContext(deviceType: TestDeviceType): SharedDeviceContext
   })();
 }
 
-export function runRenderTestSuite(testCases: TestCase[], deviceType: TestDeviceType): void {
+/**
+ * Creates a context with the shared device for tests in the current file.
+ */
+export function createTestContext(): DeckTestContext {
   const ctx: DeckTestContext = {deck: null, container: null, device: null};
 
   beforeAll(async () => {
-    Object.assign(ctx, await getSharedDeviceContext(deviceType));
+    Object.assign(ctx, await getSharedDeviceContext(TEST_DEVICE_TYPE));
   });
 
   afterEach(() => {
     finalizeDeck(ctx);
   });
 
-  test.each(testCases)(`$name:${deviceType}`, testCase => runRenderTest(testCase, ctx));
+  return ctx;
+}
+
+/**
+ * Runs test cases on the selected device. If the device is not in the supported types, the tests are skipped.
+ */
+export function runRenderTestSuite(testCases: TestCase[], ...supportedDeviceTypes: TestDeviceType[]): void {
+  const ctx = createTestContext();
+
+  test.skipIf(!supportedDeviceTypes.includes(TEST_DEVICE_TYPE))
+    .each(testCases)(`$name:${TEST_DEVICE_TYPE}`, testCase => runRenderTest(testCase, ctx));
 }
