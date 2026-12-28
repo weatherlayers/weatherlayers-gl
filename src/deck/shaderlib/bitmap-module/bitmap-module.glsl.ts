@@ -35,9 +35,15 @@ vec2 mercator_to_lnglat(vec2 xy) {
 /* End projection utils */
 
 // blend with background color
-// TODO: update with https://github.com/visgl/deck.gl/pull/7441
 vec4 apply_opacity(vec3 color, float alpha) {
-  return mix(bitmap2.transparentColor, vec4(color, 1.0), alpha);
+  alpha = min(alpha, 1.0); // raster border and grid multiply alpha by 2
+  if (bitmap2.transparentColor.a == 0.0) {
+    return vec4(color, alpha);
+  }
+  float blendedAlpha = alpha + bitmap2.transparentColor.a * (1.0 - alpha);
+  float highLightRatio = alpha / blendedAlpha;
+  vec3 blendedRGB = mix(bitmap2.transparentColor.rgb, color, highLightRatio);
+  return vec4(blendedRGB, blendedAlpha);
 }
 
 vec2 getUV(vec2 pos) {
