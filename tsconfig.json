@@ -4,6 +4,7 @@
     "target": "es2020",
     "module": "esnext",
     "lib": ["dom", "esnext"],
+    "types": ["vite/client"],
     "esModuleInterop": true,
     "moduleResolution": "bundler",
     "sourceMap": true,
