@@ -1,7 +1,7 @@
 import {GlobeView} from '@deck.gl/core';
 import {ContourLayer} from '../../../src/deck/layers/contour-layer/contour-layer.js';
 import type {ContourLayerProps} from '../../../src/deck/layers/contour-layer/contour-layer.js';
-import {COMBINED_SCALAR_UINT8X4_PROPS, ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, SCALAR_UINT8X4_PROPS, SCALAR_FLOAT16X1_PROPS, SCALAR_FLOAT32X1_PROPS, SCALAR_PALETTE, VECTOR_UINT8X4_PROPS, VECTOR_FLOAT16X2_PROPS, VECTOR_FLOAT32X2_PROPS, VECTOR_PALETTE, VIEW_STATE} from '../data.js';
+import {COMBINED_SCALAR_UINT8X4_PROPS, ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, LOCAL_BOUNDS, SCALAR_UINT8X4_PROPS, SCALAR_FLOAT16X1_PROPS, SCALAR_FLOAT32X1_PROPS, SCALAR_PALETTE, VECTOR_UINT8X4_PROPS, VECTOR_FLOAT16X2_PROPS, VECTOR_FLOAT32X2_PROPS, VECTOR_PALETTE, VIEW_STATE} from '../data.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
@@ -69,6 +69,12 @@ const testCases: TestCase[] = [
     name: 'contour-layer-image-bands.scalar.uint8x4',
     viewState: VIEW_STATE,
     layers: [createLayer(COMBINED_SCALAR_UINT8X4_PROPS)],
+  },
+  {
+    // contour goes through the center
+    name: 'contour-high-zoom',
+    viewState: {longitude: 4.130275, latitude: 20, zoom: 13},
+    layers: [createLayer({bounds: LOCAL_BOUNDS, palette: null, color: [255, 120, 40], majorInterval: 0})],
   },
 ];
 

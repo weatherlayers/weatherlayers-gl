@@ -1,7 +1,9 @@
 export default /* glsl */ `\
+// subtracted from pixels before interpolation, to not lose precision of small differences between large values
+vec4 pixelReference = vec4(0.);
+
 // read the nearest texel without a sampler, because float textures can't be filtered in WebGPU
-// reference pixel is subtracted before interpolation, to not lose precision of small differences between large values
-vec4 getPixel(sampler2D image, vec2 imageDownscaleResolution, bool isRepeatBounds, vec4 referencePixel, vec2 iuv, vec2 offset) {
+vec4 getPixel(sampler2D image, vec2 imageDownscaleResolution, bool isRepeatBounds, vec2 iuv, vec2 offset) {
   vec2 uv = (iuv + offset + 0.5) / imageDownscaleResolution;
   if (isRepeatBounds) {
     uv.x = fract(uv.x);
@@ -14,7 +16,7 @@ vec4 getPixel(sampler2D image, vec2 imageDownscaleResolution, bool isRepeatBound
   position += 1. / 512.;
 
   ivec2 pixelPosition = clamp(ivec2(floor(position)), ivec2(0), imageResolution - 1);
-  return texelFetch(image, pixelPosition, 0) - referencePixel;
+  return texelFetch(image, pixelPosition, 0) - pixelReference;
 }
 
 // cubic B-spline
@@ -39,56 +41,51 @@ vec4 spline(vec4 c0, vec4 c1, vec4 c2, vec4 c3, float a) {
 }
 
 // see https://www.shadertoy.com/view/XsSXDy
-vec4 getPixelCubic(sampler2D image, vec2 imageDownscaleResolution, bool isRepeatBounds, vec4 referencePixel, vec2 iuv, vec2 fuv) {
+vec4 getPixelCubic(sampler2D image, vec2 imageDownscaleResolution, bool isRepeatBounds, vec2 uv) {
+  vec2 tuv = uv * imageDownscaleResolution - 0.5;
+  vec2 iuv = floor(tuv);
+  vec2 fuv = fract(tuv);
+
   return spline(
-    spline(getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(-1, -1)), getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(0, -1)), getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(1, -1)), getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(2, -1)), fuv.x),
-    spline(getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(-1,  0)), getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(0,  0)), getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(1,  0)), getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(2,  0)), fuv.x),
-    spline(getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(-1,  1)), getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(0,  1)), getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(1,  1)), getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(2,  1)), fuv.x),
-    spline(getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(-1,  2)), getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(0,  2)), getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(1,  2)), getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(2,  2)), fuv.x),
+    spline(getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(-1, -1)), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(0, -1)), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(1, -1)), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(2, -1)), fuv.x),
+    spline(getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(-1,  0)), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(0,  0)), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(1,  0)), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(2,  0)), fuv.x),
+    spline(getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(-1,  1)), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(0,  1)), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(1,  1)), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(2,  1)), fuv.x),
+    spline(getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(-1,  2)), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(0,  2)), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(1,  2)), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(2,  2)), fuv.x),
     fuv.y
   );
 }
 
 // see https://gamedev.stackexchange.com/questions/101953/low-quality-bilinear-sampling-in-webgl-opengl-directx
-vec4 getPixelLinear(sampler2D image, vec2 imageDownscaleResolution, bool isRepeatBounds, vec4 referencePixel, vec2 iuv, vec2 fuv) {
+vec4 getPixelLinear(sampler2D image, vec2 imageDownscaleResolution, bool isRepeatBounds, vec2 uv) {
+  vec2 tuv = uv * imageDownscaleResolution - 0.5;
+  vec2 iuv = floor(tuv);
+  vec2 fuv = fract(tuv);
+
   return mix(
-    mix(getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(0, 0)), getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(1, 0)), fuv.x),
-    mix(getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(0, 1)), getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, vec2(1, 1)), fuv.x),
+    mix(getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(0, 0)), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(1, 0)), fuv.x),
+    mix(getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(0, 1)), getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(1, 1)), fuv.x),
     fuv.y
   );
 }
 
-vec4 getPixelNearest(sampler2D image, vec2 imageDownscaleResolution, bool isRepeatBounds, vec4 referencePixel, vec2 iuv, vec2 fuv) {
-  return getPixel(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, floor(fuv + 0.5)); // nearest
+vec4 getPixelNearest(sampler2D image, vec2 imageDownscaleResolution, bool isRepeatBounds, vec2 uv) {
+  vec2 tuv = uv * imageDownscaleResolution - 0.5;
+  vec2 iuv = floor(tuv + 0.5); // nearest
+
+  return getPixel(image, imageDownscaleResolution, isRepeatBounds, iuv, vec2(0, 0));
 }
 
-vec4 getPixelFilter(sampler2D image, vec2 imageDownscaleResolution, float imageInterpolation, bool isRepeatBounds, vec4 referencePixel, vec2 iuv, vec2 fuv) {
+vec4 getPixelFilter(sampler2D image, vec2 imageDownscaleResolution, float imageInterpolation, bool isRepeatBounds, vec2 uv) {
   if (imageInterpolation == 2.) {
-    return getPixelCubic(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, fuv);
+    return getPixelCubic(image, imageDownscaleResolution, isRepeatBounds, uv);
   } if (imageInterpolation == 1.) {
-    return getPixelLinear(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, fuv);
+    return getPixelLinear(image, imageDownscaleResolution, isRepeatBounds, uv);
   } else {
-    return getPixelNearest(image, imageDownscaleResolution, isRepeatBounds, referencePixel, iuv, fuv);
+    return getPixelNearest(image, imageDownscaleResolution, isRepeatBounds, uv);
   }
 }
 
-vec4 getPixelInterpolate(sampler2D image, sampler2D image2, vec2 imageDownscaleResolution, float imageInterpolation, float imageWeight, bool isRepeatBounds, vec4 referencePixel, vec2 iuv, vec2 fuv) {
-  vec4 pixel = getPixelFilter(image, imageDownscaleResolution, imageInterpolation, isRepeatBounds, referencePixel, iuv, fuv);
-  if (imageWeight > 0.) {
-    vec4 pixel2 = getPixelFilter(image2, imageDownscaleResolution, imageInterpolation, isRepeatBounds, referencePixel, iuv, fuv);
-    return mix(pixel, pixel2, imageWeight);
-  } else {
-    return pixel;
-  }
-}
-
-vec2 getImageDownscaleResolution(vec2 imageResolution, float imageSmoothing) {
-  float imageDownscaleResolutionFactor = 1. + max(0., imageSmoothing);
-  return imageResolution / imageDownscaleResolutionFactor;
-}
-
-// position in the downscaled image, integer at pixel centers
-vec2 getImagePosition(vec2 imageDownscaleResolution, bool isRepeatBounds, vec2 uv) {
+vec4 getPixelInterpolate(sampler2D image, sampler2D image2, vec2 imageDownscaleResolution, float imageInterpolation, float imageWeight, bool isRepeatBounds, vec2 uv) {
   // offset
   // test case: gfswave/significant_wave_height, Gibraltar (36, -5.5)
   vec2 uvWithOffset;
@@ -98,14 +95,12 @@ vec2 getImagePosition(vec2 imageDownscaleResolution, bool isRepeatBounds, vec2 u
   uvWithOffset.y =
     mix(0. + 0.5 / imageDownscaleResolution.y, 1. - 0.5 / imageDownscaleResolution.y, uv.y);
 
-  return uvWithOffset * imageDownscaleResolution - 0.5;
-}
-
-vec4 getPixelSmoothInterpolate(sampler2D image, sampler2D image2, vec2 imageResolution, float imageSmoothing, float imageInterpolation, float imageWeight, bool isRepeatBounds, vec2 uv) {
-  // smooth by downscaling resolution
-  vec2 imageDownscaleResolution = getImageDownscaleResolution(imageResolution, imageSmoothing);
-  vec2 tuv = getImagePosition(imageDownscaleResolution, isRepeatBounds, uv);
-
-  return getPixelInterpolate(image, image2, imageDownscaleResolution, imageInterpolation, imageWeight, isRepeatBounds, vec4(0.), floor(tuv), fract(tuv));
+  if (imageWeight > 0.) {
+    vec4 pixel = getPixelFilter(image, imageDownscaleResolution, imageInterpolation, isRepeatBounds, uvWithOffset);
+    vec4 pixel2 = getPixelFilter(image2, imageDownscaleResolution, imageInterpolation, isRepeatBounds, uvWithOffset);
+    return mix(pixel, pixel2, imageWeight);
+  } else {
+    return getPixelFilter(image, imageDownscaleResolution, imageInterpolation, isRepeatBounds, uvWithOffset);
+  }
 }
 `;
