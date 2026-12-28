@@ -14,7 +14,8 @@ const chromiumArgs = [
   ...(renderTestDevice === 'webgpu' ? [
     '--enable-unsafe-webgpu',
     '--use-webgpu-adapter=swiftshader',
-    '--enable-features=Vulkan,WebGPU',
+    '--enable-features=Vulkan',
+    '--use-vulkan=swiftshader', // without it, GPU process crashes on Linux
   ] : []),
 ];
 
