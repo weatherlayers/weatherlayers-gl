@@ -19,7 +19,7 @@ out vec4 fragColor;
 void main(void) {
   vec2 uv = getUVWithCoordinateConversion(vTexCoord, vTexPos);
   
-  vec4 pixel = getPixelBands(getPixelInterpolate(imageTexture, imageTexture2, raster.imageDownscaleResolution, raster.imageInterpolation, raster.imageWeight, bool(bitmap2.isRepeatBounds), uv), raster.imageTextureBands);
+  vec4 pixel = getPixelBands(getPixelSmoothInterpolate(imageTexture, imageTexture2, raster.imageResolution, raster.imageSmoothing, raster.imageInterpolation, raster.imageWeight, bool(bitmap2.isRepeatBounds), uv), raster.imageTextureBands);
   if (!hasPixelValue(pixel, raster.imageUnscale)) {
     // drop nodata
     discard;
@@ -49,16 +49,8 @@ void main(void) {
 
   // render grid at texel centers if enabled
   if (bool(raster.gridEnabled)) {
-    // copied from getPixelInterpolate
-    vec2 uvWithOffset;
-    uvWithOffset.x = bool(bitmap2.isRepeatBounds) ?
-      uv.x + 0.5 / raster.imageDownscaleResolution.x :
-      mix(0. + 0.5 / raster.imageDownscaleResolution.x, 1. - 0.5 / raster.imageDownscaleResolution.x, uv.x);
-    uvWithOffset.y =
-      mix(0. + 0.5 / raster.imageDownscaleResolution.y, 1. - 0.5 / raster.imageDownscaleResolution.y, uv.y);
-
-    // copied from getPixelLinear
-    vec2 tuv = uvWithOffset * raster.imageDownscaleResolution - 0.5;
+    vec2 imageDownscaleResolution = getImageDownscaleResolution(raster.imageResolution, raster.imageSmoothing);
+    vec2 tuv = getImagePosition(imageDownscaleResolution, bool(bitmap2.isRepeatBounds), uv);
     vec2 fuv = fract(tuv);
 
     // render grid dot

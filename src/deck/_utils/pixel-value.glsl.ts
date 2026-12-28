@@ -43,6 +43,24 @@ float getPixelScalarValue(vec4 pixel, float imageType, vec2 imageUnscale) {
   }
 }
 
+// inverse of getPixelScalarValue
+float getPixelFromScalarValue(float value, vec2 imageUnscale) {
+  if (imageUnscale[0] < imageUnscale[1]) {
+    return (value - imageUnscale[0]) / (imageUnscale[1] - imageUnscale[0]);
+  } else {
+    return value;
+  }
+}
+
+// value of a difference between two pixels
+vec2 getPixelRelativeValue(vec2 pixelDelta, vec2 imageUnscale) {
+  if (imageUnscale[0] < imageUnscale[1]) {
+    return pixelDelta * (imageUnscale[1] - imageUnscale[0]);
+  } else {
+    return pixelDelta;
+  }
+}
+
 vec2 getPixelVectorValue(vec4 pixel, float imageType, vec2 imageUnscale) {
   if (imageType == 1.) {
     if (imageUnscale[0] < imageUnscale[1]) {

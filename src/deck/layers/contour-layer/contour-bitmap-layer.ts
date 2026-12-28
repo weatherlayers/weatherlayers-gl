@@ -19,6 +19,8 @@ import {rasterModule} from '../../shaderlib/raster-module/raster-module.js';
 import type {RasterModuleProps} from '../../shaderlib/raster-module/raster-module.js';
 import {paletteModule} from '../../shaderlib/palette-module/palette-module.js';
 import type {PaletteModuleProps} from '../../shaderlib/palette-module/palette-module.js';
+import {imagePositionModule} from '../../shaderlib/image-position-module/image-position-module.js';
+import type {ImagePositionModuleProps} from '../../shaderlib/image-position-module/image-position-module.js';
 import {contourModule} from './contour-module.js';
 import type {ContourModuleProps} from './contour-module.js';
 import fs from './contour-bitmap-layer-fragment.glsl.js';
@@ -61,7 +63,7 @@ const defaultProps: DefaultProps<ContourBitmapLayerProps> = {
   imageMaxValue: {type: 'object', value: null},
   bounds: {type: 'array', value: [-180, -90, 180, 90], compare: true},
   minZoom: {type: 'object', value: null},
-  maxZoom: {type: 'object', value: 10}, // drop rendering artifacts in high zoom levels due to a low precision
+  maxZoom: {type: 'object', value: null},
 
   palette: {type: 'object', value: null},
   color: {type: 'color', value: DEFAULT_LINE_COLOR},
@@ -87,7 +89,7 @@ export class ContourBitmapLayer<ExtraPropsT extends {} = {}> extends BitmapLayer
       ...parentShaders,
       vs: parentShaders.vs.replaceAll('bitmap.coordinateConversion', 'bitmap2.coordinateConversion'),
       fs,
-      modules: [...parentShaders.modules.filter((module: any) => module.name !== 'bitmap'), bitmapModule, rasterModule, paletteModule, contourModule],
+      modules: [...parentShaders.modules.filter((module: any) => module.name !== 'bitmap'), bitmapModule, rasterModule, paletteModule, imagePositionModule, contourModule],
     };
   }
 
@@ -138,6 +140,10 @@ export class ContourBitmapLayer<ExtraPropsT extends {} = {}> extends BitmapLayer
           paletteTexture: paletteTexture ?? createEmptyTextureCached(device),
           paletteBounds, paletteColor: color,
         } satisfies PaletteModuleProps,
+        [imagePositionModule.name]: {
+          viewport, framebufferViewport: opts.renderPass.getParameters().viewport,
+          bounds, _imageCoordinateSystem, imageTexture, imageSmoothing,
+        } satisfies ImagePositionModuleProps,
         contour: {
           interval, majorInterval, width,
         } satisfies ContourModuleProps,
