@@ -249,7 +249,7 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
         instanceWidths: new Float32Array([width]),
       });
       model.shaderInputs.setProps({
-        [particleModule.name]: {
+        particle: {
           numParticles: currentNumParticles, maxAge,
         } satisfies Partial<ParticleModuleProps>,
       });
@@ -393,19 +393,19 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
 
     // update particle positions and colors age0
     transform.model.shaderInputs.setProps({
-      [bitmapModule.name]: {
+      bitmap2: {
         viewportGlobe, bounds, _imageCoordinateSystem: 'lnglat',
       } satisfies BitmapModuleProps,
-      [rasterModule.name]: {
+      raster: {
         imageTexture: imageTexture ?? createEmptyTextureCached(device),
         imageTexture2: imageTexture2 ?? createEmptyTextureCached(device),
         imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue,
       } satisfies RasterModuleProps,
-      [paletteModule.name]: {
+      palette: {
         paletteTexture: paletteTexture ?? createEmptyTextureCached(device),
         paletteBounds, paletteColor: color,
       } satisfies PaletteModuleProps,
-      [particleModule.name]: {
+      particle: {
         viewportGlobe, viewportGlobeCenter, viewportGlobeRadius, viewportBounds, viewportZoomChangeFactor,
         numParticles: currentNumParticles, maxAge, speedFactor: currentSpeedFactor,
         time, seed: Math.random(),
