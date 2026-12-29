@@ -120,13 +120,14 @@ export class ParticleSimulation {
     this._swapBuffers();
 
     // debug logging position buffer content
-    // for (const {positions, positions64Low, colors} of [this._target, this._source]) {
-    //   console.log(
-    //     new Float32Array(positions.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 2).buffer),
-    //     new Float32Array(positions64Low.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 2).buffer),
-    //     new Uint8Array(colors.readSyncWebGL().slice(0, 4 * Uint8Array.BYTES_PER_ELEMENT * 4).buffer)
-    //   );
-    // }
+    // console.log(
+    //   new Float32Array(this._target.positions.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 2).buffer),
+    //   new Float32Array(this._source.positions.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 2).buffer),
+    //   new Float32Array(this._target.positions64Low.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 2).buffer),
+    //   new Float32Array(this._source.positions64Low.readSyncWebGL().slice(0, 4 * Float32Array.BYTES_PER_ELEMENT * 2).buffer),
+    //   new Uint8Array(this._target.colors.readSyncWebGL().slice(0, 4 * Uint8Array.BYTES_PER_ELEMENT * 4).buffer),
+    //   new Uint8Array(this._source.colors.readSyncWebGL().slice(0, 4 * Uint8Array.BYTES_PER_ELEMENT * 4).buffer)
+    // );
   }
 
   clear(): void {
