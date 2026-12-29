@@ -43,7 +43,7 @@ void main(void) {
     vec2 pixelSize = vec2(length(dFdx(uv)), length(dFdy(uv)));
     vec2 borderWidth = raster.borderWidth / 2.0 * pixelSize;
     if ((uv.x < borderWidth.x || uv.x > 1.0 - borderWidth.x) || (uv.y < borderWidth.y || uv.y > 1.0 - borderWidth.y)) {
-      fragColor = apply_opacity(raster.borderColor.rgb, raster.borderColor.a * layer.opacity * 2.);
+      fragColor = apply_opacity(raster.borderColor.rgb, min(raster.borderColor.a * layer.opacity * 2., 1.));
     }
   }
 
@@ -69,7 +69,7 @@ void main(void) {
     vec2 pixelSize = vec2(length(dFdx(uv)), length(dFdy(uv)));
     vec2 gridSize = raster.gridSize / 2.0 * pixelSize * raster.imageResolution;
     if ((fuv.x < gridSize.x || fuv.x > 1.0 - gridSize.x) && (fuv.y < gridSize.y || fuv.y > 1.0 - gridSize.y)) {
-      fragColor = apply_opacity(raster.gridColor.rgb, raster.gridColor.a * layer.opacity * 2.);
+      fragColor = apply_opacity(raster.gridColor.rgb, min(raster.gridColor.a * layer.opacity * 2., 1.));
     }
   }
 
