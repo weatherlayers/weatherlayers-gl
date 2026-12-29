@@ -78,6 +78,32 @@ const testCases: TestCase[] = [
     })],
   },
   {
+    // muted colors, so that alpha multiplied twice or above 1 is visible
+    name: 'raster-grid-border-muted-color',
+    viewState: VIEW_STATE,
+    layers: [createLayer({
+      bounds: LOCAL_BOUNDS,
+      gridEnabled: true,
+      gridSize: 8,
+      gridColor: [120, 80, 40],
+      borderEnabled: true,
+      borderWidth: 30,
+      borderColor: [40, 80, 120, 64],
+    })],
+  },
+  {
+    name: 'raster-transparent-color',
+    viewState: VIEW_STATE,
+    layers: [createLayer({
+      bounds: LOCAL_BOUNDS,
+      transparentColor: [255, 255, 255, 128],
+      gridEnabled: true,
+      gridSize: 8,
+      gridColor: [120, 80, 40],
+    })],
+    imageDiffOptions: {tolerance: 0.05},
+  },
+  {
     name: 'raster-antimeridian',
     viewState: ANTIMERIDIAN_VIEW_STATE,
     layers: [createLayer()],

@@ -44,7 +44,7 @@ export async function initConfig({ datasets, deckgl, webgl2, globe } = {}) {
       gridEnabled: false,
       gridSize: 1,
       gridColor: colorToCss(WeatherLayers.DEFAULT_LINE_COLOR),
-      opacity: 0.2,
+      opacity: 0.04,
     },
     contour: {
       enabled: false,
