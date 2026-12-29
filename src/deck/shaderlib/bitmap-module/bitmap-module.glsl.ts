@@ -36,7 +36,6 @@ vec2 mercator_to_lnglat(vec2 xy) {
 
 // blend with background color
 vec4 apply_opacity(vec3 color, float alpha) {
-  alpha = min(alpha, 1.0); // raster border and grid multiply alpha by 2
   if (bitmap2.transparentColor.a == 0.0) {
     return vec4(color, alpha);
   }
