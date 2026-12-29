@@ -131,19 +131,21 @@ export class ParticleSimulation {
   }
 
   clear(): void {
-    for (const {positions, positions64Low, colors} of [this._source, this._target]) {
-      positions.write(new Float32Array(this.numInstances * 2));
-      positions64Low.write(new Float32Array(this.numInstances * 2));
-      colors.write(new Uint8Array(this.numInstances * 4));
-    }
+    this._source.positions.write(new Float32Array(this.numInstances * 2));
+    this._source.positions64Low.write(new Float32Array(this.numInstances * 2));
+    this._source.colors.write(new Uint8Array(this.numInstances * 4));
+    this._target.positions.write(new Float32Array(this.numInstances * 2));
+    this._target.positions64Low.write(new Float32Array(this.numInstances * 2));
+    this._target.colors.write(new Uint8Array(this.numInstances * 4));
   }
 
   destroy(): void {
-    for (const {positions, positions64Low, colors} of [this._source, this._target]) {
-      positions.destroy();
-      positions64Low.destroy();
-      colors.destroy();
-    }
+    this._source.positions.destroy();
+    this._source.positions64Low.destroy();
+    this._source.colors.destroy();
+    this._target.positions.destroy();
+    this._target.positions64Low.destroy();
+    this._target.colors.destroy();
     this._transform.destroy();
   }
 
