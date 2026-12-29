@@ -58,7 +58,7 @@
     "@mapbox/sphericalmercator": "^2.0.2",
     "@scarf/scarf": "^1.4.0",
     "comlink": "^4.4.2",
-    "cpt2js": "^2.0.1",
+    "cpt2js": "^2.0.2",
     "geodesy-fn": "^1.2.2",
     "geokdbush": "^2.1.0",
     "icomesh": "^1.1.0",

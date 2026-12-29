@@ -13,7 +13,7 @@ export function blur(data: Float32Array, width: number, height: number): Float32
         const values = [
           data[(x - 1) + (y - 1) * width], data[(x    ) + (y - 1) * width], data[(x + 1) + (y - 1) * width],
           data[(x - 1) + (y    ) * width], data[(x    ) + (y    ) * width], data[(x + 1) + (y    ) * width],
-          data[(x - 1) + (y + 1) * width], data[(x    ) + (y + 1) * width], data[(x + 1) + (y - 1) * width],
+          data[(x - 1) + (y + 1) * width], data[(x    ) + (y + 1) * width], data[(x + 1) + (y + 1) * width],
         ];
         result[i] = values.reduce((acc, curr) => acc + curr, 0) / values.length;
       } else {

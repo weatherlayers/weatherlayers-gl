@@ -71,12 +71,25 @@ float wrapLongitude(float lng, float minLng) {
   return wrappedLng;
 }
 
-float randFloat(vec2 seed) {
-  return fract(sin(dot(seed.xy, vec2(12.9898, 78.233))) * 43758.5453);
+// integer hash, the result is the same on all GPUs, unlike hashes based on sin
+// see pcg4d in Jarzynski, Olano: Hash Functions for GPU Rendering, https://jcgt.org/published/0009/03/02/
+uvec4 pcg4d(uvec4 v) {
+  v = v * 1664525u + 1013904223u;
+  v.x += v.y * v.w;
+  v.y += v.z * v.x;
+  v.z += v.x * v.y;
+  v.w += v.y * v.z;
+  v ^= v >> 16u;
+  v.x += v.y * v.w;
+  v.y += v.z * v.x;
+  v.z += v.x * v.y;
+  v.w += v.y * v.z;
+  return v;
 }
 
-vec2 randPoint(vec2 seed) {
-  return vec2(randFloat(seed + 1.3), randFloat(seed + 2.1));
+// 4 independent values in [0, 1), upper 24 bits are exact in Float32
+vec4 randVec4(uint index, float seed) {
+  return vec4(pcg4d(uvec4(index, floatBitsToUint(seed), 0u, 0u)) >> 8u) / 16777216.;
 }
 
 vec2 randPointToPosition(vec2 point) {
@@ -151,9 +164,9 @@ void main() {
 
   if (isDropped(sourcePosition64Low)) {
     // generate random position to prevent converging particles
-    vec2 particleSeed = vec2(particleIndex * particle.seed / particle.numParticles);
-    vec2 position = randPointToPosition(randPoint(particleSeed));
-    setTargetPosition(floorPosition(position), randPoint(particleSeed + 3.7) * POSITION_STEP);
+    vec4 rand = randVec4(uint(particleIndex), particle.seed);
+    vec2 position = randPointToPosition(rand.xy);
+    setTargetPosition(floorPosition(position), rand.zw * POSITION_STEP);
     targetColor = HIDE_COLOR;
     return;
   }
