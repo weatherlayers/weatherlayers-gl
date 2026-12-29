@@ -1,6 +1,6 @@
 import {transfer, wrap} from 'comlink';
-import HighLowPointWorkerConstructor from './high-low-point-worker.js?worker&inline';
-import type {HighLowPointWorker} from './high-low-point-worker.js';
+import HighLowPointWorker from './high-low-point-worker.js?worker&inline';
+import type {HighLowPointWorkerApi} from './high-low-point-worker.js';
 import type {ImageProperties} from '../../_utils/image-properties.js';
 
 export const HighLowType = {
@@ -15,7 +15,7 @@ export interface HighLowPointProperties {
   value: number;
 }
 
-const highLowPointWorkerProxy = wrap<HighLowPointWorker>(new HighLowPointWorkerConstructor());
+const highLowPointWorkerProxy = wrap<HighLowPointWorkerApi>(new HighLowPointWorker());
 
 function createHighLowPoint(position: GeoJSON.Position, properties: HighLowPointProperties): GeoJSON.Feature<GeoJSON.Point, HighLowPointProperties> {
   return {type: 'Feature', geometry: { type: 'Point', coordinates: position }, properties};

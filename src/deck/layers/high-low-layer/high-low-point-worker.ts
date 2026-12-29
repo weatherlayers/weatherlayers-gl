@@ -32,6 +32,6 @@ const highLowPointWorker = {
   },
 };
 
-export type HighLowPointWorker = typeof highLowPointWorker;
+export type HighLowPointWorkerApi = typeof highLowPointWorker;
 
 expose(highLowPointWorker);
