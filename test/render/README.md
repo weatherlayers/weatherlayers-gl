@@ -25,4 +25,6 @@ npm run test-render -- -u
 
 GitHub Actions run the tests on Linux. If they fail, the images are attached to the workflow run.
 
+Text is rendered with a bundled font, so that it doesn't depend on fonts installed on the platform, see `fonts`. Load it with `loadTestFont` and set `textFontFamily` to `TEST_FONT_FAMILY`.
+
 Software rendering is used, so that the images don't depend on GPU. Bugs specific to a GPU are not covered, test them on a real device.

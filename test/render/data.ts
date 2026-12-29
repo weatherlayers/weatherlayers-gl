@@ -46,3 +46,22 @@ export function createByteVectorImage(): TextureData {
   }
   return {data, width: WIDTH, height: HEIGHT};
 }
+
+// highs and lows of different strength, [x, y, value difference]
+const PRESSURE_SYSTEMS: [number, number, number][] = [
+  [7, 4, 38], [15, 6, -42], [22, 4, 30], [29, 6, -34],
+  [9, 11, -26], [17, 12, 24], [25, 11, -20], [32, 12, 28],
+];
+
+export function createPressureSystemsImage(): TextureData {
+  const data = new Float32Array(WIDTH * HEIGHT);
+  for (let y = 0; y < HEIGHT; y++) {
+    for (let x = 0; x < WIDTH; x++) {
+      data[y * WIDTH + x] = PRESSURE_SYSTEMS.reduce(
+        (value, [systemX, systemY, difference]) => value + difference * Math.exp(-((x - systemX) ** 2 + (y - systemY) ** 2) / 8),
+        1010
+      );
+    }
+  }
+  return {data, width: WIDTH, height: HEIGHT};
+}
