@@ -1,4 +1,4 @@
-import {CompositeLayer} from '@deck.gl/core';
+import {CompositeLayer, _deepEqual as deepEqual} from '@deck.gl/core';
 import type {Position, Color, LayerProps, DefaultProps, UpdateParameters, CompositeLayerProps, LayersList, FilterContext} from '@deck.gl/core';
 import {TextLayer, IconLayer} from '@deck.gl/layers';
 import type {TextLayerProps, IconLayerProps, BitmapBoundingBox} from '@deck.gl/layers';
@@ -172,7 +172,7 @@ export class GridCompositeLayer<ExtraPropsT extends {} = {}> extends CompositeLa
   }
 
   updateState(params: UpdateParameters<this>): void {
-    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, style, density, unitFormat, textFormatFunction, textFontFamily, textSize, textColor, textOutlineWidth, textOutlineColor, iconSize, iconColor, palette, visible} = params.props;
+    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, bounds, style, density, unitFormat, textFormatFunction, textFontFamily, textSize, textColor, textOutlineWidth, textOutlineColor, iconSize, iconColor, palette, visible} = params.props;
 
     super.updateState(params);
 
@@ -208,6 +208,7 @@ export class GridCompositeLayer<ExtraPropsT extends {} = {}> extends CompositeLa
       imageUnscale !== params.oldProps.imageUnscale ||
       imageMinValue !== params.oldProps.imageMinValue ||
       imageMaxValue !== params.oldProps.imageMaxValue ||
+      !deepEqual(bounds, params.oldProps.bounds, 1) ||
       visible !== params.oldProps.visible
     ) {
       this._updateFeatures();

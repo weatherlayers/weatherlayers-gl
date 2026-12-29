@@ -1,4 +1,4 @@
-import {CompositeLayer} from '@deck.gl/core';
+import {CompositeLayer, _deepEqual as deepEqual} from '@deck.gl/core';
 import type {Position, Color, LayerProps, DefaultProps, CompositeLayerProps, UpdateParameters, LayersList, FilterContext} from '@deck.gl/core';
 import {TextLayer} from '@deck.gl/layers';
 import type {TextLayerProps, BitmapBoundingBox} from '@deck.gl/layers';
@@ -167,7 +167,7 @@ export class HighLowCompositeLayer<ExtraPropsT extends {} = {}> extends Composit
   }
 
   updateState(params: UpdateParameters<this>): void {
-    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, radius, unitFormat, textFormatFunction, textFontFamily, textSize, textColor, textOutlineWidth, textOutlineColor, palette, visible} = params.props;
+    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, bounds, radius, unitFormat, textFormatFunction, textFontFamily, textSize, textColor, textOutlineWidth, textOutlineColor, palette, visible} = params.props;
 
     super.updateState(params);
 
@@ -191,6 +191,7 @@ export class HighLowCompositeLayer<ExtraPropsT extends {} = {}> extends Composit
       imageUnscale !== params.oldProps.imageUnscale ||
       imageMinValue !== params.oldProps.imageMinValue ||
       imageMaxValue !== params.oldProps.imageMaxValue ||
+      !deepEqual(bounds, params.oldProps.bounds, 1) ||
       radius !== params.oldProps.radius ||
       visible !== params.oldProps.visible
     ) {
