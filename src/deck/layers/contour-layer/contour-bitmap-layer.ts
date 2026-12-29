@@ -122,19 +122,19 @@ export class ContourBitmapLayer<ExtraPropsT extends {} = {}> extends BitmapLayer
 
     if (model && isViewportInZoomBounds(viewport, minZoom, maxZoom)) {
       model.shaderInputs.setProps({
-        [bitmapModule.name]: {
+        bitmap2: {
           viewportGlobe, bounds, _imageCoordinateSystem, transparentColor,
         } satisfies BitmapModuleProps,
-        [rasterModule.name]: {
+        raster: {
           imageTexture: imageTexture ?? createEmptyTextureCached(device),
           imageTexture2: imageTexture2 ?? createEmptyTextureCached(device),
           imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue,
         } satisfies RasterModuleProps,
-        [paletteModule.name]: {
+        palette: {
           paletteTexture: paletteTexture ?? createEmptyTextureCached(device),
           paletteBounds, paletteColor: color,
         } satisfies PaletteModuleProps,
-        [contourModule.name]: {
+        contour: {
           interval, majorInterval, width,
         } satisfies ContourModuleProps,
       });
