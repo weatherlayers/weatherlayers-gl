@@ -2,6 +2,7 @@ import {ImageType} from '../../../src/deck/_utils/image-type.js';
 import {GridLayer, GridStyle} from '../../../src/deck/layers/grid-layer/grid-layer.js';
 import type {GridLayerProps} from '../../../src/deck/layers/grid-layer/grid-layer.js';
 import {createVectorImage, GLOBAL_BOUNDS, PALETTE} from '../data.js';
+import {waitForLayer} from '../deck-test-utils.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
@@ -30,6 +31,6 @@ const testCases: TestCase[] = [
     viewState: {longitude: 180, latitude: 20, zoom: 2},
     layers: [createLayer({style: GridStyle.WIND_BARB})],
   },
-];
+].map(testCase => ({onAfterRender: waitForLayer('grid-composite-icon'), ...testCase}));
 
 runRenderTestSuite(testCases, 'webgl');

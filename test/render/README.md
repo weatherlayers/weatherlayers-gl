@@ -23,4 +23,6 @@ If the change is expected, update the golden images and check them before commit
 npm run test-render -- -u
 ```
 
+GitHub Actions run the tests on Linux. If they fail, the images are attached to the workflow run.
+
 Software rendering is used, so that the images don't depend on GPU. Bugs specific to a GPU are not covered, test them on a real device.

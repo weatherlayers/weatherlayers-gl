@@ -76,9 +76,33 @@ export const defaultOnAfterRender: OnAfterRender = ({deck, layers, done}) => {
 };
 
 /**
- * Creates a Deck instance, waits until the test case is rendered, and compares it with the golden image.
+ * Waits for a primitive layer that is created only after its icon atlas is loaded.
+ * Until then, its parent layers have no sublayers and are considered loaded.
  */
-export async function runRenderTest(testCase: TestCase, ctx: DeckTestContext, timeout = 30000): Promise<void> {
+export function waitForLayer(id: string): OnAfterRender {
+  let rendered = false;
+
+  return ({deck, layers, done}) => {
+    if (!layers.some(layer => layer.id === id)) {
+      return;
+    }
+
+    defaultOnAfterRender({deck, layers, done: () => {
+      if (rendered) {
+        done();
+      } else {
+        // collision map is updated at the beginning of a frame, render one more frame with everything loaded
+        rendered = true;
+        deck.redraw('test');
+      }
+    }});
+  };
+}
+
+/**
+ * Creates a Deck instance and waits until the test case is rendered.
+ */
+export async function renderTestCase(testCase: TestCase, ctx: DeckTestContext, timeout = 30000): Promise<void> {
   const {views, viewState, layers, onAfterRender = defaultOnAfterRender} = testCase;
 
   await new Promise<void>((resolve, reject) => {
@@ -120,7 +144,13 @@ export async function runRenderTest(testCase: TestCase, ctx: DeckTestContext, ti
       },
     });
   });
+}
 
+/**
+ * Renders the test case and compares it with the golden image.
+ */
+export async function runRenderTest(testCase: TestCase, ctx: DeckTestContext): Promise<void> {
+  await renderTestCase(testCase, ctx);
   await captureAndDiffScreenshot(testCase);
 }
 

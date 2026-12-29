@@ -20,7 +20,10 @@ function getSharedDeviceContext(deviceType: TestDeviceType): SharedDeviceContext
   })();
 }
 
-export function runRenderTestSuite(testCases: TestCase[], deviceType: TestDeviceType): void {
+/**
+ * Creates a context with the shared device for tests in the current file.
+ */
+export function createTestContext(deviceType: TestDeviceType): DeckTestContext {
   const ctx: DeckTestContext = {deck: null, container: null, device: null};
 
   beforeAll(async () => {
@@ -30,6 +33,12 @@ export function runRenderTestSuite(testCases: TestCase[], deviceType: TestDevice
   afterEach(() => {
     finalizeDeck(ctx);
   });
+
+  return ctx;
+}
+
+export function runRenderTestSuite(testCases: TestCase[], deviceType: TestDeviceType): void {
+  const ctx = createTestContext(deviceType);
 
   test.each(testCases)(`$name:${deviceType}`, testCase => runRenderTest(testCase, ctx));
 }
