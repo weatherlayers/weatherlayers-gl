@@ -1,5 +1,10 @@
-import type {Buffer, Device} from '@luma.gl/core';
+import type {Color} from '@deck.gl/core';
+import type {BitmapBoundingBox} from '@deck.gl/layers';
+import type {Buffer, Device, Texture} from '@luma.gl/core';
 import {BufferTransform} from '@luma.gl/engine';
+import type {ImageInterpolation} from '../../_utils/image-interpolation.js';
+import type {ImageType} from '../../_utils/image-type.js';
+import type {ImageUnscale} from '../../_utils/image-unscale.js';
 import {bitmapModule} from '../../shaderlib/bitmap-module/bitmap-module.js';
 import type {BitmapModuleProps} from '../../shaderlib/bitmap-module/bitmap-module.js';
 import {rasterModule} from '../../shaderlib/raster-module/raster-module.js';
@@ -22,10 +27,30 @@ export type ParticleSimulationProps = {
 };
 
 export type ParticleSimulationInputs = {
-  bitmap: BitmapModuleProps;
-  raster: RasterModuleProps;
-  palette: PaletteModuleProps;
-  particle: Omit<ParticleModuleProps, 'numParticles' | 'maxAge'>; // provided by the simulation
+  imageTexture: Texture;
+  imageTexture2: Texture;
+  imageSmoothing: number;
+  imageInterpolation: ImageInterpolation;
+  imageWeight: number;
+  imageType: ImageType;
+  imageUnscale: ImageUnscale;
+  imageMinValue: number | null;
+  imageMaxValue: number | null;
+  bounds: BitmapBoundingBox;
+
+  paletteTexture: Texture;
+  paletteBounds?: [number, number];
+  paletteColor: Color | null;
+
+  viewportGlobe: boolean;
+  viewportGlobeCenter?: [number, number];
+  viewportGlobeRadius?: number;
+  viewportBounds?: [number, number, number, number];
+  viewportZoomChangeFactor: number;
+
+  speedFactor: number;
+  time: number;
+  seed: number;
 };
 
 export type ParticleSimulationBuffers = Readonly<{
@@ -96,17 +121,27 @@ export class ParticleSimulation {
     return this._target;
   }
 
-  step({bitmap, raster, palette, particle}: ParticleSimulationInputs): void {
+  step(inputs: ParticleSimulationInputs): void {
+    const {imageTexture, imageTexture2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, bounds, paletteTexture, paletteBounds, paletteColor, viewportGlobe, viewportGlobeCenter, viewportGlobeRadius, viewportBounds, viewportZoomChangeFactor, speedFactor, time, seed} = inputs;
+
     // copy→TF order (instead of TF→copy) avoids bad performance on Xclipse GPU (Samsung S23 FE, S24 Plus)
     this._copyAgedParticles();
 
     // update particle positions and colors age0
     this._transform.model.shaderInputs.setProps({
-      bitmap2: bitmap,
-      raster,
-      palette,
+      bitmap2: {
+        viewportGlobe, bounds, _imageCoordinateSystem: 'lnglat',
+      } satisfies BitmapModuleProps,
+      raster: {
+        imageTexture, imageTexture2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue,
+      } satisfies RasterModuleProps,
+      palette: {
+        paletteTexture, paletteBounds, paletteColor,
+      } satisfies PaletteModuleProps,
       particle: {
-        ...particle, numParticles: this.numParticles, maxAge: this.maxAge,
+        viewportGlobe, viewportGlobeCenter, viewportGlobeRadius, viewportBounds, viewportZoomChangeFactor,
+        numParticles: this.numParticles, maxAge: this.maxAge, speedFactor,
+        time, seed,
       } satisfies ParticleModuleProps,
     });
     this._transform.run({

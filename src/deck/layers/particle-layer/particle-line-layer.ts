@@ -289,23 +289,14 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     const currentSpeedFactor = speedFactor / 2 ** (getViewportZoom(viewport) + 7) / (viewportGlobe ? Math.PI : 1);
 
     simulation.step({
-      bitmap: {
-        viewportGlobe, bounds, _imageCoordinateSystem: 'lnglat',
-      },
-      raster: {
-        imageTexture: imageTexture ?? createEmptyTextureCached(device),
-        imageTexture2: imageTexture2 ?? createEmptyTextureCached(device),
-        imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue,
-      },
-      palette: {
-        paletteTexture: paletteTexture ?? createEmptyTextureCached(device),
-        paletteBounds, paletteColor: color,
-      },
-      particle: {
-        viewportGlobe, viewportGlobeCenter, viewportGlobeRadius, viewportBounds, viewportZoomChangeFactor,
-        speedFactor: currentSpeedFactor,
-        time, seed: Math.random(),
-      },
+      imageTexture: imageTexture ?? createEmptyTextureCached(device),
+      imageTexture2: imageTexture2 ?? createEmptyTextureCached(device),
+      imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, bounds,
+      paletteTexture: paletteTexture ?? createEmptyTextureCached(device),
+      paletteBounds, paletteColor: color,
+      viewportGlobe, viewportGlobeCenter, viewportGlobeRadius, viewportBounds, viewportZoomChangeFactor,
+      speedFactor: currentSpeedFactor,
+      time, seed: Math.random(),
     });
 
     this.state.previousViewportZoom = getViewportZoom(viewport);
