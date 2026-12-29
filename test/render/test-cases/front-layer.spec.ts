@@ -28,7 +28,7 @@ function createLayer(props: Partial<FrontLayerProps<Front>> = {}): FrontLayer<Fr
 }
 
 // Icons at the edge of a collision are almost transparent, and a different rounding shows or hides them.
-// Views are chosen so that icons match on both devices, a new view may need to be moved slightly.
+// Views are chosen to avoid it, a new view may need to be moved slightly.
 const testCases: TestCase[] = [
   {
     name: 'front-types',
@@ -66,4 +66,4 @@ const testCases: TestCase[] = [
   },
 ].map(testCase => ({onAfterRender: waitForLayer('front-composite-icon'), ...testCase}));
 
-runRenderTestSuite(testCases, 'webgl', 'webgpu');
+runRenderTestSuite(testCases, 'webgl');

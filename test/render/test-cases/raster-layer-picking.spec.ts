@@ -5,7 +5,7 @@ import type {TextureData} from '../../../src/deck/_utils/texture-data.js';
 import {RasterLayer} from '../../../src/deck/layers/raster-layer/raster-layer.js';
 import {GLOBAL_BOUNDS, PALETTE} from '../data.js';
 import {WIDTH, HEIGHT} from '../constants.js';
-import {renderTestCase, TEST_DEVICE_TYPE} from '../deck-test-utils.js';
+import {renderTestCase} from '../deck-test-utils.js';
 import {createTestContext} from '../render-test-suite.js';
 
 // constant wind of 10 m/s from the west in the western hemisphere, no data in the eastern hemisphere
@@ -21,9 +21,9 @@ function createImage(): TextureData {
   return {data, width, height};
 }
 
-const ctx = createTestContext();
+const ctx = createTestContext('webgl');
 
-test.skipIf(TEST_DEVICE_TYPE !== 'webgl')(`raster-picking:${TEST_DEVICE_TYPE}`, async () => {
+test('raster-picking:webgl', async () => {
   await renderTestCase({
     name: 'raster-picking',
     viewState: {longitude: 0, latitude: 0, zoom: 1},

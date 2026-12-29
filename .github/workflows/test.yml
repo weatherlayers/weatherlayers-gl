@@ -35,18 +35,8 @@ jobs:
       - run: npm run build
 
   test-render:
-    name: test-render-${{ matrix.device }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # TODO: run Particle tests after https://github.com/weatherlayers/weatherlayers-gl/pull/66,
-          # random positions depend on precision of `sin`, which differs on x64
-          - device: webgl
-            args: --exclude '**/particle-layer.spec.ts'
-          - device: webgpu
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,14 +48,12 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium
       - name: Run render tests
-        env:
-          RENDER_TEST_DEVICE: ${{ matrix.device }}
-        run: npm run test-render -- ${{ matrix.args }}
+        run: npm run test-render
       - name: Upload images of failed tests
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: render-test-failures-${{ matrix.device }}
+          name: render-test-failures
           path: |
             test/render/golden-images/*-fail.png
             test/render/golden-images/*-diff.png

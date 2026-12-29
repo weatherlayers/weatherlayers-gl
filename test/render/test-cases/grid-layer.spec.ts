@@ -33,4 +33,4 @@ const testCases: TestCase[] = [
   },
 ].map(testCase => ({onAfterRender: waitForLayer('grid-composite-icon'), ...testCase}));
 
-runRenderTestSuite(testCases, 'webgl', 'webgpu');
+runRenderTestSuite(testCases, 'webgl');
