@@ -47,8 +47,8 @@
   "browser": "./dist/weatherlayers-deck.umd.min.js",
   "types": "./dist/weatherlayers-deck.d.ts",
   "scripts": {
-    "build": "rimraf dist && tsc --noEmit && node build.js",
-    "dev": "node build.js --watch",
+    "build": "rimraf dist && tsc --noEmit && vite build --app && vite build --app --mode types",
+    "dev": "vite build --app --watch",
     "test": "tsx --test src/**/*.test.ts",
     "test-render": "tsc -p test && vitest run --project render",
     "prepublishOnly": "npm run build"
