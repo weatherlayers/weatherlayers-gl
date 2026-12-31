@@ -48,7 +48,7 @@
   "types": "./dist/weatherlayers-deck.d.ts",
   "scripts": {
     "build": "rimraf dist && tsc --noEmit && vite build --app",
-    "dev": "vite build --app --watch & vite",
+    "dev": "vite",
     "test": "tsx --test src/**/*.test.ts",
     "test-render": "tsc -p test && vitest run --project render",
     "prepublishOnly": "npm run build"
