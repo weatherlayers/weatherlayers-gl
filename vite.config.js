@@ -34,18 +34,6 @@ const DECK_BANNER = `/*!
  */
 `;
 
-const PEER_DEPENDENCIES = Object.keys(pkg.peerDependencies);
-const DEPENDENCIES = Object.keys(pkg.dependencies);
-
-const UMD_GLOBALS = {
-  '@deck.gl/core': 'deck',
-  '@deck.gl/extensions': 'deck',
-  '@deck.gl/layers': 'deck',
-  '@luma.gl/core': 'luma',
-  '@luma.gl/engine': 'luma',
-  'geotiff': 'GeoTIFF',
-};
-
 // inject CSS from JS at runtime, Vite library mode extracts it to a separate file by default
 function injectCss() {
   const prefix = '\0inject-css:';
@@ -74,12 +62,52 @@ function injectCss() {
   };
 }
 
+function bundle(entrypoint, filename, format, options = {}) {
+  const bundleClient = entrypoint === 'src/client/index.ts';
+
+  return {
+    consumer: 'client',
+    build: {
+      target: 'es2020',
+      minify: false, // minified by output.minify, build.minify keeps whitespace in ES files
+      cssMinify: true,
+      emptyOutDir: false,
+      lib: {
+        entry: entrypoint,
+        name: bundleClient ? 'WeatherLayersClient' : 'WeatherLayers',
+        formats: [format],
+        fileName: () => filename,
+      },
+      rolldownOptions: {
+        external: [
+          ...Object.keys(pkg.peerDependencies),
+          ...(!options.resolve ? Object.keys(pkg.dependencies) : []),
+        ],
+        output: {
+          globals: {
+            '@deck.gl/core': 'deck',
+            '@deck.gl/extensions': 'deck',
+            '@deck.gl/layers': 'deck',
+            '@luma.gl/core': 'luma',
+            '@luma.gl/engine': 'luma',
+            'geotiff': 'GeoTIFF',
+          },
+          minify: options.minimize,
+          comments: !options.minimize,
+          postBanner: bundleClient ? CLIENT_BANNER : DECK_BANNER,
+          plugins: options.stats ? [visualizer({filename: `dist/${filename}.stats.html`})] : [],
+        },
+      },
+    },
+  };
+}
+
 export default defineConfig(({mode}) => mode === 'types' ? {
   oxc: false, // declarations are generated and bundled by the dts plugin
   plugins: [dts({dtsOnly: true})],
   build: {
     emptyOutDir: false,
-    rolldownOptions: {external: [...PEER_DEPENDENCIES, ...DEPENDENCIES]},
+    rolldownOptions: {external: [...Object.keys(pkg.peerDependencies), ...Object.keys(pkg.dependencies)]},
   },
   environments: {
     client: {
@@ -113,100 +141,19 @@ export default defineConfig(({mode}) => mode === 'types' ? {
       output: {minify: true},
     },
   },
-  build: {
-    target: 'es2020',
-    minify: false,
-    cssMinify: true,
-    emptyOutDir: false,
-  },
   environments: {
-    client: {
-      consumer: 'client',
-      build: {
-        lib: {entry: 'src/client/index.ts', name: 'WeatherLayersClient'},
-        rolldownOptions: {
-          external: [...PEER_DEPENDENCIES, ...DEPENDENCIES],
-          output: [
-            {format: 'es', entryFileNames: 'weatherlayers-client.js', postBanner: CLIENT_BANNER},
-            {format: 'es', entryFileNames: 'weatherlayers-client.min.js', minify: true, comments: false, postBanner: CLIENT_BANNER},
-            {format: 'cjs', entryFileNames: 'weatherlayers-client.cjs', postBanner: CLIENT_BANNER},
-            {format: 'cjs', entryFileNames: 'weatherlayers-client.min.cjs', minify: true, comments: false, postBanner: CLIENT_BANNER},
-          ],
-        },
-      },
-    },
-    // UMD files bundle dependencies
-    client_umd: {
-      consumer: 'client',
-      build: {
-        lib: {entry: 'src/client/index.ts', name: 'WeatherLayersClient'},
-        rolldownOptions: {
-          external: PEER_DEPENDENCIES,
-          output: [
-            {
-              format: 'umd',
-              name: 'WeatherLayersClient',
-              globals: UMD_GLOBALS,
-              entryFileNames: 'weatherlayers-client.umd.js',
-              postBanner: CLIENT_BANNER,
-              plugins: [visualizer({filename: 'dist/weatherlayers-client.umd.js.stats.html'})],
-            },
-            {
-              format: 'umd',
-              name: 'WeatherLayersClient',
-              globals: UMD_GLOBALS,
-              entryFileNames: 'weatherlayers-client.umd.min.js',
-              minify: true,
-              comments: false,
-              postBanner: CLIENT_BANNER,
-            },
-          ],
-        },
-      },
-    },
-    deck: {
-      consumer: 'client',
-      build: {
-        lib: {entry: 'src/deck/index.ts', name: 'WeatherLayers'},
-        rolldownOptions: {
-          external: [...PEER_DEPENDENCIES, ...DEPENDENCIES],
-          output: [
-            {format: 'es', entryFileNames: 'weatherlayers-deck.js', postBanner: DECK_BANNER},
-            {format: 'es', entryFileNames: 'weatherlayers-deck.min.js', minify: true, comments: false, postBanner: DECK_BANNER},
-            {format: 'cjs', entryFileNames: 'weatherlayers-deck.cjs', postBanner: DECK_BANNER},
-            {format: 'cjs', entryFileNames: 'weatherlayers-deck.min.cjs', minify: true, comments: false, postBanner: DECK_BANNER},
-          ],
-        },
-      },
-    },
-    // UMD files bundle dependencies
-    deck_umd: {
-      consumer: 'client',
-      build: {
-        lib: {entry: 'src/deck/index.ts', name: 'WeatherLayers'},
-        rolldownOptions: {
-          external: PEER_DEPENDENCIES,
-          output: [
-            {
-              format: 'umd',
-              name: 'WeatherLayers',
-              globals: UMD_GLOBALS,
-              entryFileNames: 'weatherlayers-deck.umd.js',
-              postBanner: DECK_BANNER,
-              plugins: [visualizer({filename: 'dist/weatherlayers-deck.umd.js.stats.html'})],
-            },
-            {
-              format: 'umd',
-              name: 'WeatherLayers',
-              globals: UMD_GLOBALS,
-              entryFileNames: 'weatherlayers-deck.umd.min.js',
-              minify: true,
-              comments: false,
-              postBanner: DECK_BANNER,
-            },
-          ],
-        },
-      },
-    },
+    // `client` is a built-in Vite environment, which is always built
+    client: bundle('src/client/index.ts', 'weatherlayers-client.js', 'es'),
+    client_min: bundle('src/client/index.ts', 'weatherlayers-client.min.js', 'es', {minimize: true}),
+    client_cjs: bundle('src/client/index.ts', 'weatherlayers-client.cjs', 'cjs'),
+    client_min_cjs: bundle('src/client/index.ts', 'weatherlayers-client.min.cjs', 'cjs', {minimize: true}),
+    client_umd: bundle('src/client/index.ts', 'weatherlayers-client.umd.js', 'umd', {resolve: true, stats: true}),
+    client_umd_min: bundle('src/client/index.ts', 'weatherlayers-client.umd.min.js', 'umd', {resolve: true, minimize: true}),
+    deck: bundle('src/deck/index.ts', 'weatherlayers-deck.js', 'es'),
+    deck_min: bundle('src/deck/index.ts', 'weatherlayers-deck.min.js', 'es', {minimize: true}),
+    deck_cjs: bundle('src/deck/index.ts', 'weatherlayers-deck.cjs', 'cjs'),
+    deck_min_cjs: bundle('src/deck/index.ts', 'weatherlayers-deck.min.cjs', 'cjs', {minimize: true}),
+    deck_umd: bundle('src/deck/index.ts', 'weatherlayers-deck.umd.js', 'umd', {resolve: true, stats: true}),
+    deck_umd_min: bundle('src/deck/index.ts', 'weatherlayers-deck.umd.min.js', 'umd', {resolve: true, minimize: true}),
   },
 });
