@@ -34,6 +34,50 @@ const DECK_BANNER = `/*!
  */
 `;
 
+const GLOBALS = {
+  '@deck.gl/core': 'deck',
+  '@deck.gl/extensions': 'deck',
+  '@deck.gl/layers': 'deck',
+  '@luma.gl/core': 'luma',
+  '@luma.gl/engine': 'luma',
+  'geotiff': 'GeoTIFF',
+};
+
+// load the library from source in demos in the dev server
+// deck.gl can't be loaded twice, use global variables from the demos, same as in UMD files
+function demosFromSource() {
+  const prefix = '\0global:';
+  return {
+    name: 'demos-from-source',
+    apply: 'serve',
+    enforce: 'pre',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: html => html
+        .replace(/<script src="[^"]*\/weatherlayers-client\.umd\.min\.js">/, `<script type="module">
+          import * as WeatherLayersClient from '/src/client/index.ts';
+          window.WeatherLayersClient = WeatherLayersClient;
+        `)
+        .replace(/<script src="[^"]*\/weatherlayers-deck\.umd\.min\.js">/, `<script type="module">
+          import * as WeatherLayers from '/src/deck/index.ts';
+          window.WeatherLayers = WeatherLayers;
+        `),
+    },
+    resolveId(source) {
+      if (source in GLOBALS) {
+        return `${prefix}${source}`;
+      }
+    },
+    async load(id) {
+      if (id.startsWith(prefix)) {
+        const source = id.slice(prefix.length);
+        const names = Object.keys(await import(source)).filter(name => name !== 'default');
+        return `export const {${names.join(', ')}} = ${GLOBALS[source]};`;
+      }
+    },
+  };
+}
+
 // inject CSS from JS at runtime, Vite library mode extracts it to a separate file by default
 function injectCss() {
   const prefix = '\0inject-css:';
@@ -86,14 +130,7 @@ function bundle(entrypoint, outputs, options = {}) {
           format,
           name: bundleClient ? 'WeatherLayersClient' : 'WeatherLayers',
           entryFileNames: filename,
-          globals: {
-            '@deck.gl/core': 'deck',
-            '@deck.gl/extensions': 'deck',
-            '@deck.gl/layers': 'deck',
-            '@luma.gl/core': 'luma',
-            '@luma.gl/engine': 'luma',
-            'geotiff': 'GeoTIFF',
-          },
+          globals: GLOBALS,
           minify: minimize,
           comments: !minimize,
           postBanner: bundleClient ? CLIENT_BANNER : DECK_BANNER,
@@ -124,7 +161,7 @@ export default defineConfig(({command}) => ({
   css: {
     postcss: {plugins: [autoprefixer()]},
   },
-  plugins: [injectCss()],
+  plugins: [demosFromSource(), injectCss()],
   worker: {
     rolldownOptions: {output: {minify: true}},
   },
@@ -134,10 +171,10 @@ export default defineConfig(({command}) => ({
     open: true,
   },
   build: {
-    emptyOutDir: false, // also makes the dev server watch dist, used by demos in docs
+    emptyOutDir: false,
   },
   optimizeDeps: {
-    entries: ['index.html'],
+    entries: ['src/client/index.ts', 'src/deck/index.ts'],
   },
   environments: {
     client: bundle('src/client/index.ts', [
