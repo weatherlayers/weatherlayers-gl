@@ -6,38 +6,33 @@ import pkg from './package.json' with {type: 'json'};
 
 const CATALOG_URL = process.env.CATALOG_URL ?? 'https://catalog.weatherlayers.com';
 
-const LIBRARIES = [
-  {
-    entry: 'src/client/index.ts',
-    filename: 'weatherlayers-client',
-    name: 'WeatherLayersClient',
-    banner: [
-      `WeatherLayers Cloud Client ${pkg.version}`,
-      '',
-      'A valid access token is required to use the library. Contact support@weatherlayers.com for details.',
-      '',
-      'Homepage - https://weatherlayers.com/',
-      'Demo - https://demo.weatherlayers.com/',
-      'Docs - https://docs.weatherlayers.com/',
-      'WeatherLayers Cloud Terms of Use - https://weatherlayers.com/terms-of-use.html',
-    ],
-  },
-  {
-    entry: 'src/deck/index.ts',
-    filename: 'weatherlayers-deck',
-    name: 'WeatherLayers',
-    banner: [
-      `WeatherLayers GL ${pkg.version}`,
-      '',
-      'Package and source code is dual-licensed, the choice of license is MPL-2.0 or our License Terms of Use. Contact support@weatherlayers.com for details.',
-      '',
-      'Homepage - https://weatherlayers.com/',
-      'Demo - https://demo.weatherlayers.com/',
-      'Docs - https://docs.weatherlayers.com/',
-      'WeatherLayers GL License Terms of Use - https://weatherlayers.com/license-terms-of-use.html',
-    ],
-  },
-];
+const CLIENT_BANNER = `/*!
+ * Copyright (c) 2021-${new Date().getFullYear()} WeatherLayers.com
+ *
+ * WeatherLayers Cloud Client ${pkg.version}
+ *
+ * A valid access token is required to use the library. Contact support@weatherlayers.com for details.
+ *
+ * Homepage - https://weatherlayers.com/
+ * Demo - https://demo.weatherlayers.com/
+ * Docs - https://docs.weatherlayers.com/
+ * WeatherLayers Cloud Terms of Use - https://weatherlayers.com/terms-of-use.html
+ */
+`;
+
+const DECK_BANNER = `/*!
+ * Copyright (c) 2021-${new Date().getFullYear()} WeatherLayers.com
+ *
+ * WeatherLayers GL ${pkg.version}
+ *
+ * Package and source code is dual-licensed, the choice of license is MPL-2.0 or our License Terms of Use. Contact support@weatherlayers.com for details.
+ *
+ * Homepage - https://weatherlayers.com/
+ * Demo - https://demo.weatherlayers.com/
+ * Docs - https://docs.weatherlayers.com/
+ * WeatherLayers GL License Terms of Use - https://weatherlayers.com/license-terms-of-use.html
+ */
+`;
 
 const PEER_DEPENDENCIES = Object.keys(pkg.peerDependencies);
 const DEPENDENCIES = Object.keys(pkg.dependencies);
@@ -79,83 +74,28 @@ function injectCss() {
   };
 }
 
-function getBuild({entry, filename, name, banner}, external, outputs) {
-  const postBanner = [
-    '/*!',
-    ...[`Copyright (c) 2021-${new Date().getFullYear()} WeatherLayers.com`, '', ...banner].map(line => ` * ${line}`.trimEnd()),
-    ' */',
-    '',
-  ].join('\n');
-
-  return {
-    consumer: 'client',
-    build: {
-      target: 'es2020',
-      minify: false,
-      cssMinify: true,
-      emptyOutDir: false,
-      lib: {entry, name},
-      rolldownOptions: {
-        external,
-        output: outputs.flatMap(([format, extension, minExtension]) => [
-          {
-            format,
-            name,
-            globals: UMD_GLOBALS,
-            entryFileNames: `${filename}.${extension}`,
-            postBanner,
-            plugins: format === 'umd' ? [visualizer({filename: `dist/${filename}.${extension}.stats.html`})] : [],
-          },
-          {
-            format,
-            name,
-            globals: UMD_GLOBALS,
-            entryFileNames: `${filename}.${minExtension}`,
-            minify: true,
-            comments: false,
-            postBanner,
-          },
-        ]),
-      },
-    },
-  };
-}
-
-function getTypesBuild({entry, filename}) {
-  return {
-    consumer: 'client',
-    build: {
-      emptyOutDir: false,
-      lib: {entry, formats: ['es'], fileName: () => `${filename}.d.ts`},
-      rolldownOptions: {external: [...PEER_DEPENDENCIES, ...DEPENDENCIES]},
-    },
-  };
-}
-
-function getConfig(environments, config) {
-  return {
-    ...config,
-    environments,
-    builder: {
-      buildApp: builder => Promise.all(Object.keys(environments).map(name => builder.build(builder.environments[name]))),
-    },
-  };
-}
-
-const [client, deck] = LIBRARIES;
-
-export default defineConfig(({mode}) => mode === 'types' ? getConfig({
-  weatherlayers_client: getTypesBuild(client),
-  weatherlayers_deck: getTypesBuild(deck),
-}, {
+export default defineConfig(({mode}) => mode === 'types' ? {
   oxc: false, // declarations are generated and bundled by the dts plugin
   plugins: [dts({dtsOnly: true})],
-}) : getConfig({
-  weatherlayers_client: getBuild(client, [...PEER_DEPENDENCIES, ...DEPENDENCIES], [['es', 'js', 'min.js'], ['cjs', 'cjs', 'min.cjs']]),
-  weatherlayers_client_umd: getBuild(client, PEER_DEPENDENCIES, [['umd', 'umd.js', 'umd.min.js']]),
-  weatherlayers_deck: getBuild(deck, [...PEER_DEPENDENCIES, ...DEPENDENCIES], [['es', 'js', 'min.js'], ['cjs', 'cjs', 'min.cjs']]),
-  weatherlayers_deck_umd: getBuild(deck, PEER_DEPENDENCIES, [['umd', 'umd.js', 'umd.min.js']]),
-}, {
+  build: {
+    emptyOutDir: false,
+    rolldownOptions: {external: [...PEER_DEPENDENCIES, ...DEPENDENCIES]},
+  },
+  environments: {
+    client: {
+      consumer: 'client',
+      build: {
+        lib: {entry: 'src/client/index.ts', formats: ['es'], fileName: () => 'weatherlayers-client.d.ts'},
+      },
+    },
+    deck: {
+      consumer: 'client',
+      build: {
+        lib: {entry: 'src/deck/index.ts', formats: ['es'], fileName: () => 'weatherlayers-deck.d.ts'},
+      },
+    },
+  },
+} : {
   define: {
     __PACKAGE_VERSION__: JSON.stringify(pkg.version),
     __PACKAGE_DATETIME__: JSON.stringify(new Date().toISOString()),
@@ -170,6 +110,103 @@ export default defineConfig(({mode}) => mode === 'types' ? getConfig({
       transform: {
         target: 'es2016', // Fix support for Angular by downgrading to ES2016 target in WebWorkers, see https://github.com/angular/angular-cli/issues/22191
       },
+      output: {minify: true},
     },
   },
-}));
+  build: {
+    target: 'es2020',
+    minify: false,
+    cssMinify: true,
+    emptyOutDir: false,
+  },
+  environments: {
+    client: {
+      consumer: 'client',
+      build: {
+        lib: {entry: 'src/client/index.ts', name: 'WeatherLayersClient'},
+        rolldownOptions: {
+          external: [...PEER_DEPENDENCIES, ...DEPENDENCIES],
+          output: [
+            {format: 'es', entryFileNames: 'weatherlayers-client.js', postBanner: CLIENT_BANNER},
+            {format: 'es', entryFileNames: 'weatherlayers-client.min.js', minify: true, comments: false, postBanner: CLIENT_BANNER},
+            {format: 'cjs', entryFileNames: 'weatherlayers-client.cjs', postBanner: CLIENT_BANNER},
+            {format: 'cjs', entryFileNames: 'weatherlayers-client.min.cjs', minify: true, comments: false, postBanner: CLIENT_BANNER},
+          ],
+        },
+      },
+    },
+    // UMD files bundle dependencies
+    client_umd: {
+      consumer: 'client',
+      build: {
+        lib: {entry: 'src/client/index.ts', name: 'WeatherLayersClient'},
+        rolldownOptions: {
+          external: PEER_DEPENDENCIES,
+          output: [
+            {
+              format: 'umd',
+              name: 'WeatherLayersClient',
+              globals: UMD_GLOBALS,
+              entryFileNames: 'weatherlayers-client.umd.js',
+              postBanner: CLIENT_BANNER,
+              plugins: [visualizer({filename: 'dist/weatherlayers-client.umd.js.stats.html'})],
+            },
+            {
+              format: 'umd',
+              name: 'WeatherLayersClient',
+              globals: UMD_GLOBALS,
+              entryFileNames: 'weatherlayers-client.umd.min.js',
+              minify: true,
+              comments: false,
+              postBanner: CLIENT_BANNER,
+            },
+          ],
+        },
+      },
+    },
+    deck: {
+      consumer: 'client',
+      build: {
+        lib: {entry: 'src/deck/index.ts', name: 'WeatherLayers'},
+        rolldownOptions: {
+          external: [...PEER_DEPENDENCIES, ...DEPENDENCIES],
+          output: [
+            {format: 'es', entryFileNames: 'weatherlayers-deck.js', postBanner: DECK_BANNER},
+            {format: 'es', entryFileNames: 'weatherlayers-deck.min.js', minify: true, comments: false, postBanner: DECK_BANNER},
+            {format: 'cjs', entryFileNames: 'weatherlayers-deck.cjs', postBanner: DECK_BANNER},
+            {format: 'cjs', entryFileNames: 'weatherlayers-deck.min.cjs', minify: true, comments: false, postBanner: DECK_BANNER},
+          ],
+        },
+      },
+    },
+    // UMD files bundle dependencies
+    deck_umd: {
+      consumer: 'client',
+      build: {
+        lib: {entry: 'src/deck/index.ts', name: 'WeatherLayers'},
+        rolldownOptions: {
+          external: PEER_DEPENDENCIES,
+          output: [
+            {
+              format: 'umd',
+              name: 'WeatherLayers',
+              globals: UMD_GLOBALS,
+              entryFileNames: 'weatherlayers-deck.umd.js',
+              postBanner: DECK_BANNER,
+              plugins: [visualizer({filename: 'dist/weatherlayers-deck.umd.js.stats.html'})],
+            },
+            {
+              format: 'umd',
+              name: 'WeatherLayers',
+              globals: UMD_GLOBALS,
+              entryFileNames: 'weatherlayers-deck.umd.min.js',
+              minify: true,
+              comments: false,
+              postBanner: DECK_BANNER,
+            },
+          ],
+        },
+      },
+    },
+  },
+});
