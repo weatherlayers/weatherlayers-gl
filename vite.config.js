@@ -67,6 +67,11 @@ function bundle(entrypoint, filename, format, options = {}) {
 
   return {
     consumer: 'client',
+    define: {
+      __PACKAGE_VERSION__: JSON.stringify(pkg.version),
+      __PACKAGE_DATETIME__: JSON.stringify(new Date().toISOString()),
+      __CATALOG_URL__: JSON.stringify(CATALOG_URL),
+    },
     build: {
       target: 'es2020',
       minify: false, // minified by output.minify, build.minify keeps whitespace in ES files
@@ -124,11 +129,6 @@ export default defineConfig(({mode}) => mode === 'types' ? {
     },
   },
 } : {
-  define: {
-    __PACKAGE_VERSION__: JSON.stringify(pkg.version),
-    __PACKAGE_DATETIME__: JSON.stringify(new Date().toISOString()),
-    __CATALOG_URL__: JSON.stringify(CATALOG_URL),
-  },
   css: {
     postcss: {plugins: [autoprefixer()]},
   },
