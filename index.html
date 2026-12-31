@@ -3,18 +3,27 @@
 
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src weatherlayers.com *.weatherlayers.com *.weatherlayers.workers.dev localhost:* unpkg.com cdn.jsdelivr.net *.mapbox.com *.googleapis.com *.gstatic.com *.arcgis.com web3dsurvey.com blob: 'unsafe-inline' 'unsafe-eval';
+    style-src weatherlayers.com *.weatherlayers.com *.weatherlayers.workers.dev localhost:* unpkg.com *.mapbox.com *.googleapis.com *.gstatic.com *.arcgis.com 'unsafe-inline';
+    img-src weatherlayers.com *.weatherlayers.com *.weatherlayers.workers.dev localhost:* catalog.weatherlayers.com *.basemaps.cartocdn.com *.googleapis.com *.gstatic.com *.arcgis.com data: blob:;
+    connect-src weatherlayers.com *.weatherlayers.com *.weatherlayers.workers.dev localhost:* catalog.weatherlayers.com *.basemaps.cartocdn.com *.mapbox.com *.googleapis.com *.gstatic.com *.arcgis.com web3dsurvey.com api.web3dsurvey.com data: ws:;
+    font-src *.googleapis.com *.gstatic.com
+  ">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WeatherLayers - development</title>
   <link href="https://weatherlayers.com/assets/logo.png" rel="icon" type="image/png">
   <script src="https://unpkg.com/stats.js@0.17.0/build/stats.min.js"></script>
+  <link href="https://unpkg.com/maplibre-gl@6.9.1/dist/maplibre-gl.css" rel="stylesheet" />
   <link rel="stylesheet" href="docs/style.css">
   <link rel="stylesheet" href="docs/info-control.css">
   <link rel="stylesheet" href="docs/fps-control.css">
 </head>
 
-<body>
+<body class="maplibre">
   <div id="container">
-    <div id="deck"></div>
+    <div id="maplibre"></div>
   </div>
   <div id="top-left"></div>
   <div id="bottom-left"></div>
@@ -22,9 +31,11 @@
 
   <script type="module" src="dev/globals.js"></script>
   <script type="module">
+    import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.9.1/dist/maplibre-gl.mjs';
+
     import { WEATHER_LAYERS_ACCESS_TOKEN } from './docs/auth.js';
-    import { NO_DATA, initConfig, initGui, cssToColor, isMetalWebGl2 } from './docs/config.js';
-    import { BASEMAP_RASTER_STYLE_URL, BASEMAP_ATTRIBUTION } from './docs/basemap.js';
+    import { NO_DATA, initConfig, initGui, isOceanDataset, cssToColor, waitForDeck } from './docs/config.js';
+    import { BASEMAP_VECTOR_STYLE_URL, BASEMAP_VECTOR_LAYER_BEFORE_ID, BASEMAP_VECTOR_LAND_LAYER_ID, addBasemapVectorLandLayer, isBasemapVectorLand, updateBasemapVectorStyle } from './docs/basemap.js';
     import { InfoControl } from './docs/info-control.js';
     import { FpsControl } from './docs/fps-control.js';
 
@@ -37,28 +48,26 @@
       const datasets = await client.loadCatalog();
       const config = await initConfig({ datasets, deckgl: true, webgl2: true });
 
-      // deck.gl
-      const deckgl = window.deckgl = new deck.Deck({
+      // Mapbox
+      const map = window.map = new maplibregl.Map({
+        container: 'maplibre',
+        style: BASEMAP_VECTOR_STYLE_URL,
+        center: [30, 10],
+        zoom: 1,
+        maxZoom: 18,
+      });
+      await new Promise(resolve => map.once('style.load', resolve));
+      updateBasemapVectorStyle(map);
+      addBasemapVectorLandLayer(map);
+
+      // interleaved deck.gl
+      const deckLayer = new deck.MapLibreOverlay({
         deviceProps: { type: 'webgl' },
-        parent: document.getElementById('deck'),
-        initialViewState: {
-          longitude: 30,
-          latitude: 10,
-          zoom: 0,
-          maxZoom: 18,
-          /*
-          // screenshot Twitter 600x335, slide 1440x810
-          zoom: 1,
-          */
-        },
-        controller: {
-          normalize: false,
-        },
-        views: [
-          new deck.MapView({ repeat: true }),
-        ],
+        interleaved: true,
         layers: [],
       });
+      map.addControl(deckLayer);
+      const deckgl = window.deckgl = await waitForDeck(() => deckLayer._deck);
 
       // info panels
       const infoControl = new InfoControl();
@@ -89,13 +98,15 @@
       const tooltipControl = new WeatherLayers.TooltipControl({ followCursor: true });
       deckgl.setProps({
         onLoad: () => deckgl.getCanvas() && tooltipControl.addTo(deckgl.getCanvas().parentElement),
-        onHover: event => tooltipControl.updatePickingInfo(event),
+        onHover: event => {
+          // ocean datasets are drawn below land, hide tooltip there
+          const isHidden = isOceanDataset(config.dataset) && isBasemapVectorLand(map, event.x, event.y);
+          tooltipControl.updatePickingInfo(isHidden ? undefined : event);
+        },
       });
       deckgl.props.onLoad();
 
       // attribution
-      const basemapAttributionControl = new WeatherLayers.AttributionControl({ attribution: BASEMAP_ATTRIBUTION });
-      basemapAttributionControl.prependTo(document.getElementById('bottom-right'));
       const attributionControl = new WeatherLayers.AttributionControl();
       attributionControl.prependTo(document.getElementById('bottom-right'));
 
@@ -114,7 +125,12 @@
         config.datetimes = datetimes;
         config.datetime = datetime;
 
+        // draw ocean datasets below land
+        const beforeId = isOceanDataset(dataset) ? BASEMAP_VECTOR_LAND_LAYER_ID : BASEMAP_VECTOR_LAYER_BEFORE_ID;
+
         if (forceUpdate) {
+          config.imageBleed = isOceanDataset(dataset) ? 3 : 0;
+
           config.raster.enabled = true;
 
           config.contour.enabled = !!layers?.contourLayer;
@@ -137,23 +153,8 @@
           gui.refresh();
         }
 
-        deckgl.setProps({
+        deckLayer.setProps({
           layers: [
-            new deck.TileLayer({
-              id: 'basemap',
-              data: BASEMAP_RASTER_STYLE_URL,
-              minZoom: 0,
-              maxZoom: 18,
-              tileSize: 256,
-              renderSubLayers: props => {
-                const {bbox: {west, south, east, north}} = props.tile;
-                return new deck.BitmapLayer(props, {
-                  data: null,
-                  image: props.data,
-                  bounds: [west, south, east, north],
-                });
-              },
-            }),
             new WeatherLayers.RasterLayer({
               id: 'raster',
               // data properties
@@ -178,9 +179,10 @@
               gridSize: config.raster.gridSize,
               gridColor: cssToColor(config.raster.gridColor),
               opacity: config.raster.opacity,
-              pickable: !isMetalWebGl2(),
+              pickable: true,
               extensions: [new deck.ClipExtension()],
               clipBounds: [-181, -85.051129, 181, 85.051129],
+              beforeId,
             }),
             new WeatherLayers.ContourLayer({
               id: 'contour',
@@ -206,6 +208,7 @@
               opacity: config.contour.opacity,
               extensions: [new deck.ClipExtension()],
               clipBounds: [-181, -85.051129, 181, 85.051129],
+              beforeId,
             }),
             new WeatherLayers.HighLowLayer({
               id: 'highLow',
@@ -227,10 +230,11 @@
               radius: config.highLow.radius,
               textSize: config.highLow.textSize,
               textColor: cssToColor(config.highLow.textColor),
-              textOutlineWidth: config.highLow.textOutlineWidth,
               textOutlineColor: cssToColor(config.highLow.textOutlineColor),
+              textOutlineWidth: config.highLow.textOutlineWidth,
               palette: config.highLow.palette ? palette : null,
               opacity: config.highLow.opacity,
+              beforeId,
             }),
             new WeatherLayers.GridLayer({
               id: 'grid',
@@ -260,6 +264,7 @@
               iconColor: cssToColor(config.grid.iconColor),
               palette: config.grid.palette ? palette : null,
               opacity: config.grid.opacity,
+              beforeId,
             }),
             new WeatherLayers.ParticleLayer({
               id: 'particle',
@@ -288,6 +293,7 @@
               animate: config.particle.animate,
               extensions: [new deck.ClipExtension()],
               clipBounds: [-181, -85.051129, 181, 85.051129],
+              beforeId,
             }),
           ],
         });

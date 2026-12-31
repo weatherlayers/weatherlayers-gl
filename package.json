@@ -67,8 +67,8 @@
   "devDependencies": {
     "@deck.gl/core": "^10.0.0",
     "@deck.gl/extensions": "^10.0.0",
-    "@deck.gl/geo-layers": "^10.0.0",
     "@deck.gl/layers": "^10.0.0",
+    "@deck.gl/maplibre": "^10.0.0",
     "@luma.gl/core": "^10.0.7",
     "@luma.gl/engine": "^10.0.7",
     "@types/chroma-js": "^3.1.3",
