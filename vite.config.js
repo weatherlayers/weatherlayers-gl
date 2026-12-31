@@ -34,37 +34,6 @@ const DECK_BANNER = `/*!
  */
 `;
 
-const GLOBALS = {
-  '@deck.gl/core': 'deck',
-  '@deck.gl/extensions': 'deck',
-  '@deck.gl/layers': 'deck',
-  '@luma.gl/core': 'luma',
-  '@luma.gl/engine': 'luma',
-  'geotiff': 'GeoTIFF',
-};
-
-// use global variables in the dev server, same as in UMD files, because deck.gl can't be loaded twice
-function useGlobals() {
-  const prefix = '\0use-globals:';
-  return {
-    name: 'use-globals',
-    apply: 'serve',
-    enforce: 'pre',
-    resolveId(source) {
-      if (source in GLOBALS) {
-        return `${prefix}${source}`;
-      }
-    },
-    async load(id) {
-      if (id.startsWith(prefix)) {
-        const source = id.slice(prefix.length);
-        const names = Object.keys(await import(source)).filter(name => name !== 'default');
-        return `export const {${names.join(', ')}} = ${GLOBALS[source]};`;
-      }
-    },
-  };
-}
-
 // inject CSS from JS at runtime, Vite library mode extracts it to a separate file by default
 function injectCss() {
   const prefix = '\0inject-css:';
@@ -117,7 +86,14 @@ function bundle(entrypoint, outputs, options = {}) {
           format,
           name: bundleClient ? 'WeatherLayersClient' : 'WeatherLayers',
           entryFileNames: filename,
-          globals: GLOBALS,
+          globals: {
+            '@deck.gl/core': 'deck',
+            '@deck.gl/extensions': 'deck',
+            '@deck.gl/layers': 'deck',
+            '@luma.gl/core': 'luma',
+            '@luma.gl/engine': 'luma',
+            'geotiff': 'GeoTIFF',
+          },
           minify: minimize,
           comments: !minimize,
           postBanner: bundleClient ? CLIENT_BANNER : DECK_BANNER,
@@ -148,7 +124,7 @@ export default defineConfig(({command}) => ({
   css: {
     postcss: {plugins: [autoprefixer()]},
   },
-  plugins: [useGlobals(), injectCss()],
+  plugins: [injectCss()],
   worker: {
     rolldownOptions: {output: {minify: true}},
   },

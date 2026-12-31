@@ -16,8 +16,6 @@
   <link href="https://weatherlayers.com/assets/logo.png" rel="icon" type="image/png">
   <script src="https://unpkg.com/stats.js@0.17.0/build/stats.min.js"></script>
   <link href="https://unpkg.com/maplibre-gl@6.9.1/dist/maplibre-gl.css" rel="stylesheet" />
-  <script src="https://unpkg.com/deck.gl@10.0.0/dist/dist.dev.js"></script>
-  <script src="https://unpkg.com/geotiff@3.0.5/dist-browser/geotiff.js"></script>
   <link rel="stylesheet" href="docs/style.css">
   <link rel="stylesheet" href="docs/info-control.css">
   <link rel="stylesheet" href="docs/fps-control.css">
@@ -32,6 +30,11 @@
   <div id="bottom-right"></div>
 
   <script type="module">
+    import * as deckCore from '@deck.gl/core';
+    import * as deckExtensions from '@deck.gl/extensions';
+    import * as deckLayers from '@deck.gl/layers';
+    import * as deckMapLibre from '@deck.gl/maplibre';
+    import * as GeoTIFF from 'geotiff';
     import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.9.1/dist/maplibre-gl.mjs';
     import * as WeatherLayersClient from './src/client/index.ts';
     import * as WeatherLayers from './src/deck/index.ts';
@@ -42,6 +45,7 @@
     import { InfoControl } from './docs/info-control.js';
     import { FpsControl } from './docs/fps-control.js';
 
+    window.deck = {...deckCore, ...deckExtensions, ...deckLayers, ...deckMapLibre};
     window.WeatherLayers = WeatherLayers;
 
     const client = window.client = new WeatherLayersClient.Client({
