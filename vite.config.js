@@ -76,7 +76,6 @@ function bundle(entrypoint, filename, format, options = {}) {
       target: 'es2020',
       minify: false, // minified by output.minify, build.minify keeps whitespace in ES files
       cssMinify: true,
-      emptyOutDir: false,
       lib: {
         entry: entrypoint,
         name: bundleClient ? 'WeatherLayersClient' : 'WeatherLayers',
@@ -111,7 +110,6 @@ function bundleTypes(entrypoint, filename) {
   return {
     consumer: 'client',
     build: {
-      emptyOutDir: false,
       lib: {entry: entrypoint, formats: ['es'], fileName: () => filename},
       rolldownOptions: {
         external: [...Object.keys(pkg.peerDependencies), ...Object.keys(pkg.dependencies)],
@@ -136,6 +134,9 @@ export default defineConfig(({command}) => ({
     port: 5001,
     strictPort: true,
     open: true,
+  },
+  build: {
+    emptyOutDir: false, // also makes the dev server watch dist, used by demos in docs
   },
   optimizeDeps: {
     entries: ['index.html'],
