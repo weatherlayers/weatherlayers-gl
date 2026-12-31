@@ -29,7 +29,21 @@
   <div id="bottom-left"></div>
   <div id="bottom-right"></div>
 
-  <script type="module" src="dev/globals.js"></script>
+  <script type="module">
+    // load the library from source, set global variables used in docs
+    import * as deckCore from '@deck.gl/core';
+    import * as deckExtensions from '@deck.gl/extensions';
+    import * as deckLayers from '@deck.gl/layers';
+    import * as deckMapLibre from '@deck.gl/maplibre';
+    import * as GeoTIFF from 'geotiff';
+    import * as WeatherLayersClient from './src/client/index.ts';
+    import * as WeatherLayers from './src/deck/index.ts';
+
+    window.deck = {...deckCore, ...deckExtensions, ...deckLayers, ...deckMapLibre};
+    window.GeoTIFF = GeoTIFF;
+    window.WeatherLayersClient = WeatherLayersClient;
+    window.WeatherLayers = WeatherLayers;
+  </script>
   <script type="module">
     import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.9.1/dist/maplibre-gl.mjs';
 
