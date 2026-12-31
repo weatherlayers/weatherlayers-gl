@@ -72,7 +72,7 @@
   height: 20px;
   vertical-align: middle;
   background: no-repeat center / contain;
-  background-image: inline('./wi-wind-deg.svg');
+  background-image: url('./wi-wind-deg.svg');
   opacity: 0.75; /* same opacity as text */
 }
 .weatherlayers-tooltip-control .weatherlayers-tooltip-control__direction-text {

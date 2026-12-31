@@ -9,5 +9,5 @@
   margin: -1.5px; /* outline */
   vertical-align: middle;
   background: no-repeat center / contain;
-  background-image: inline('./logo.svg');
+  background-image: url('./logo.svg');
 }
