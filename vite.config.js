@@ -133,7 +133,7 @@ export default defineConfig(({command}) => ({
     rolldownOptions: {output: {minify: true}},
   },
   server: {
-    port: 5001, // the demo access token works only on this port
+    port: 5001,
     strictPort: true,
     open: true,
   },
