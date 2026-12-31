@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeatherLayers - development</title>
+  <link href="https://weatherlayers.com/assets/logo.png" rel="icon" type="image/png">
+  <script src="https://unpkg.com/stats.js@0.17.0/build/stats.min.js"></script>
+  <link rel="stylesheet" href="../docs/style.css">
+  <link rel="stylesheet" href="../docs/info-control.css">
+  <link rel="stylesheet" href="../docs/fps-control.css">
+</head>
+
+<body>
+  <div id="container">
+    <div id="deck"></div>
+  </div>
+  <div id="top-left"></div>
+  <div id="bottom-left"></div>
+  <div id="bottom-right"></div>
+
+  <script type="module" src="./globals.js"></script>
+  <script type="module">
+    import { WEATHER_LAYERS_ACCESS_TOKEN } from '../docs/auth.js';
+    import { NO_DATA, initConfig, initGui, cssToColor, isMetalWebGl2 } from '../docs/config.js';
+    import { BASEMAP_RASTER_STYLE_URL, BASEMAP_ATTRIBUTION } from '../docs/basemap.js';
+    import { InfoControl } from '../docs/info-control.js';
+    import { FpsControl } from '../docs/fps-control.js';
+
+    const client = window.client = new WeatherLayersClient.Client({
+      accessToken: WEATHER_LAYERS_ACCESS_TOKEN,
+    });
+    WeatherLayersClient.setLibrary('geotiff', GeoTIFF);
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      const datasets = await client.loadCatalog();
+      const config = await initConfig({ datasets, deckgl: true, webgl2: true });
+
+      // deck.gl
+      const deckgl = window.deckgl = new deck.Deck({
+        deviceProps: { type: 'webgl' },
+        parent: document.getElementById('deck'),
+        initialViewState: {
+          longitude: 30,
+          latitude: 10,
+          zoom: 0,
+          maxZoom: 18,
+          /*
+          // screenshot Twitter 600x335, slide 1440x810
+          zoom: 1,
+          */
+        },
+        controller: {
+          normalize: false,
+        },
+        views: [
+          new deck.MapView({ repeat: true }),
+        ],
+        layers: [],
+      });
+
+      // info panels
+      const infoControl = new InfoControl();
+      infoControl.prependTo(document.getElementById('top-left'));
+      deckgl.setProps({
+        onViewStateChange: ({ viewState }) => infoControl.update(viewState),
+      });
+
+      // logo
+      const logoControl = new WeatherLayers.LogoControl();
+      logoControl.prependTo(document.getElementById('bottom-left'));
+
+      // legend
+      const legendControl = new WeatherLayers.LegendControl();
+      legendControl.prependTo(document.getElementById('bottom-left'));
+
+      // timeline
+      const timelineControl = new WeatherLayers.TimelineControl({
+        onPreload: datetimes => datetimes.map(datetime => client.loadDatasetData(config.dataset, datetime)),
+        onUpdate: datetime => {
+          config.datetime = datetime || NO_DATA;
+          update();
+        },
+      });
+      timelineControl.prependTo(document.getElementById('bottom-left'));
+
+      // tooltip
+      const tooltipControl = new WeatherLayers.TooltipControl({ followCursor: true });
+      deckgl.setProps({
+        onLoad: () => deckgl.getCanvas() && tooltipControl.addTo(deckgl.getCanvas().parentElement),
+        onHover: event => tooltipControl.updatePickingInfo(event),
+      });
+      deckgl.props.onLoad();
+
+      // attribution
+      const basemapAttributionControl = new WeatherLayers.AttributionControl({ attribution: BASEMAP_ATTRIBUTION });
+      basemapAttributionControl.prependTo(document.getElementById('bottom-right'));
+      const attributionControl = new WeatherLayers.AttributionControl();
+      attributionControl.prependTo(document.getElementById('bottom-right'));
+
+      // FPS meter
+      const fpsControl = new FpsControl();
+      fpsControl.prependTo(document.getElementById('bottom-right'));
+
+      // config
+      async function update(gui, forceUpdate) {
+        const dataset = config.dataset !== NO_DATA ? config.dataset : undefined;
+        const {title, unitFormat, attribution, bounds, palette, layers, controls} = await client.loadDataset(dataset, { unitSystem: config.unitSystem });
+        const {datetimes} = await client.loadDatasetSlice(dataset, config.datetimeRange.split('/'), { datetimeStep: config.datetimeStep });
+        const datetime = config.datetime !== NO_DATA && datetimes[0] <= config.datetime && config.datetime <= datetimes[datetimes.length - 1] && !forceUpdate ? config.datetime : datetimes[0];
+        const {image, image2, imageWeight, imageType, imageUnscale} = await client.loadDatasetData(dataset, datetime, { datetimeInterpolate: config.datetimeInterpolate });
+
+        config.datetimes = datetimes;
+        config.datetime = datetime;
+
+        if (forceUpdate) {
+          config.raster.enabled = true;
+
+          config.contour.enabled = !!layers?.contourLayer;
+          config.contour.interval = layers?.contourLayer?.interval ?? 2;
+          config.contour.majorInterval = layers?.contourLayer?.majorInterval ?? 10;
+
+          config.highLow.enabled = !!layers?.highLowLayer;
+          config.highLow.radius = layers?.highLowLayer?.radius ?? 2000;
+
+          config.grid.enabled = !!layers?.gridLayer;
+          config.grid.style = layers?.gridLayer?.style ?? WeatherLayers.GridStyle.VALUE;
+          config.grid.iconBounds = layers?.gridLayer?.iconBounds ?? null;
+
+          config.particle.enabled = !!layers?.particleLayer;
+          config.particle.speedFactor = layers?.particleLayer?.speedFactor ?? 3;
+          config.particle.width = layers?.particleLayer?.width ?? 2;
+          
+          config.tooltip.directionType = controls?.tooltipControl?.directionType ?? WeatherLayers.DirectionType.INWARD;
+
+          gui.refresh();
+        }
+
+        deckgl.setProps({
+          layers: [
+            new deck.TileLayer({
+              id: 'basemap',
+              data: BASEMAP_RASTER_STYLE_URL,
+              minZoom: 0,
+              maxZoom: 18,
+              tileSize: 256,
+              renderSubLayers: props => {
+                const {bbox: {west, south, east, north}} = props.tile;
+                return new deck.BitmapLayer(props, {
+                  data: null,
+                  image: props.data,
+                  bounds: [west, south, east, north],
+                });
+              },
+            }),
+            new WeatherLayers.RasterLayer({
+              id: 'raster',
+              // data properties
+              image,
+              image2,
+              imageBleed: config.imageBleed,
+              imageSmoothing: config.imageSmoothing,
+              imageInterpolation: config.imageInterpolation,
+              imageWeight,
+              imageType,
+              imageUnscale,
+              imageMinValue: config.imageMinValue > 0 ? config.imageMinValue : null,
+              imageMaxValue: config.imageMaxValue > 0 ? config.imageMaxValue : null,
+              bounds,
+              // style properties
+              visible: config.raster.enabled,
+              palette,
+              borderEnabled: config.raster.borderEnabled,
+              borderWidth: config.raster.borderWidth,
+              borderColor: cssToColor(config.raster.borderColor),
+              gridEnabled: config.raster.gridEnabled,
+              gridSize: config.raster.gridSize,
+              gridColor: cssToColor(config.raster.gridColor),
+              opacity: config.raster.opacity,
+              pickable: !isMetalWebGl2(),
+              extensions: [new deck.ClipExtension()],
+              clipBounds: [-181, -85.051129, 181, 85.051129],
+            }),
+            new WeatherLayers.ContourLayer({
+              id: 'contour',
+              // data properties
+              image,
+              image2,
+              imageBleed: config.imageBleed,
+              imageSmoothing: config.imageSmoothing,
+              imageInterpolation: config.imageInterpolation,
+              imageWeight,
+              imageType,
+              imageUnscale,
+              imageMinValue: config.imageMinValue > 0 ? config.imageMinValue : null,
+              imageMaxValue: config.imageMaxValue > 0 ? config.imageMaxValue : null,
+              bounds,
+              // style properties
+              visible: config.contour.enabled,
+              interval: config.contour.interval,
+              majorInterval: config.contour.majorInterval,
+              width: config.contour.width,
+              color: cssToColor(config.contour.color),
+              palette: config.contour.palette ? palette : null,
+              opacity: config.contour.opacity,
+              extensions: [new deck.ClipExtension()],
+              clipBounds: [-181, -85.051129, 181, 85.051129],
+            }),
+            new WeatherLayers.HighLowLayer({
+              id: 'highLow',
+              // data properties
+              image,
+              image2,
+              imageBleed: config.imageBleed,
+              imageSmoothing: config.imageSmoothing,
+              imageInterpolation: config.imageInterpolation,
+              imageWeight,
+              imageType,
+              imageUnscale,
+              imageMinValue: config.imageMinValue > 0 ? config.imageMinValue : null,
+              imageMaxValue: config.imageMaxValue > 0 ? config.imageMaxValue : null,
+              bounds,
+              // style properties
+              visible: config.highLow.enabled && !timelineControl.running,
+              unitFormat,
+              radius: config.highLow.radius,
+              textSize: config.highLow.textSize,
+              textColor: cssToColor(config.highLow.textColor),
+              textOutlineWidth: config.highLow.textOutlineWidth,
+              textOutlineColor: cssToColor(config.highLow.textOutlineColor),
+              palette: config.highLow.palette ? palette : null,
+              opacity: config.highLow.opacity,
+            }),
+            new WeatherLayers.GridLayer({
+              id: 'grid',
+              // data properties
+              image,
+              image2,
+              imageBleed: config.imageBleed,
+              imageSmoothing: config.imageSmoothing,
+              imageInterpolation: config.imageInterpolation,
+              imageWeight,
+              imageType,
+              imageUnscale,
+              imageMinValue: config.imageMinValue > 0 ? config.imageMinValue : null,
+              imageMaxValue: config.imageMaxValue > 0 ? config.imageMaxValue : null,
+              bounds,
+              // style properties
+              visible: config.grid.enabled,
+              style: config.grid.style,
+              density: config.grid.density,
+              unitFormat,
+              textSize: config.grid.textSize,
+              textColor: cssToColor(config.grid.textColor),
+              textOutlineWidth: config.grid.textOutlineWidth,
+              textOutlineColor: cssToColor(config.grid.textOutlineColor),
+              iconBounds: config.grid.iconBounds,
+              iconSize: config.grid.style === WeatherLayers.GridStyle.ARROW ? [config.grid.iconSize / 8, config.grid.iconSize] : config.grid.iconSize,
+              iconColor: cssToColor(config.grid.iconColor),
+              palette: config.grid.palette ? palette : null,
+              opacity: config.grid.opacity,
+            }),
+            new WeatherLayers.ParticleLayer({
+              id: 'particle',
+              // data properties
+              image,
+              image2,
+              imageBleed: config.imageBleed,
+              imageSmoothing: config.imageSmoothing,
+              imageInterpolation: config.imageInterpolation,
+              imageWeight,
+              imageType,
+              imageUnscale,
+              imageMinValue: config.imageMinValue > 0 ? config.imageMinValue : null,
+              imageMaxValue: config.imageMaxValue > 0 ? config.imageMaxValue : null,
+              bounds,
+              // style properties
+              visible: config.particle.enabled,
+              numParticles: config.particle.numParticles,
+              maxAge: config.particle.maxAge,
+              speedFactor: config.particle.speedFactor,
+              fps: config.particle.fps,
+              width: config.particle.width,
+              color: cssToColor(config.particle.color),
+              palette: config.particle.palette ? palette : null,
+              opacity: config.particle.opacity,
+              animate: config.particle.animate,
+              extensions: [new deck.ClipExtension()],
+              clipBounds: [-181, -85.051129, 181, 85.051129],
+            }),
+          ],
+        });
+
+        legendControl.updateConfig({ title, unitFormat, palette });
+        timelineControl.updateConfig({ datetimes, datetime, datetimeInterpolate: config.datetimeInterpolate });
+        tooltipControl.updateConfig({
+          unitFormat,
+          directionType: config.tooltip.directionType,
+          directionFormat: config.tooltip.directionFormat,
+          followCursorOffset: config.tooltip.followCursorOffset,
+          followCursorPlacement: config.tooltip.followCursorPlacement,
+        });
+        attributionControl.updateConfig({ attribution });
+      }
+      const gui = initGui(config, update, { deckgl, webgl2: true });
+      await update(gui, true);
+    });
+  </script>
+</body>
+
+</html>

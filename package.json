@@ -48,7 +48,8 @@
   "types": "./dist/weatherlayers-deck.d.ts",
   "scripts": {
     "build": "rimraf dist && tsc --noEmit && vite build --app",
-    "dev": "vite build --app --watch",
+    "dev": "vite",
+    "dev-build": "vite build --app --watch",
     "test": "tsx --test src/**/*.test.ts",
     "test-render": "tsc -p test && vitest run --project render",
     "prepublishOnly": "npm run build"
@@ -66,6 +67,7 @@
   "devDependencies": {
     "@deck.gl/core": "^10.0.0",
     "@deck.gl/extensions": "^10.0.0",
+    "@deck.gl/geo-layers": "^10.0.0",
     "@deck.gl/layers": "^10.0.0",
     "@luma.gl/core": "^10.0.7",
     "@luma.gl/engine": "^10.0.7",
