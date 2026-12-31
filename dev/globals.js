@@ -1,4 +1,4 @@
-// load the library from source, set global variables used in ../docs
+// load the library from source, set global variables used in ../index.html
 import * as deckCore from '@deck.gl/core';
 import * as deckExtensions from '@deck.gl/extensions';
 import * as deckGeoLayers from '@deck.gl/geo-layers';

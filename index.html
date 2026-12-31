@@ -7,9 +7,9 @@
   <title>WeatherLayers - development</title>
   <link href="https://weatherlayers.com/assets/logo.png" rel="icon" type="image/png">
   <script src="https://unpkg.com/stats.js@0.17.0/build/stats.min.js"></script>
-  <link rel="stylesheet" href="../docs/style.css">
-  <link rel="stylesheet" href="../docs/info-control.css">
-  <link rel="stylesheet" href="../docs/fps-control.css">
+  <link rel="stylesheet" href="docs/style.css">
+  <link rel="stylesheet" href="docs/info-control.css">
+  <link rel="stylesheet" href="docs/fps-control.css">
 </head>
 
 <body>
@@ -20,13 +20,13 @@
   <div id="bottom-left"></div>
   <div id="bottom-right"></div>
 
-  <script type="module" src="./globals.js"></script>
+  <script type="module" src="dev/globals.js"></script>
   <script type="module">
-    import { WEATHER_LAYERS_ACCESS_TOKEN } from '../docs/auth.js';
-    import { NO_DATA, initConfig, initGui, cssToColor, isMetalWebGl2 } from '../docs/config.js';
-    import { BASEMAP_RASTER_STYLE_URL, BASEMAP_ATTRIBUTION } from '../docs/basemap.js';
-    import { InfoControl } from '../docs/info-control.js';
-    import { FpsControl } from '../docs/fps-control.js';
+    import { WEATHER_LAYERS_ACCESS_TOKEN } from './docs/auth.js';
+    import { NO_DATA, initConfig, initGui, cssToColor, isMetalWebGl2 } from './docs/config.js';
+    import { BASEMAP_RASTER_STYLE_URL, BASEMAP_ATTRIBUTION } from './docs/basemap.js';
+    import { InfoControl } from './docs/info-control.js';
+    import { FpsControl } from './docs/fps-control.js';
 
     const client = window.client = new WeatherLayersClient.Client({
       accessToken: WEATHER_LAYERS_ACCESS_TOKEN,

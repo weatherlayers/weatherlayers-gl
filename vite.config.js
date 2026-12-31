@@ -135,10 +135,10 @@ export default defineConfig(({command}) => ({
   server: {
     port: 5001, // the demo access token works only on this port
     strictPort: true,
-    open: '/dev/',
+    open: true,
   },
   optimizeDeps: {
-    entries: ['dev/index.html'],
+    entries: ['index.html'],
   },
   environments: {
     client: bundle('src/client/index.ts', 'weatherlayers-client.js', 'es'),
