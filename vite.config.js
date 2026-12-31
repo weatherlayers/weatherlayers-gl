@@ -134,12 +134,7 @@ export default defineConfig(({mode}) => mode === 'types' ? {
   },
   plugins: [injectCss()],
   worker: {
-    rolldownOptions: {
-      transform: {
-        target: 'es2016', // Fix support for Angular by downgrading to ES2016 target in WebWorkers, see https://github.com/angular/angular-cli/issues/22191
-      },
-      output: {minify: true},
-    },
+    rolldownOptions: {output: {minify: true}},
   },
   environments: {
     // `client` is a built-in Vite environment, which is always built
