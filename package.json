@@ -49,6 +49,7 @@
   "scripts": {
     "build": "rimraf dist && tsc --noEmit && vite build --app",
     "dev": "vite",
+    "dev-build": "vite build --app --watch",
     "test": "tsx --test src/**/*.test.ts",
     "test-render": "tsc -p test && vitest run --project render",
     "prepublishOnly": "npm run build"
