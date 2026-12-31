@@ -168,13 +168,9 @@ export default defineConfig(({command}) => ({
   server: {
     port: 5001,
     strictPort: true,
-    open: true,
   },
   build: {
     emptyOutDir: false,
-  },
-  optimizeDeps: {
-    entries: ['src/client/index.ts', 'src/deck/index.ts'],
   },
   environments: {
     client: bundle('src/client/index.ts', [
