@@ -62,7 +62,7 @@ function injectCss() {
   };
 }
 
-function bundle(entrypoint, filename, format, options = {}) {
+function bundle(entrypoint, outputs, options = {}) {
   const bundleClient = entrypoint === 'src/client/index.ts';
 
   return {
@@ -77,18 +77,16 @@ function bundle(entrypoint, filename, format, options = {}) {
       minify: false, // minified by output.minify, build.minify keeps whitespace in ES files
       cssMinify: true,
       emptyOutDir: false,
-      lib: {
-        entry: entrypoint,
-        name: bundleClient ? 'WeatherLayersClient' : 'WeatherLayers',
-        formats: [format],
-        fileName: () => filename,
-      },
+      lib: {entry: entrypoint},
       rolldownOptions: {
         external: [
           ...Object.keys(pkg.peerDependencies),
           ...(!options.resolve ? Object.keys(pkg.dependencies) : []),
         ],
-        output: {
+        output: outputs.map(({filename, format, minimize, stats}) => ({
+          format,
+          name: bundleClient ? 'WeatherLayersClient' : 'WeatherLayers',
+          entryFileNames: filename,
           globals: {
             '@deck.gl/core': 'deck',
             '@deck.gl/extensions': 'deck',
@@ -97,11 +95,11 @@ function bundle(entrypoint, filename, format, options = {}) {
             '@luma.gl/engine': 'luma',
             'geotiff': 'GeoTIFF',
           },
-          minify: options.minimize,
-          comments: !options.minimize,
+          minify: minimize,
+          comments: !minimize,
           postBanner: bundleClient ? CLIENT_BANNER : DECK_BANNER,
-          plugins: options.stats ? [visualizer({filename: `dist/${filename}.stats.html`})] : [],
-        },
+          plugins: stats ? [visualizer({filename: `dist/${filename}.stats.html`})] : [],
+        })),
       },
     },
   };
@@ -133,19 +131,27 @@ export default defineConfig({
     rolldownOptions: {output: {minify: true}},
   },
   environments: {
-    client: bundle('src/client/index.ts', 'weatherlayers-client.js', 'es'),
-    client_min: bundle('src/client/index.ts', 'weatherlayers-client.min.js', 'es', {minimize: true}),
-    client_cjs: bundle('src/client/index.ts', 'weatherlayers-client.cjs', 'cjs'),
-    client_min_cjs: bundle('src/client/index.ts', 'weatherlayers-client.min.cjs', 'cjs', {minimize: true}),
-    client_umd: bundle('src/client/index.ts', 'weatherlayers-client.umd.js', 'umd', {resolve: true, stats: true}),
-    client_umd_min: bundle('src/client/index.ts', 'weatherlayers-client.umd.min.js', 'umd', {resolve: true, minimize: true}),
+    client: bundle('src/client/index.ts', [
+      {filename: 'weatherlayers-client.js', format: 'es'},
+      {filename: 'weatherlayers-client.min.js', format: 'es', minimize: true},
+      {filename: 'weatherlayers-client.cjs', format: 'cjs'},
+      {filename: 'weatherlayers-client.min.cjs', format: 'cjs', minimize: true},
+    ]),
+    client_umd: bundle('src/client/index.ts', [
+      {filename: 'weatherlayers-client.umd.js', format: 'umd', stats: true},
+      {filename: 'weatherlayers-client.umd.min.js', format: 'umd', minimize: true},
+    ], {resolve: true}),
     client_types: bundleTypes('src/client/index.ts', 'weatherlayers-client.d.ts'),
-    deck: bundle('src/deck/index.ts', 'weatherlayers-deck.js', 'es'),
-    deck_min: bundle('src/deck/index.ts', 'weatherlayers-deck.min.js', 'es', {minimize: true}),
-    deck_cjs: bundle('src/deck/index.ts', 'weatherlayers-deck.cjs', 'cjs'),
-    deck_min_cjs: bundle('src/deck/index.ts', 'weatherlayers-deck.min.cjs', 'cjs', {minimize: true}),
-    deck_umd: bundle('src/deck/index.ts', 'weatherlayers-deck.umd.js', 'umd', {resolve: true, stats: true}),
-    deck_umd_min: bundle('src/deck/index.ts', 'weatherlayers-deck.umd.min.js', 'umd', {resolve: true, minimize: true}),
+    deck: bundle('src/deck/index.ts', [
+      {filename: 'weatherlayers-deck.js', format: 'es'},
+      {filename: 'weatherlayers-deck.min.js', format: 'es', minimize: true},
+      {filename: 'weatherlayers-deck.cjs', format: 'cjs'},
+      {filename: 'weatherlayers-deck.min.cjs', format: 'cjs', minimize: true},
+    ]),
+    deck_umd: bundle('src/deck/index.ts', [
+      {filename: 'weatherlayers-deck.umd.js', format: 'umd', stats: true},
+      {filename: 'weatherlayers-deck.umd.min.js', format: 'umd', minimize: true},
+    ], {resolve: true}),
     deck_types: bundleTypes('src/deck/index.ts', 'weatherlayers-deck.d.ts'),
   },
 });
