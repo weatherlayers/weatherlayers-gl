@@ -4,11 +4,10 @@ import {ImageType} from '../../../src/deck/_utils/image-type.js';
 import {ParticleLayer} from '../../../src/deck/layers/particle-layer/particle-layer.js';
 import type {ParticleLayerProps} from '../../../src/deck/layers/particle-layer/particle-layer.js';
 import {ParticleLineLayer} from '../../../src/deck/layers/particle-layer/particle-line-layer.js';
-import {createVectorImage, GLOBAL_BOUNDS, PALETTE} from '../data.js';
+import {createWindImage, GLOBAL_BOUNDS, VIEW_STATE, WIND_PALETTE} from '../data.js';
 import type {OnAfterRender, TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
-const VIEW_STATE = {longitude: -20, latitude: 20, zoom: 2};
 const HIGH_ZOOM_POSITION = {longitude: 139.7, latitude: 35.6};
 const STEPS = 40;
 const STEP_DURATION = 40; // ms
@@ -16,14 +15,14 @@ const STEP_DURATION = 40; // ms
 function createLayer(props: Partial<ParticleLayerProps> = {}): ParticleLayer {
   return new ParticleLayer({
     id: 'particle',
-    image: createVectorImage(),
+    image: createWindImage(),
     imageType: ImageType.VECTOR,
     bounds: GLOBAL_BOUNDS,
     numParticles: 2000,
     maxAge: 20,
     speedFactor: 10,
     width: 3,
-    palette: PALETTE,
+    palette: WIND_PALETTE,
     animate: false, // steps are run manually
     ...props,
   });
@@ -117,22 +116,22 @@ const testCases: TestCase[] = [
     // positions need high and low part
     name: 'particle-high-zoom',
     viewState: {...HIGH_ZOOM_POSITION, zoom: 16},
-    layers: [createLayer({image: createVectorImage({nodata: false})})],
+    layers: [createLayer({image: createWindImage({nodata: false})})],
   },
   {
     name: 'particle-high-zoom-20',
     viewState: {...HIGH_ZOOM_POSITION, zoom: 20},
-    layers: [createLayer({image: createVectorImage({nodata: false})})],
+    layers: [createLayer({image: createWindImage({nodata: false})})],
   },
   {
     name: 'particle-antimeridian',
     viewState: {longitude: 180, latitude: 10, zoom: 16},
-    layers: [createLayer({image: createVectorImage({nodata: false})})],
+    layers: [createLayer({image: createWindImage({nodata: false})})],
   },
   {
     name: 'particle-globe',
     views: new GlobeView(),
-    viewState: {longitude: -20, latitude: 20, zoom: 2},
+    viewState: VIEW_STATE,
     layers: [createLayer()],
   },
 ].map(testCase => ({onAfterRender: runSteps(), ...testCase}));

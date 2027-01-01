@@ -2,41 +2,67 @@ import {beforeAll} from 'vitest';
 import {ImageType} from '../../../src/deck/_utils/image-type.js';
 import {GridLayer, GridStyle} from '../../../src/deck/layers/grid-layer/grid-layer.js';
 import type {GridLayerProps} from '../../../src/deck/layers/grid-layer/grid-layer.js';
-import {createVectorImage, GLOBAL_BOUNDS, PALETTE} from '../data.js';
-import {waitForLayer} from '../deck-test-utils.js';
-import type {TestCase} from '../deck-test-utils.js';
+import {createPressureImage, createWindImage, ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, LOCAL_BOUNDS, VIEW_STATE, WIND_PALETTE} from '../data.js';
+import {defaultOnAfterRender, waitForLayer} from '../deck-test-utils.js';
+import type {OnAfterRender, TestCase} from '../deck-test-utils.js';
 import {loadTestFont, TEST_FONT_FAMILY} from '../font.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
+
+const windImage = createWindImage();
 
 function createLayer(props: Partial<GridLayerProps> = {}): GridLayer {
   return new GridLayer({
     id: 'grid',
-    image: createVectorImage(),
+    image: windImage,
     imageType: ImageType.VECTOR,
     bounds: GLOBAL_BOUNDS,
-    palette: PALETTE,
+    palette: WIND_PALETTE,
+    style: GridStyle.ARROW,
     iconBounds: [0, 22],
     iconSize: [10, 40],
     ...props,
   });
 }
 
+// updates the layer after it is rendered, and waits until it is rendered again
+function updateLayer(layer: GridLayer): OnAfterRender {
+  let updated = false;
+
+  return ({deck, layers, done}) => {
+    defaultOnAfterRender({deck, layers, done: () => {
+      if (updated) {
+        done();
+      } else {
+        updated = true;
+        deck.setProps({layers: [layer]});
+      }
+    }});
+  };
+}
+
 const testCases: TestCase[] = [
   {
     name: 'grid-arrow',
-    viewState: {longitude: -20, latitude: 20, zoom: 2},
-    layers: [createLayer({style: GridStyle.ARROW})],
+    viewState: VIEW_STATE,
+    layers: [createLayer()],
   },
   {
     name: 'grid-wind-barb-antimeridian',
-    viewState: {longitude: 180, latitude: 20, zoom: 2},
+    viewState: ANTIMERIDIAN_VIEW_STATE,
     layers: [createLayer({style: GridStyle.WIND_BARB})],
   },
   {
     name: 'grid-value',
-    viewState: {longitude: -20, latitude: 20, zoom: 2},
-    layers: [createLayer({style: GridStyle.VALUE, palette: null, textFontFamily: TEST_FONT_FAMILY, textSize: 16})],
+    viewState: VIEW_STATE,
+    layers: [createLayer({image: createPressureImage(), imageType: ImageType.SCALAR, style: GridStyle.VALUE, palette: null, textFontFamily: TEST_FONT_FAMILY, textSize: 16})],
     onAfterRender: waitForLayer('grid-composite-text-characters'),
+  },
+  {
+    // only bounds are updated, the image stays the same
+    name: 'grid-bounds-update',
+    viewState: {longitude: 20, latitude: 20, zoom: 1},
+    layers: [createLayer()],
+    onAfterRender: updateLayer(createLayer({bounds: LOCAL_BOUNDS})),
   },
 ].map(testCase => ({onAfterRender: waitForLayer('grid-composite-icon'), ...testCase}));
 

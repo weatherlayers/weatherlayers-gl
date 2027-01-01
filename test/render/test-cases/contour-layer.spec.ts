@@ -2,21 +2,18 @@ import {GlobeView} from '@deck.gl/core';
 import {ImageType} from '../../../src/deck/_utils/image-type.js';
 import {ContourLayer} from '../../../src/deck/layers/contour-layer/contour-layer.js';
 import type {ContourLayerProps} from '../../../src/deck/layers/contour-layer/contour-layer.js';
-import {createVectorImage, GLOBAL_BOUNDS, PALETTE} from '../data.js';
+import {createPressureImage, createWindImage, ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, PRESSURE_PALETTE, VIEW_STATE, WIND_PALETTE} from '../data.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
-
-const VIEW_STATE = {longitude: -20, latitude: 20, zoom: 2};
 
 function createLayer(props: Partial<ContourLayerProps> = {}): ContourLayer {
   return new ContourLayer({
     id: 'contour',
-    image: createVectorImage(),
-    imageType: ImageType.VECTOR,
+    image: createPressureImage(),
     bounds: GLOBAL_BOUNDS,
-    palette: PALETTE,
-    interval: 2,
-    majorInterval: 6,
+    palette: PRESSURE_PALETTE,
+    interval: 4,
+    majorInterval: 20,
     width: 2,
     ...props,
   });
@@ -34,14 +31,20 @@ const testCases: TestCase[] = [
     layers: [createLayer({palette: null, color: [255, 120, 40]})],
   },
   {
+    // contours of wind speed
+    name: 'contour-vector',
+    viewState: VIEW_STATE,
+    layers: [createLayer({image: createWindImage(), imageType: ImageType.VECTOR, palette: WIND_PALETTE, interval: 2, majorInterval: 6})],
+  },
+  {
     name: 'contour-antimeridian',
-    viewState: {longitude: 180, latitude: 20, zoom: 2},
+    viewState: ANTIMERIDIAN_VIEW_STATE,
     layers: [createLayer()],
   },
   {
     name: 'contour-globe',
     views: new GlobeView(),
-    viewState: {longitude: -20, latitude: 20, zoom: 2},
+    viewState: VIEW_STATE,
     layers: [createLayer()],
   },
 ];
