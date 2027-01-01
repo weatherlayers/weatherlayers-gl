@@ -2,7 +2,7 @@ import {beforeAll} from 'vitest';
 import {GlobeView} from '@deck.gl/core';
 import {HighLowLayer} from '../../../src/deck/layers/high-low-layer/high-low-layer.js';
 import type {HighLowLayerProps} from '../../../src/deck/layers/high-low-layer/high-low-layer.js';
-import {createByteImage, createScalarImage, GLOBAL_BOUNDS, SCALAR_IMAGE_UNSCALE, SCALAR_PALETTE} from '../data.js';
+import {createByteImage, createFloat16Image, createScalarImage, GLOBAL_BOUNDS, SCALAR_IMAGE_UNSCALE, SCALAR_PALETTE} from '../data.js';
 import {waitForLayer} from '../deck-test-utils.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {loadTestFont, TEST_FONT_FAMILY} from '../font.js';
@@ -30,6 +30,12 @@ const testCases: TestCase[] = [
     name: 'high-low-scalar.float32',
     viewState: VIEW_STATE,
     layers: [createLayer()],
+    onAfterRender: onAfterRender(),
+  },
+  {
+    name: 'high-low-scalar.float16',
+    viewState: VIEW_STATE,
+    layers: [createLayer({image: createFloat16Image(createScalarImage({nodata: false}))})],
     onAfterRender: onAfterRender(),
   },
   {

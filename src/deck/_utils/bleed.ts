@@ -1,3 +1,4 @@
+import {isFloat16Array} from './float16.js';
 import type {TextureData} from './texture-data.js';
 
 const cache = new WeakMap<TextureData, Map<string, TextureData>>();
@@ -11,7 +12,7 @@ export function bleedImage(image: TextureData, distance: number, repeat: boolean
   const {data, width, height} = image;
   const pixelsCount = width * height;
   const bandsCount = data.length / pixelsCount;
-  const isFloat = data instanceof Float32Array;
+  const isFloat = data instanceof Float32Array || isFloat16Array(data);
   if (!isFloat && bandsCount !== 4) {
     // no nodata
     return image;
