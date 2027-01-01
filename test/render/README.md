@@ -23,6 +23,8 @@ If the change is expected, update the golden images and check them before commit
 npm run test-render -- -u
 ```
 
+Use the shared data and views in `data.ts`. Vector data is wind, scalar data is pressure, both in float32 and uint8.
+
 GitHub Actions run the tests on Linux. If they fail, the images are attached to the workflow run.
 
 Text is rendered with a bundled font, so that it doesn't depend on fonts installed on the platform, see `fonts`. Load it with `loadTestFont` and set `textFontFamily` to `TEST_FONT_FAMILY`.

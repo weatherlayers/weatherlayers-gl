@@ -1,22 +1,18 @@
 import {GlobeView} from '@deck.gl/core';
-import {ImageType} from '../../../src/deck/_utils/image-type.js';
 import {ContourLayer} from '../../../src/deck/layers/contour-layer/contour-layer.js';
 import type {ContourLayerProps} from '../../../src/deck/layers/contour-layer/contour-layer.js';
-import {createVectorImage, GLOBAL_BOUNDS, PALETTE} from '../data.js';
+import {ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, SCALAR_BYTE_PROPS, SCALAR_PALETTE, SCALAR_FLOAT32_PROPS, VECTOR_BYTE_PROPS, VECTOR_PALETTE, VECTOR_FLOAT32_PROPS, VIEW_STATE} from '../data.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
-
-const VIEW_STATE = {longitude: -20, latitude: 20, zoom: 2};
 
 function createLayer(props: Partial<ContourLayerProps> = {}): ContourLayer {
   return new ContourLayer({
     id: 'contour',
-    image: createVectorImage(),
-    imageType: ImageType.VECTOR,
+    ...SCALAR_FLOAT32_PROPS,
     bounds: GLOBAL_BOUNDS,
-    palette: PALETTE,
-    interval: 2,
-    majorInterval: 6,
+    palette: SCALAR_PALETTE,
+    interval: 4,
+    majorInterval: 20,
     width: 2,
     ...props,
   });
@@ -24,9 +20,24 @@ function createLayer(props: Partial<ContourLayerProps> = {}): ContourLayer {
 
 const testCases: TestCase[] = [
   {
-    name: 'contour-palette',
+    name: 'contour-vector.float32',
+    viewState: VIEW_STATE,
+    layers: [createLayer({...VECTOR_FLOAT32_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
+  },
+  {
+    name: 'contour-vector.byte',
+    viewState: VIEW_STATE,
+    layers: [createLayer({...VECTOR_BYTE_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
+  },
+  {
+    name: 'contour-scalar.float32',
     viewState: VIEW_STATE,
     layers: [createLayer()],
+  },
+  {
+    name: 'contour-scalar.byte',
+    viewState: VIEW_STATE,
+    layers: [createLayer(SCALAR_BYTE_PROPS)],
   },
   {
     name: 'contour-color',
@@ -35,13 +46,13 @@ const testCases: TestCase[] = [
   },
   {
     name: 'contour-antimeridian',
-    viewState: {longitude: 180, latitude: 20, zoom: 2},
+    viewState: ANTIMERIDIAN_VIEW_STATE,
     layers: [createLayer()],
   },
   {
     name: 'contour-globe',
     views: new GlobeView(),
-    viewState: {longitude: -20, latitude: 20, zoom: 2},
+    viewState: VIEW_STATE,
     layers: [createLayer()],
   },
 ];

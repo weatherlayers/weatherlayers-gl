@@ -1,14 +1,12 @@
 import {GlobeView} from '@deck.gl/core';
 import type {Layer} from '@deck.gl/core';
-import {ImageType} from '../../../src/deck/_utils/image-type.js';
 import {ParticleLayer} from '../../../src/deck/layers/particle-layer/particle-layer.js';
 import type {ParticleLayerProps} from '../../../src/deck/layers/particle-layer/particle-layer.js';
 import {ParticleLineLayer} from '../../../src/deck/layers/particle-layer/particle-line-layer.js';
-import {createVectorImage, GLOBAL_BOUNDS, PALETTE} from '../data.js';
+import {createVectorImage, GLOBAL_BOUNDS, VECTOR_BYTE_PROPS, VECTOR_PALETTE, VECTOR_FLOAT32_PROPS, VIEW_STATE} from '../data.js';
 import type {OnAfterRender, TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
-const VIEW_STATE = {longitude: -20, latitude: 20, zoom: 2};
 const HIGH_ZOOM_POSITION = {longitude: 139.7, latitude: 35.6};
 const STEPS = 40;
 const STEP_DURATION = 40; // ms
@@ -16,14 +14,13 @@ const STEP_DURATION = 40; // ms
 function createLayer(props: Partial<ParticleLayerProps> = {}): ParticleLayer {
   return new ParticleLayer({
     id: 'particle',
-    image: createVectorImage(),
-    imageType: ImageType.VECTOR,
+    ...VECTOR_FLOAT32_PROPS,
     bounds: GLOBAL_BOUNDS,
     numParticles: 2000,
     maxAge: 20,
     speedFactor: 10,
     width: 3,
-    palette: PALETTE,
+    palette: VECTOR_PALETTE,
     animate: false, // steps are run manually
     ...props,
   });
@@ -86,9 +83,14 @@ function runSteps({zoomTo}: {zoomTo?: number} = {}): OnAfterRender {
 
 const testCases: TestCase[] = [
   {
-    name: 'particle-palette',
+    name: 'particle-vector.float32',
     viewState: VIEW_STATE,
     layers: [createLayer()],
+  },
+  {
+    name: 'particle-vector.byte',
+    viewState: VIEW_STATE,
+    layers: [createLayer(VECTOR_BYTE_PROPS)],
   },
   {
     name: 'particle-color-opacity',
@@ -132,7 +134,7 @@ const testCases: TestCase[] = [
   {
     name: 'particle-globe',
     views: new GlobeView(),
-    viewState: {longitude: -20, latitude: 20, zoom: 2},
+    viewState: VIEW_STATE,
     layers: [createLayer()],
   },
 ].map(testCase => ({onAfterRender: runSteps(), ...testCase}));

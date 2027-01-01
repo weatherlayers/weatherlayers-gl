@@ -1,9 +1,8 @@
 import {beforeAll} from 'vitest';
 import {GlobeView} from '@deck.gl/core';
-import type {Palette} from 'cpt2js';
 import {HighLowLayer} from '../../../src/deck/layers/high-low-layer/high-low-layer.js';
 import type {HighLowLayerProps} from '../../../src/deck/layers/high-low-layer/high-low-layer.js';
-import {createPressureSystemsImage, GLOBAL_BOUNDS} from '../data.js';
+import {createByteImage, createScalarImage, GLOBAL_BOUNDS, SCALAR_IMAGE_UNSCALE, SCALAR_PALETTE} from '../data.js';
 import {waitForLayer} from '../deck-test-utils.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {loadTestFont, TEST_FONT_FAMILY} from '../font.js';
@@ -11,16 +10,10 @@ import {runRenderTestSuite} from '../render-test-suite.js';
 
 const VIEW_STATE = {longitude: 0, latitude: 5, zoom: 0.8};
 
-const PRESSURE_PALETTE: Palette = [
-  [970, [0, 0, 255]],
-  [1010, [0, 160, 0]],
-  [1045, [255, 0, 0]],
-];
-
 function createLayer(props: Partial<HighLowLayerProps> = {}): HighLowLayer {
   return new HighLowLayer({
     id: 'high-low',
-    image: createPressureSystemsImage(),
+    image: createScalarImage({nodata: false}),
     bounds: GLOBAL_BOUNDS,
     radius: 1000,
     textFontFamily: TEST_FONT_FAMILY,
@@ -34,15 +27,21 @@ const onAfterRender = () => waitForLayer('high-low-composite-value-characters');
 
 const testCases: TestCase[] = [
   {
-    name: 'high-low',
+    name: 'high-low-scalar.float32',
     viewState: VIEW_STATE,
     layers: [createLayer()],
     onAfterRender: onAfterRender(),
   },
   {
+    name: 'high-low-scalar.byte',
+    viewState: VIEW_STATE,
+    layers: [createLayer({image: createByteImage(createScalarImage({nodata: false}), SCALAR_IMAGE_UNSCALE), imageUnscale: SCALAR_IMAGE_UNSCALE})],
+    onAfterRender: onAfterRender(),
+  },
+  {
     name: 'high-low-palette',
     viewState: VIEW_STATE,
-    layers: [createLayer({palette: PRESSURE_PALETTE})],
+    layers: [createLayer({palette: SCALAR_PALETTE})],
     onAfterRender: onAfterRender(),
   },
   {
