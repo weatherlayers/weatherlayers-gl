@@ -6,6 +6,7 @@ import {createTextureCached, createEmptyTextureCached} from '../../_utils/textur
 import {isRepeatBounds} from '../../_utils/bounds.js';
 import {bleedImageCached} from '../../_utils/bleed.js';
 import {getImageBands, validateImageBands} from '../../_utils/image-bands.js';
+import {validateImageUnscale} from '../../_utils/image-unscale.js';
 import {ensureDefaultProps} from '../../_utils/props.js';
 import {RasterBitmapLayer} from './raster-bitmap-layer.js';
 import type {RasterBitmapLayerProps} from './raster-bitmap-layer.js';
@@ -69,14 +70,12 @@ export class RasterLayer<ExtraPropsT extends {} = {}> extends CompositeLayer<Ext
   }
 
   updateState(params: UpdateParameters<this>): void {
-    const {image, image2, imageBleed, imageUnscale, bounds} = params.props;
-    const {imageType, imageBands} = ensureDefaultProps(params.props, defaultProps);
+    const {image, image2, imageBleed, bounds} = params.props;
+    const {imageType, imageBands, imageUnscale} = ensureDefaultProps(params.props, defaultProps);
 
     super.updateState(params);
 
-    if (image && imageUnscale && !(image.data instanceof Uint8Array || image.data instanceof Uint8ClampedArray)) {
-      throw new Error('imageUnscale can be applied to Uint8 data only');
-    }
+    validateImageUnscale(image, imageUnscale);
     validateImageBands(image, imageType, imageBands);
 
     if (image !== params.oldProps.image || image2 !== params.oldProps.image2 || imageBleed !== params.oldProps.imageBleed || !deepEqual(imageBands, params.oldProps.imageBands, 1)) {
