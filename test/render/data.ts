@@ -83,12 +83,17 @@ function createUint8x1Image(image: TextureData, unscale: [number, number]): Text
   return {...image, data: createUint8x4Image(image, unscale).data.filter((_, i) => i % 4 === 0) as Uint8Array};
 }
 
+function createUint8x2Image(image: TextureData, unscale: [number, number]): TextureData {
+  return {...image, data: createUint8x4Image(image, unscale).data.filter((_, i) => i % 4 < 2) as Uint8Array};
+}
+
 // the same values in float16, values around 1000 are rounded to 0.5 or 1
 export function createFloat16Image(image: TextureData): TextureData {
   return {...image, data: new Float16Array(image.data)};
 }
 
 // the same data in uint8, float16 and float32
+export const VECTOR_UINT8X2_PROPS = {image: createUint8x2Image(createVectorImage({nodata: false}), VECTOR_IMAGE_UNSCALE), imageType: ImageType.VECTOR, imageUnscale: VECTOR_IMAGE_UNSCALE};
 export const VECTOR_UINT8X4_PROPS = {image: createUint8x4Image(createVectorImage(), VECTOR_IMAGE_UNSCALE), imageType: ImageType.VECTOR, imageUnscale: VECTOR_IMAGE_UNSCALE};
 export const VECTOR_FLOAT16X2_PROPS = {image: createFloat16Image(createVectorImage()), imageType: ImageType.VECTOR};
 export const VECTOR_FLOAT32X2_PROPS = {image: createVectorImage(), imageType: ImageType.VECTOR};

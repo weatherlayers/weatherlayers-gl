@@ -1,7 +1,7 @@
 import {GlobeView} from '@deck.gl/core';
 import {ContourLayer} from '../../../src/deck/layers/contour-layer/contour-layer.js';
 import type {ContourLayerProps} from '../../../src/deck/layers/contour-layer/contour-layer.js';
-import {ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, SCALAR_UINT8X4_PROPS, SCALAR_FLOAT16X1_PROPS, SCALAR_PALETTE, SCALAR_FLOAT32X1_PROPS, VECTOR_UINT8X4_PROPS, VECTOR_FLOAT16X2_PROPS, VECTOR_PALETTE, VECTOR_FLOAT32X2_PROPS, VIEW_STATE} from '../data.js';
+import {ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, SCALAR_UINT8X4_PROPS, SCALAR_FLOAT16X1_PROPS, SCALAR_FLOAT32X1_PROPS, SCALAR_PALETTE, VECTOR_UINT8X4_PROPS, VECTOR_FLOAT16X2_PROPS, VECTOR_FLOAT32X2_PROPS, VECTOR_PALETTE, VIEW_STATE} from '../data.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 

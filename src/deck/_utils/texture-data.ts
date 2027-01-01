@@ -44,12 +44,18 @@ function maskFloatData(data: Float16Array | Float32Array, nodata: number): Float
   return data;
 }
 
-// Uint8 data can't store NaN, expand 1 band to RGBA with nodata in the alpha channel, same as in PNG
-function maskUint8Data(data: Uint8Array | Uint8ClampedArray, nodata: number): Uint8Array {
-  const maskedData = new Uint8Array(data.length * 4);
-  for (let i = 0; i < data.length; i++) {
-    maskedData[i * 4] = data[i];
-    maskedData[i * 4 + 3] = data[i] === nodata ? 0 : 255;
+// uint8 data can't store NaN, expand scalar uint8x1 and vector uint8x2 to uint8x4 with nodata in the alpha channel, same as in PNG
+function maskUint8Data(data: Uint8Array | Uint8ClampedArray, bandsCount: number, nodata: number): Uint8Array {
+  const pixelsCount = data.length / bandsCount;
+  const maskedData = new Uint8Array(pixelsCount * 4);
+  for (let i = 0; i < pixelsCount; i++) {
+    let hasValue = false;
+    for (let band = 0; band < bandsCount; band++) {
+      const value = data[i * bandsCount + band];
+      maskedData[i * 4 + band] = value;
+      hasValue ||= value !== nodata; // nodata is in all bands
+    }
+    maskedData[i * 4 + 3] = hasValue ? 255 : 0;
   }
   return maskedData;
 }
@@ -133,14 +139,15 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
 
   const width = geotiffImage.getWidth();
   const height = geotiffImage.getHeight();
+  const bandsCount = typedData.length / (width * height);
   const isUint8 = typedData instanceof Uint8Array || typedData instanceof Uint8ClampedArray;
   const isFloat = isFloat16Array(typedData) || typedData instanceof Float32Array;
 
   const nodata = geotiffImage.getGDALNoData();
   let data: TextureDataArray = typedData;
   if (nodata != undefined) {
-    if (isUint8 && typedData.length === width * height) {
-      data = maskUint8Data(typedData, nodata);
+    if (isUint8 && bandsCount <= 2) {
+      data = maskUint8Data(typedData, bandsCount, nodata);
     } else if (isFloat) {
       // GDAL_NODATA is parsed from text as float64, round it to the data precision to allow for exact comparison
       // e.g. -9999 is stored in float16 as -10000, 1.28 is stored in float32 as 1.2799999713897705
