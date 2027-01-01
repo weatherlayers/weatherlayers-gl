@@ -80,11 +80,11 @@
     "geotiff": "^3.0.5",
     "pixelmatch": "^8.0.0",
     "playwright": "^1.66.1",
-    "rimraf": "^6.1.6",
+    "rimraf": "^6.1.7",
     "rolldown-plugin-dts": "^0.31.3",
     "rollup-plugin-visualizer": "^7.3.0",
     "sharp": "^0.35.6",
-    "tsx": "^4.23.16",
+    "tsx": "^4.23.18",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
