@@ -33,69 +33,33 @@ export type CachedLoadFunction<T> = (url: string, options?: CachedLoadOptions<T>
 
 const DEFAULT_CACHE = new Map<string, any>();
 
-// uint8 data can't store NaN, expand scalar uint8x1 to uint8x4 with nodata in the alpha channel, same as in PNG
-function maskScalarUint8x1Data(data: Uint8Array | Uint8ClampedArray, nodata: number): Uint8Array {
-  const pixelsCount = data.length;
+// uint8 data can't store NaN, expand uint8x1, uint8x2, uint8x3 to uint8x4 with nodata in the alpha channel, same as in PNG
+function maskUint8Data(data: Uint8Array | Uint8ClampedArray, bandsCount: number, nodata: number | null): Uint8Array {
+  const pixelsCount = data.length / bandsCount;
   const maskedData = new Uint8Array(pixelsCount * 4);
   for (let i = 0; i < pixelsCount; i++) {
-    const value = data[i];
-    maskedData[i * 4] = value;
-    maskedData[i * 4 + 3] = value === nodata ? 0 : 255;
+    let hasValue = false;
+    for (let band = 0; band < bandsCount; band++) {
+      const value = data[i * bandsCount + band];
+      maskedData[i * 4 + band] = value;
+      hasValue ||= value !== nodata; // nodata is in all bands
+    }
+    maskedData[i * 4 + 3] = hasValue ? 255 : 0;
   }
   return maskedData;
 }
 
-// expand scalar uint8x2 with alpha to uint8x4, same as in PNG
-function expandScalarUint8x2Data(data: Uint8Array | Uint8ClampedArray): Uint8Array {
-  const pixelsCount = data.length / 2;
+// expand uint8x2, uint8x3 with alpha in the last band to uint8x4, same as in PNG
+function expandUint8Data(data: Uint8Array | Uint8ClampedArray, bandsCount: number): Uint8Array {
+  const pixelsCount = data.length / bandsCount;
   const expandedData = new Uint8Array(pixelsCount * 4);
   for (let i = 0; i < pixelsCount; i++) {
-    expandedData[i * 4] = data[i * 2];
-    expandedData[i * 4 + 3] = data[i * 2 + 1];
+    for (let band = 0; band < bandsCount - 1; band++) {
+      expandedData[i * 4 + band] = data[i * bandsCount + band];
+    }
+    expandedData[i * 4 + 3] = data[i * bandsCount + bandsCount - 1];
   }
   return expandedData;
-}
-
-// expand vector uint8x2 to uint8x4 with nodata in the alpha channel, same as in PNG
-function maskVectorUint8x2Data(data: Uint8Array | Uint8ClampedArray, nodata: number): Uint8Array {
-  const pixelsCount = data.length / 2;
-  const maskedData = new Uint8Array(pixelsCount * 4);
-  for (let i = 0; i < pixelsCount; i++) {
-    const u = data[i * 2];
-    const v = data[i * 2 + 1];
-    maskedData[i * 4] = u;
-    maskedData[i * 4 + 1] = v;
-    maskedData[i * 4 + 3] = u === nodata && v === nodata ? 0 : 255; // nodata is in both bands
-  }
-  return maskedData;
-}
-
-// expand vector uint8x3 with alpha to uint8x4, same as in PNG
-function expandVectorUint8x3Data(data: Uint8Array | Uint8ClampedArray): Uint8Array {
-  const pixelsCount = data.length / 3;
-  const expandedData = new Uint8Array(pixelsCount * 4);
-  for (let i = 0; i < pixelsCount; i++) {
-    expandedData[i * 4] = data[i * 3];
-    expandedData[i * 4 + 1] = data[i * 3 + 1];
-    expandedData[i * 4 + 3] = data[i * 3 + 2];
-  }
-  return expandedData;
-}
-
-// expand combined uint8x3, e.g. scalar and vector, to uint8x4 with nodata in the alpha channel, because there is no texture format with 3 bands
-function maskCombinedUint8x3Data(data: Uint8Array | Uint8ClampedArray, nodata: number | null): Uint8Array {
-  const pixelsCount = data.length / 3;
-  const maskedData = new Uint8Array(pixelsCount * 4);
-  for (let i = 0; i < pixelsCount; i++) {
-    const value1 = data[i * 3];
-    const value2 = data[i * 3 + 1];
-    const value3 = data[i * 3 + 2];
-    maskedData[i * 4] = value1;
-    maskedData[i * 4 + 1] = value2;
-    maskedData[i * 4 + 2] = value3;
-    maskedData[i * 4 + 3] = value1 === nodata && value2 === nodata && value3 === nodata ? 0 : 255; // nodata is in all bands
-  }
-  return maskedData;
 }
 
 function maskFloatData(data: Float16Array | Float32Array, nodata: number): Float16Array | Float32Array {
@@ -191,7 +155,7 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
   const isUint8 = typedData instanceof Uint8Array || typedData instanceof Uint8ClampedArray;
   const isFloat = isFloat16Array(typedData) || typedData instanceof Float32Array;
 
-  // the last band is alpha, distinguishes scalar uint8x2 with alpha from vector uint8x2
+  // the last band is alpha, distinguishes uint8x2 with alpha from uint8x2 with two values
   const hasAlpha = geotiffImage.fileDirectory.getValue('ExtraSamples')?.at(-1) === 2;
 
   const nodata = geotiffImage.getGDALNoData();
@@ -199,18 +163,15 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
   if (isUint8) {
     // alpha has priority over nodata
     if (hasAlpha) {
-      if (bandsCount === 2) {
-        data = expandScalarUint8x2Data(typedData);
-      } else if (bandsCount === 3) {
-        data = expandVectorUint8x3Data(typedData);
+      if (bandsCount === 2 || bandsCount === 3) {
+        data = expandUint8Data(typedData, bandsCount);
       }
     } else if (bandsCount === 3) {
-      data = maskCombinedUint8x3Data(typedData, nodata);
+      // there is no texture format with 3 bands
+      data = maskUint8Data(typedData, bandsCount, nodata);
     } else if (nodata != undefined) {
-      if (bandsCount === 1) {
-        data = maskScalarUint8x1Data(typedData, nodata);
-      } else if (bandsCount === 2) {
-        data = maskVectorUint8x2Data(typedData, nodata);
+      if (bandsCount === 1 || bandsCount === 2) {
+        data = maskUint8Data(typedData, bandsCount, nodata);
       }
     }
   } else if (isFloat) {
