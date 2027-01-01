@@ -1,4 +1,5 @@
 import type {TypedArrayWithDimensions} from 'geotiff';
+import {f16round} from './float16.js';
 import {getLibrary} from './library.js';
 import {Queue} from './queue.js';
 
@@ -122,7 +123,14 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
     throw new Error('Unsupported data format');
   }
   const nodata = geotiffImage.getGDALNoData();
-  const data = maskData(sourceData, nodata);
+
+  // geotiff.js returns float16 data as Float32Array, convert it back to save memory
+  // remove the conversion with native Float16Array support, see https://github.com/geotiffjs/geotiff.js/pull/478
+  const isFloat16 = geotiffImage.getSampleFormat() === 3 && geotiffImage.getBitsPerSample() === 16;
+  const typedData = isFloat16 && typeof Float16Array !== 'undefined' ? new Float16Array(sourceData) : sourceData;
+  // e.g. -9999 is stored in float16 as -10000
+  const typedNodata = isFloat16 && nodata != undefined ? f16round(nodata) : nodata;
+  const data = maskData(typedData, typedNodata);
 
   const width = geotiffImage.getWidth();
   const height = geotiffImage.getHeight();
