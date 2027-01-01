@@ -23,7 +23,7 @@ If the change is expected, update the golden images and check them before commit
 npm run test-render -- -u
 ```
 
-Use the shared data and views in `data.ts`: wind for raster, particle and grid, pressure for contour, high-low and grid values. Use `createByteImage` to test the same data in 8 bits.
+Use the shared data and views in `data.ts`. Vector data is wind, scalar data is pressure, both in float32 and uint8.
 
 GitHub Actions run the tests on Linux. If they fail, the images are attached to the workflow run.
 

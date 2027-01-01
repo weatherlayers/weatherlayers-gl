@@ -1,3 +1,4 @@
+import {ImageType} from '../../src/deck/_utils/image-type.js';
 import type {TextureData} from '../../src/deck/_utils/texture-data.js';
 import type {Palette} from 'cpt2js';
 
@@ -11,14 +12,14 @@ export const MERCATOR_BOUNDS: [number, number, number, number] = [-180, -85.0511
 export const VIEW_STATE = {longitude: -20, latitude: 20, zoom: 2};
 export const ANTIMERIDIAN_VIEW_STATE = {longitude: 180, latitude: 20, zoom: 2};
 
-export const WIND_PALETTE: Palette = [
+export const VECTOR_PALETTE: Palette = [
   [0, [0, 0, 255, 255]],
   [8, [0, 255, 0, 128]],
   [16, [255, 60, 0, 255]],
   [22, [255, 255, 255, 40]],
 ];
 
-export const PRESSURE_PALETTE: Palette = [
+export const SCALAR_PALETTE: Palette = [
   [970, [0, 0, 255]],
   [1010, [0, 160, 0]],
   [1045, [255, 0, 0]],
@@ -28,8 +29,8 @@ function isNodata(x: number): boolean {
   return x > 20 && x < 25;
 }
 
-// low resolution, so that differences in interpolation are visible
-export function createWindImage({nodata = true, offset = 0}: {nodata?: boolean, offset?: number} = {}): TextureData {
+// wind, low resolution, so that differences in interpolation are visible
+export function createVectorImage({nodata = true, offset = 0}: {nodata?: boolean, offset?: number} = {}): TextureData {
   const data = new Float32Array(WIDTH * HEIGHT * 2);
   for (let y = 0; y < HEIGHT; y++) {
     for (let x = 0; x < WIDTH; x++) {
@@ -41,13 +42,13 @@ export function createWindImage({nodata = true, offset = 0}: {nodata?: boolean, 
   return {data, width: WIDTH, height: HEIGHT};
 }
 
-// highs and lows of different strength, [x, y, value difference]
+// pressure, highs and lows of different strength, [x, y, value difference]
 const PRESSURE_SYSTEMS: [number, number, number][] = [
   [7, 4, 38], [15, 6, -42], [22, 4, 30], [29, 6, -34],
   [9, 11, -26], [17, 12, 24], [25, 11, -20], [32, 12, 28],
 ];
 
-export function createPressureImage({nodata = true}: {nodata?: boolean} = {}): TextureData {
+export function createScalarImage({nodata = true}: {nodata?: boolean} = {}): TextureData {
   const data = new Float32Array(WIDTH * HEIGHT);
   for (let y = 0; y < HEIGHT; y++) {
     for (let x = 0; x < WIDTH; x++) {
@@ -60,8 +61,8 @@ export function createPressureImage({nodata = true}: {nodata?: boolean} = {}): T
   return {data, width: WIDTH, height: HEIGHT};
 }
 
-export const WIND_IMAGE_UNSCALE: [number, number] = [-20, 20];
-export const PRESSURE_IMAGE_UNSCALE: [number, number] = [960, 1060];
+const VECTOR_IMAGE_UNSCALE: [number, number] = [-20, 20];
+export const SCALAR_IMAGE_UNSCALE: [number, number] = [960, 1060];
 
 // the same values in 8 bits, no data is in the alpha channel
 export function createByteImage(image: TextureData, [min, max]: [number, number]): TextureData {
@@ -76,3 +77,9 @@ export function createByteImage(image: TextureData, [min, max]: [number, number]
   }
   return {data, width, height};
 }
+
+// the same data in float32 and uint8
+export const VECTOR_PROPS = {image: createVectorImage(), imageType: ImageType.VECTOR};
+export const VECTOR_BYTE_PROPS = {image: createByteImage(createVectorImage(), VECTOR_IMAGE_UNSCALE), imageType: ImageType.VECTOR, imageUnscale: VECTOR_IMAGE_UNSCALE};
+export const SCALAR_PROPS = {image: createScalarImage(), imageType: ImageType.SCALAR};
+export const SCALAR_BYTE_PROPS = {image: createByteImage(createScalarImage(), SCALAR_IMAGE_UNSCALE), imageType: ImageType.SCALAR, imageUnscale: SCALAR_IMAGE_UNSCALE};

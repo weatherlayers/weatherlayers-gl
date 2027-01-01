@@ -1,28 +1,41 @@
 import {GlobeView} from '@deck.gl/core';
 import {ImageInterpolation} from '../../../src/deck/_utils/image-interpolation.js';
-import {ImageType} from '../../../src/deck/_utils/image-type.js';
 import {RasterLayer} from '../../../src/deck/layers/raster-layer/raster-layer.js';
 import type {RasterLayerProps} from '../../../src/deck/layers/raster-layer/raster-layer.js';
-import {createByteImage, createWindImage, GLOBAL_BOUNDS, LOCAL_BOUNDS, MERCATOR_BOUNDS, VIEW_STATE, ANTIMERIDIAN_VIEW_STATE, WIND_IMAGE_UNSCALE, WIND_PALETTE} from '../data.js';
+import {createVectorImage, ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, LOCAL_BOUNDS, MERCATOR_BOUNDS, SCALAR_BYTE_PROPS, SCALAR_PALETTE, SCALAR_PROPS, VECTOR_BYTE_PROPS, VECTOR_PALETTE, VECTOR_PROPS, VIEW_STATE} from '../data.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
 function createLayer(props: Partial<RasterLayerProps> = {}): RasterLayer {
   return new RasterLayer({
     id: 'raster',
-    image: createWindImage(),
-    imageType: ImageType.VECTOR,
+    ...VECTOR_PROPS,
     bounds: GLOBAL_BOUNDS,
-    palette: WIND_PALETTE,
+    palette: VECTOR_PALETTE,
     ...props,
   });
 }
 
 const testCases: TestCase[] = [
   {
-    name: 'raster-cubic',
+    name: 'raster-vector',
     viewState: VIEW_STATE,
     layers: [createLayer()],
+  },
+  {
+    name: 'raster-vector-byte',
+    viewState: VIEW_STATE,
+    layers: [createLayer(VECTOR_BYTE_PROPS)],
+  },
+  {
+    name: 'raster-scalar',
+    viewState: VIEW_STATE,
+    layers: [createLayer({...SCALAR_PROPS, palette: SCALAR_PALETTE})],
+  },
+  {
+    name: 'raster-scalar-byte',
+    viewState: VIEW_STATE,
+    layers: [createLayer({...SCALAR_BYTE_PROPS, palette: SCALAR_PALETTE})],
   },
   {
     name: 'raster-linear',
@@ -48,7 +61,7 @@ const testCases: TestCase[] = [
   {
     name: 'raster-image-weight',
     viewState: VIEW_STATE,
-    layers: [createLayer({image2: createWindImage({nodata: false, offset: 10}), imageWeight: 0.4})],
+    layers: [createLayer({image2: createVectorImage({nodata: false, offset: 10}), imageWeight: 0.4})],
   },
   {
     name: 'raster-min-max-value',
@@ -108,11 +121,6 @@ const testCases: TestCase[] = [
     name: 'raster-antimeridian-nearest',
     viewState: ANTIMERIDIAN_VIEW_STATE,
     layers: [createLayer({imageInterpolation: ImageInterpolation.NEAREST})],
-  },
-  {
-    name: 'raster-byte-data',
-    viewState: ANTIMERIDIAN_VIEW_STATE,
-    layers: [createLayer({image: createByteImage(createWindImage(), WIND_IMAGE_UNSCALE), imageUnscale: WIND_IMAGE_UNSCALE})],
   },
   {
     name: 'raster-globe',

@@ -1,10 +1,9 @@
 import {GlobeView} from '@deck.gl/core';
 import type {Layer} from '@deck.gl/core';
-import {ImageType} from '../../../src/deck/_utils/image-type.js';
 import {ParticleLayer} from '../../../src/deck/layers/particle-layer/particle-layer.js';
 import type {ParticleLayerProps} from '../../../src/deck/layers/particle-layer/particle-layer.js';
 import {ParticleLineLayer} from '../../../src/deck/layers/particle-layer/particle-line-layer.js';
-import {createByteImage, createWindImage, GLOBAL_BOUNDS, VIEW_STATE, WIND_IMAGE_UNSCALE, WIND_PALETTE} from '../data.js';
+import {createVectorImage, GLOBAL_BOUNDS, VECTOR_BYTE_PROPS, VECTOR_PALETTE, VECTOR_PROPS, VIEW_STATE} from '../data.js';
 import type {OnAfterRender, TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
@@ -15,14 +14,13 @@ const STEP_DURATION = 40; // ms
 function createLayer(props: Partial<ParticleLayerProps> = {}): ParticleLayer {
   return new ParticleLayer({
     id: 'particle',
-    image: createWindImage(),
-    imageType: ImageType.VECTOR,
+    ...VECTOR_PROPS,
     bounds: GLOBAL_BOUNDS,
     numParticles: 2000,
     maxAge: 20,
     speedFactor: 10,
     width: 3,
-    palette: WIND_PALETTE,
+    palette: VECTOR_PALETTE,
     animate: false, // steps are run manually
     ...props,
   });
@@ -85,14 +83,14 @@ function runSteps({zoomTo}: {zoomTo?: number} = {}): OnAfterRender {
 
 const testCases: TestCase[] = [
   {
-    name: 'particle-palette',
+    name: 'particle-vector',
     viewState: VIEW_STATE,
     layers: [createLayer()],
   },
   {
-    name: 'particle-byte-data',
+    name: 'particle-vector-byte',
     viewState: VIEW_STATE,
-    layers: [createLayer({image: createByteImage(createWindImage(), WIND_IMAGE_UNSCALE), imageUnscale: WIND_IMAGE_UNSCALE})],
+    layers: [createLayer(VECTOR_BYTE_PROPS)],
   },
   {
     name: 'particle-color-opacity',
@@ -121,17 +119,17 @@ const testCases: TestCase[] = [
     // positions need high and low part
     name: 'particle-high-zoom',
     viewState: {...HIGH_ZOOM_POSITION, zoom: 16},
-    layers: [createLayer({image: createWindImage({nodata: false})})],
+    layers: [createLayer({image: createVectorImage({nodata: false})})],
   },
   {
     name: 'particle-high-zoom-20',
     viewState: {...HIGH_ZOOM_POSITION, zoom: 20},
-    layers: [createLayer({image: createWindImage({nodata: false})})],
+    layers: [createLayer({image: createVectorImage({nodata: false})})],
   },
   {
     name: 'particle-antimeridian',
     viewState: {longitude: 180, latitude: 10, zoom: 16},
-    layers: [createLayer({image: createWindImage({nodata: false})})],
+    layers: [createLayer({image: createVectorImage({nodata: false})})],
   },
   {
     name: 'particle-globe',

@@ -3,7 +3,7 @@ import {ImageInterpolation} from '../../../src/deck/_utils/image-interpolation.j
 import {ImageType} from '../../../src/deck/_utils/image-type.js';
 import type {RasterPointProperties} from '../../../src/deck/_utils/raster-data.js';
 import {RasterLayer} from '../../../src/deck/layers/raster-layer/raster-layer.js';
-import {createWindImage, GLOBAL_BOUNDS, WIND_PALETTE} from '../data.js';
+import {createVectorImage, GLOBAL_BOUNDS, VECTOR_PALETTE} from '../data.js';
 import {renderTestCase} from '../deck-test-utils.js';
 import {createTestContext} from '../render-test-suite.js';
 
@@ -15,7 +15,7 @@ const NODATA_POSITION: [number, number] = [40, 0];
 const ctx = createTestContext('webgl');
 
 test('raster-picking:webgl', async () => {
-  const image = createWindImage();
+  const image = createVectorImage();
   await renderTestCase({
     name: 'raster-picking',
     viewState: {longitude: 0, latitude: 0, zoom: 1},
@@ -25,7 +25,7 @@ test('raster-picking:webgl', async () => {
       imageType: ImageType.VECTOR,
       bounds: GLOBAL_BOUNDS,
       imageInterpolation: ImageInterpolation.NEAREST,
-      palette: WIND_PALETTE,
+      palette: VECTOR_PALETTE,
       pickable: true,
     })],
   }, ctx);
