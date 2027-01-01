@@ -1,6 +1,6 @@
 import {ImageType} from './image-type.js';
 import type {ImageUnscale} from './image-unscale.js';
-import {mixOne} from './glsl.js';
+import {mixOne, mod} from './glsl.js';
 
 type VectorValue = [u: number, v: number];
 
@@ -56,7 +56,7 @@ export function getPixelMagnitudeValue(pixel: number[], imageType: ImageType, im
 export function getPixelDirectionValue(pixel: number[], imageType: ImageType, imageUnscale: ImageUnscale): number {
   if (imageType === ImageType.VECTOR) {
     const value = getPixelVectorValue(pixel, imageType, imageUnscale);
-    return ((360 - (Math.atan2(value[1], value[0]) / Math.PI * 180 + 180)) - 270) % 360;
+    return mod((360 - (Math.atan2(value[1], value[0]) / Math.PI * 180 + 180)) - 270, 360);
   } else {
     return NaN;
   }

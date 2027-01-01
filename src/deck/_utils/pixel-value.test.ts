@@ -43,14 +43,12 @@ test('getPixelMagnitudeValue', async t => {
 });
 
 test('getPixelDirectionValue', async t => {
-  const getDirection = (pixel: number[], imageUnscale: ImageUnscale) => Math.round(getPixelDirectionValue(pixel, ImageType.VECTOR, imageUnscale) + 360) % 360;
-
   await t.test('returns the direction from which the vector comes', () => {
-    assert.strictEqual(getDirection([0, -1], null), 0); // from north
-    assert.strictEqual(getDirection([-1, 0], null), 90); // from east
-    assert.strictEqual(getDirection([0, 1], null), 180); // from south
-    assert.strictEqual(getDirection([1, 0], null), 270); // from west
-    assert.strictEqual(getDirection([110, 100, 0, 255], IMAGE_UNSCALE), 270);
+    assert.strictEqual(getPixelDirectionValue([0, -1], ImageType.VECTOR, null), 0); // from north
+    assert.strictEqual(getPixelDirectionValue([-1, 0], ImageType.VECTOR, null), 90); // from east
+    assert.strictEqual(getPixelDirectionValue([0, 1], ImageType.VECTOR, null), 180); // from south
+    assert.strictEqual(getPixelDirectionValue([1, 0], ImageType.VECTOR, null), 270); // from west
+    assert.strictEqual(getPixelDirectionValue([110, 100, 0, 255], ImageType.VECTOR, IMAGE_UNSCALE), 270);
   });
 
   await t.test('has no direction in scalar data', () => {

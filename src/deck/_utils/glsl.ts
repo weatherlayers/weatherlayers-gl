@@ -2,6 +2,11 @@ export function frac(x: number): number {
   return x - Math.floor(x);
 }
 
+// unlike %, the result is not negative for negative x
+export function mod(x: number, y: number): number {
+  return x - y * Math.floor(x / y);
+}
+
 export function add(x: number[], y: number[]): number[] { 
   return x.map((_, i) => x[i] + y[i]);
 }
