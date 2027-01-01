@@ -48,7 +48,7 @@ export async function getHighLowPoints(imageProperties: ImageProperties, bounds:
 
   const dataCopy = data.slice(0);
   const data2Copy = data2 ? data2.slice(0) : null;
-  const highLowPointData = await highLowPointWorkerProxy.getHighLowPointData(transfer(dataCopy, [dataCopy.buffer]), width, height, data2Copy ? transfer(data2Copy, [data2Copy.buffer]) : null, width2, height2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands ?? null, imageUnscale, imageMinValue, imageMaxValue, bounds, radius);
+  const highLowPointData = await highLowPointWorkerProxy.getHighLowPointData(transfer(dataCopy, [dataCopy.buffer]), width, height, data2Copy ? transfer(data2Copy, [data2Copy.buffer]) : null, width2, height2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue, bounds, radius);
   const highLowPoints = getHighLowPointsFromData(highLowPointData);
 
   return {type: 'FeatureCollection', features: highLowPoints};

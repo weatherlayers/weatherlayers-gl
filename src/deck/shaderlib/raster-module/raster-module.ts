@@ -51,7 +51,7 @@ type RasterModuleBindings = {
 };
 
 function getUniforms(props: Partial<RasterModuleProps> = {}): Partial<RasterModuleUniforms & RasterModuleBindings> {
-  const imageBands = getImageBands(props.imageType ?? ImageType.SCALAR, props.imageBands);
+  const imageBands = getImageBands(props.imageType ?? ImageType.SCALAR, props.imageBands ?? null);
 
   return {
     imageTexture: props.imageTexture,

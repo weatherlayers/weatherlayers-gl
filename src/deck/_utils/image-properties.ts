@@ -11,7 +11,7 @@ export interface ImageProperties {
   imageInterpolation: ImageInterpolation;
   imageWeight: number;
   imageType: ImageType;
-  imageBands?: ImageBands;
+  imageBands: ImageBands;
   imageUnscale: ImageUnscale;
   imageMinValue: number | null;
   imageMaxValue: number | null;

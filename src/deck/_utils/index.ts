@@ -7,7 +7,7 @@ export * from './texture-data.js';
 export * from './datetime.js';
 export * from './image-interpolation.js';
 export * from './image-type.js';
-export type {ImageBands} from './image-bands.js';
+export * from './image-bands.js';
 export * from './image-unscale.js';
 export * from './unit-system.js';
 export * from './unit-format.js';
