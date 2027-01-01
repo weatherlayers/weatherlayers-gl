@@ -33,11 +33,7 @@ export type CachedLoadFunction<T> = (url: string, options?: CachedLoadOptions<T>
 
 const DEFAULT_CACHE = new Map<string, any>();
 
-function maskData(data: TextureDataArray, nodata: number | null): TextureDataArray {
-  if (nodata == undefined) {
-    return data;
-  }
-
+function maskData(data: Float16Array | Float32Array, nodata: number): Float16Array | Float32Array {
   // modify in place to save memory, the data is not used anywhere else
   for (let i = 0; i < data.length; i++) {
     if (data[i] === nodata) {
@@ -49,7 +45,7 @@ function maskData(data: TextureDataArray, nodata: number | null): TextureDataArr
 }
 
 // Uint8 data can't store NaN, expand 1 band to RGBA with nodata in the alpha channel, same as in PNG
-function maskByteData(data: Uint8Array | Uint8ClampedArray, nodata: number): Uint8Array {
+function maskUint8Data(data: Uint8Array | Uint8ClampedArray, nodata: number): Uint8Array {
   const maskedData = new Uint8Array(data.length * 4);
   for (let i = 0; i < data.length; i++) {
     maskedData[i * 4] = data[i];
@@ -135,20 +131,21 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
   const isFloat16 = geotiffImage.getSampleFormat() === 3 && geotiffImage.getBitsPerSample() === 16;
   const typedData = isFloat16 && typeof Float16Array !== 'undefined' ? new Float16Array(sourceData) : sourceData;
 
+  const width = geotiffImage.getWidth();
+  const height = geotiffImage.getHeight();
+  const isUint8 = typedData instanceof Uint8Array || typedData instanceof Uint8ClampedArray;
+
   // GDAL_NODATA is parsed from text as float64, round it to the data precision to allow for exact comparison
   // e.g. 1.28 is stored in float32 as 1.2799999713897705, -9999 is stored in float16 as -10000
   const nodata = geotiffImage.getGDALNoData();
-  let typedNodata = nodata;
-  if (nodata != undefined && isFloat16Array(typedData)) {
-    typedNodata = Math.f16round(nodata);
-  } else if (nodata != undefined && typedData instanceof Float32Array) {
-    typedNodata = Math.fround(nodata);
+  let data: TextureDataArray = typedData;
+  if (nodata != undefined) {
+    if (!isUint8) {
+      data = maskData(typedData, isFloat16Array(typedData) ? Math.f16round(nodata) : Math.fround(nodata));
+    } else if (typedData.length === width * height) {
+      data = maskUint8Data(typedData, nodata);
+    }
   }
-
-  const width = geotiffImage.getWidth();
-  const height = geotiffImage.getHeight();
-  const isByte = typedData instanceof Uint8Array || typedData instanceof Uint8ClampedArray;
-  const data = isByte && nodata != undefined && typedData.length === width * height ? maskByteData(typedData, nodata) : maskData(typedData, typedNodata);
 
   const textureData = {data, width, height};
   return textureData;
