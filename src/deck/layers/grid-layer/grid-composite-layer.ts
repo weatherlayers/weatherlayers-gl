@@ -280,8 +280,8 @@ export class GridCompositeLayer<ExtraPropsT extends {} = {}> extends CompositeLa
 
     const repeat = isRepeatBounds(bounds as GeoJSON.BBox);
     const imageProperties = {
-      image: bleedImageCached(image, imageType, imageBands, imageBleed, repeat),
-      image2: image2 ? bleedImageCached(image2, imageType, imageBands, imageBleed, repeat) : null,
+      image: bleedImageCached(image, imageBleed, repeat),
+      image2: image2 ? bleedImageCached(image2, imageBleed, repeat) : null,
       imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue,
     };
     const points = getRasterPoints(imageProperties, bounds as GeoJSON.BBox, positions).features.filter(d => !isNaN(d.properties.value));

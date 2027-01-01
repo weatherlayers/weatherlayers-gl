@@ -1,4 +1,4 @@
-import {CompositeLayer, _deepEqual as deepEqual} from '@deck.gl/core';
+import {CompositeLayer} from '@deck.gl/core';
 import type {LayerProps, DefaultProps, UpdateParameters, LayersList} from '@deck.gl/core';
 import type {Texture} from '@luma.gl/core';
 import type {TextureData} from '../../_utils/texture-data.js';
@@ -74,12 +74,12 @@ export class ParticleLayer<ExtraPropsT extends {} = {}> extends CompositeLayer<E
     validateImageUnscale(image, imageUnscale);
     validateImageBands(image, imageType, imageBands);
 
-    if (image !== oldProps.image || image2 !== oldProps.image2 || imageBleed !== oldProps.imageBleed || !deepEqual(imageBands, oldProps.imageBands, 1)) {
+    if (image !== oldProps.image || image2 !== oldProps.image2 || imageBleed !== oldProps.imageBleed) {
       const {device} = this.context;
       const repeat = isRepeatBounds(bounds as GeoJSON.BBox);
   
-      const imageTexture = image ? createTextureCached(device, bleedImageCached(image, imageType, imageBands, imageBleed, repeat)) : null;
-      const imageTexture2 = image2 ? createTextureCached(device, bleedImageCached(image2, imageType, imageBands, imageBleed, repeat)) : null;
+      const imageTexture = image ? createTextureCached(device, bleedImageCached(image, imageBleed, repeat)) : null;
+      const imageTexture2 = image2 ? createTextureCached(device, bleedImageCached(image2, imageBleed, repeat)) : null;
   
       this.setState({imageTexture, imageTexture2});
     }
