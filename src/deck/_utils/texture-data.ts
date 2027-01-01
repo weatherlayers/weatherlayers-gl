@@ -33,17 +33,6 @@ export type CachedLoadFunction<T> = (url: string, options?: CachedLoadOptions<T>
 
 const DEFAULT_CACHE = new Map<string, any>();
 
-function maskFloatData(data: Float16Array | Float32Array, nodata: number): Float16Array | Float32Array {
-  // modify in place to save memory, the data is not used anywhere else
-  for (let i = 0; i < data.length; i++) {
-    if (data[i] === nodata) {
-      data[i] = NaN;
-    }
-  }
-
-  return data;
-}
-
 // uint8 data can't store NaN, expand scalar uint8x1 to uint8x4 with nodata in the alpha channel, same as in PNG
 function maskScalarUint8x1Data(data: Uint8Array | Uint8ClampedArray, nodata: number): Uint8Array {
   const pixelsCount = data.length;
@@ -79,6 +68,17 @@ function maskVectorUint8x2Data(data: Uint8Array | Uint8ClampedArray, nodata: num
     maskedData[i * 4 + 3] = u === nodata && v === nodata ? 0 : 255; // nodata is in both bands
   }
   return maskedData;
+}
+
+function maskFloatData(data: Float16Array | Float32Array, nodata: number): Float16Array | Float32Array {
+  // modify in place to save memory, the data is not used anywhere else
+  for (let i = 0; i < data.length; i++) {
+    if (data[i] === nodata) {
+      data[i] = NaN;
+    }
+  }
+
+  return data;
 }
 
 const imageDecodeQueue = new Queue();
