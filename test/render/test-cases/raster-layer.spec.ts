@@ -2,14 +2,14 @@ import {GlobeView} from '@deck.gl/core';
 import {ImageInterpolation} from '../../../src/deck/_utils/image-interpolation.js';
 import {RasterLayer} from '../../../src/deck/layers/raster-layer/raster-layer.js';
 import type {RasterLayerProps} from '../../../src/deck/layers/raster-layer/raster-layer.js';
-import {createVectorImage, ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, LOCAL_BOUNDS, MERCATOR_BOUNDS, SCALAR_BYTE_PROPS, SCALAR_PALETTE, SCALAR_PROPS, VECTOR_BYTE_PROPS, VECTOR_PALETTE, VECTOR_PROPS, VIEW_STATE} from '../data.js';
+import {createVectorImage, ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, LOCAL_BOUNDS, MERCATOR_BOUNDS, SCALAR_BYTE_PROPS, SCALAR_PALETTE, SCALAR_FLOAT32_PROPS, VECTOR_BYTE_PROPS, VECTOR_PALETTE, VECTOR_FLOAT32_PROPS, VIEW_STATE} from '../data.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
 function createLayer(props: Partial<RasterLayerProps> = {}): RasterLayer {
   return new RasterLayer({
     id: 'raster',
-    ...VECTOR_PROPS,
+    ...VECTOR_FLOAT32_PROPS,
     bounds: GLOBAL_BOUNDS,
     palette: VECTOR_PALETTE,
     ...props,
@@ -18,22 +18,22 @@ function createLayer(props: Partial<RasterLayerProps> = {}): RasterLayer {
 
 const testCases: TestCase[] = [
   {
-    name: 'raster-vector',
+    name: 'raster-vector.float32',
     viewState: VIEW_STATE,
     layers: [createLayer()],
   },
   {
-    name: 'raster-vector-byte',
+    name: 'raster-vector.byte',
     viewState: VIEW_STATE,
     layers: [createLayer(VECTOR_BYTE_PROPS)],
   },
   {
-    name: 'raster-scalar',
+    name: 'raster-scalar.float32',
     viewState: VIEW_STATE,
-    layers: [createLayer({...SCALAR_PROPS, palette: SCALAR_PALETTE})],
+    layers: [createLayer({...SCALAR_FLOAT32_PROPS, palette: SCALAR_PALETTE})],
   },
   {
-    name: 'raster-scalar-byte',
+    name: 'raster-scalar.byte',
     viewState: VIEW_STATE,
     layers: [createLayer({...SCALAR_BYTE_PROPS, palette: SCALAR_PALETTE})],
   },

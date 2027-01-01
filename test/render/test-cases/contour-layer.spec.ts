@@ -1,14 +1,14 @@
 import {GlobeView} from '@deck.gl/core';
 import {ContourLayer} from '../../../src/deck/layers/contour-layer/contour-layer.js';
 import type {ContourLayerProps} from '../../../src/deck/layers/contour-layer/contour-layer.js';
-import {ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, SCALAR_BYTE_PROPS, SCALAR_PALETTE, SCALAR_PROPS, VECTOR_BYTE_PROPS, VECTOR_PALETTE, VECTOR_PROPS, VIEW_STATE} from '../data.js';
+import {ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, SCALAR_BYTE_PROPS, SCALAR_PALETTE, SCALAR_FLOAT32_PROPS, VECTOR_BYTE_PROPS, VECTOR_PALETTE, VECTOR_FLOAT32_PROPS, VIEW_STATE} from '../data.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
 function createLayer(props: Partial<ContourLayerProps> = {}): ContourLayer {
   return new ContourLayer({
     id: 'contour',
-    ...SCALAR_PROPS,
+    ...SCALAR_FLOAT32_PROPS,
     bounds: GLOBAL_BOUNDS,
     palette: SCALAR_PALETTE,
     interval: 4,
@@ -20,22 +20,22 @@ function createLayer(props: Partial<ContourLayerProps> = {}): ContourLayer {
 
 const testCases: TestCase[] = [
   {
-    name: 'contour-vector',
+    name: 'contour-vector.float32',
     viewState: VIEW_STATE,
-    layers: [createLayer({...VECTOR_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
+    layers: [createLayer({...VECTOR_FLOAT32_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
   },
   {
-    name: 'contour-vector-byte',
+    name: 'contour-vector.byte',
     viewState: VIEW_STATE,
     layers: [createLayer({...VECTOR_BYTE_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
   },
   {
-    name: 'contour-scalar',
+    name: 'contour-scalar.float32',
     viewState: VIEW_STATE,
     layers: [createLayer()],
   },
   {
-    name: 'contour-scalar-byte',
+    name: 'contour-scalar.byte',
     viewState: VIEW_STATE,
     layers: [createLayer(SCALAR_BYTE_PROPS)],
   },

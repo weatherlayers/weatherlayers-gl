@@ -79,7 +79,7 @@ export function createByteImage(image: TextureData, [min, max]: [number, number]
 }
 
 // the same data in float32 and uint8
-export const VECTOR_PROPS = {image: createVectorImage(), imageType: ImageType.VECTOR};
+export const VECTOR_FLOAT32_PROPS = {image: createVectorImage(), imageType: ImageType.VECTOR};
 export const VECTOR_BYTE_PROPS = {image: createByteImage(createVectorImage(), VECTOR_IMAGE_UNSCALE), imageType: ImageType.VECTOR, imageUnscale: VECTOR_IMAGE_UNSCALE};
-export const SCALAR_PROPS = {image: createScalarImage(), imageType: ImageType.SCALAR};
+export const SCALAR_FLOAT32_PROPS = {image: createScalarImage(), imageType: ImageType.SCALAR};
 export const SCALAR_BYTE_PROPS = {image: createByteImage(createScalarImage(), SCALAR_IMAGE_UNSCALE), imageType: ImageType.SCALAR, imageUnscale: SCALAR_IMAGE_UNSCALE};

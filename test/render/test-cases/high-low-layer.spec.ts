@@ -27,13 +27,13 @@ const onAfterRender = () => waitForLayer('high-low-composite-value-characters');
 
 const testCases: TestCase[] = [
   {
-    name: 'high-low-scalar',
+    name: 'high-low-scalar.float32',
     viewState: VIEW_STATE,
     layers: [createLayer()],
     onAfterRender: onAfterRender(),
   },
   {
-    name: 'high-low-scalar-byte',
+    name: 'high-low-scalar.byte',
     viewState: VIEW_STATE,
     layers: [createLayer({image: createByteImage(createScalarImage({nodata: false}), SCALAR_IMAGE_UNSCALE), imageUnscale: SCALAR_IMAGE_UNSCALE})],
     onAfterRender: onAfterRender(),

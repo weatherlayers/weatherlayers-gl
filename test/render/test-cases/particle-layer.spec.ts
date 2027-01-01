@@ -3,7 +3,7 @@ import type {Layer} from '@deck.gl/core';
 import {ParticleLayer} from '../../../src/deck/layers/particle-layer/particle-layer.js';
 import type {ParticleLayerProps} from '../../../src/deck/layers/particle-layer/particle-layer.js';
 import {ParticleLineLayer} from '../../../src/deck/layers/particle-layer/particle-line-layer.js';
-import {createVectorImage, GLOBAL_BOUNDS, VECTOR_BYTE_PROPS, VECTOR_PALETTE, VECTOR_PROPS, VIEW_STATE} from '../data.js';
+import {createVectorImage, GLOBAL_BOUNDS, VECTOR_BYTE_PROPS, VECTOR_PALETTE, VECTOR_FLOAT32_PROPS, VIEW_STATE} from '../data.js';
 import type {OnAfterRender, TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
@@ -14,7 +14,7 @@ const STEP_DURATION = 40; // ms
 function createLayer(props: Partial<ParticleLayerProps> = {}): ParticleLayer {
   return new ParticleLayer({
     id: 'particle',
-    ...VECTOR_PROPS,
+    ...VECTOR_FLOAT32_PROPS,
     bounds: GLOBAL_BOUNDS,
     numParticles: 2000,
     maxAge: 20,
@@ -83,12 +83,12 @@ function runSteps({zoomTo}: {zoomTo?: number} = {}): OnAfterRender {
 
 const testCases: TestCase[] = [
   {
-    name: 'particle-vector',
+    name: 'particle-vector.float32',
     viewState: VIEW_STATE,
     layers: [createLayer()],
   },
   {
-    name: 'particle-vector-byte',
+    name: 'particle-vector.byte',
     viewState: VIEW_STATE,
     layers: [createLayer(VECTOR_BYTE_PROPS)],
   },
