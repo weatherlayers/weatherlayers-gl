@@ -83,14 +83,13 @@ function expandVectorUint8x3Data(data: Uint8Array | Uint8ClampedArray): Uint8Arr
 }
 
 function maskFloatData(data: Float16Array | Float32Array, nodata: number): Float16Array | Float32Array {
-  // modify in place to save memory, the data is not used anywhere else
-  for (let i = 0; i < data.length; i++) {
-    if (data[i] === nodata) {
-      data[i] = NaN;
+  const maskedData = data.slice();
+  for (let i = 0; i < maskedData.length; i++) {
+    if (maskedData[i] === nodata) {
+      maskedData[i] = NaN;
     }
   }
-
-  return data;
+  return maskedData;
 }
 
 const imageDecodeQueue = new Queue();
