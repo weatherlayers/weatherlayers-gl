@@ -182,15 +182,21 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
   const nodata = geotiffImage.getGDALNoData();
   let data: TextureDataArray = typedData;
   if (isUint8) {
-    // alpha has priority over nodata
-    if (bandsCount === 1 && nodata != undefined) {
-      data = maskScalarUint8x1Data(typedData, nodata);
-    } else if (bandsCount === 2 && hasAlpha) {
-      data = expandScalarUint8x2Data(typedData);
-    } else if (bandsCount === 2 && nodata != undefined) {
-      data = maskVectorUint8x2Data(typedData, nodata);
-    } else if (bandsCount === 3 && hasAlpha) {
-      data = expandVectorUint8x3Data(typedData);
+    if (bandsCount === 1) {
+      if (nodata != undefined) {
+        data = maskScalarUint8x1Data(typedData, nodata);
+      }
+    } else if (bandsCount === 2) {
+      // alpha has priority over nodata
+      if (hasAlpha) {
+        data = expandScalarUint8x2Data(typedData);
+      } else if (nodata != undefined) {
+        data = maskVectorUint8x2Data(typedData, nodata);
+      }
+    } else if (bandsCount === 3) {
+      if (hasAlpha) {
+        data = expandVectorUint8x3Data(typedData);
+      }
     }
   } else if (isFloat) {
     if (nodata != undefined) {
