@@ -70,15 +70,26 @@ function maskVectorUint8x2Data(data: Uint8Array | Uint8ClampedArray, nodata: num
   return maskedData;
 }
 
+// expand vector uint8x3 with alpha to uint8x4, same as in PNG
+function expandVectorUint8x3Data(data: Uint8Array | Uint8ClampedArray): Uint8Array {
+  const pixelsCount = data.length / 3;
+  const expandedData = new Uint8Array(pixelsCount * 4);
+  for (let i = 0; i < pixelsCount; i++) {
+    expandedData[i * 4] = data[i * 3];
+    expandedData[i * 4 + 1] = data[i * 3 + 1];
+    expandedData[i * 4 + 3] = data[i * 3 + 2];
+  }
+  return expandedData;
+}
+
 function maskFloatData(data: Float16Array | Float32Array, nodata: number): Float16Array | Float32Array {
-  // modify in place to save memory, the data is not used anywhere else
-  for (let i = 0; i < data.length; i++) {
-    if (data[i] === nodata) {
-      data[i] = NaN;
+  const maskedData = data.slice();
+  for (let i = 0; i < maskedData.length; i++) {
+    if (maskedData[i] === nodata) {
+      maskedData[i] = NaN;
     }
   }
-
-  return data;
+  return maskedData;
 }
 
 const imageDecodeQueue = new Queue();
@@ -169,15 +180,23 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
 
   const nodata = geotiffImage.getGDALNoData();
   let data: TextureDataArray = typedData;
-  // alpha has priority over nodata
-  if (isUint8 && bandsCount === 2 && hasAlpha) {
-    data = expandScalarUint8x2Data(typedData);
-  } else if (nodata != undefined) {
-    if (isUint8 && bandsCount === 1) {
-      data = maskScalarUint8x1Data(typedData, nodata);
-    } else if (isUint8 && bandsCount === 2) {
-      data = maskVectorUint8x2Data(typedData, nodata);
-    } else if (isFloat) {
+  if (isUint8) {
+    // alpha has priority over nodata
+    if (hasAlpha) {
+      if (bandsCount === 2) {
+        data = expandScalarUint8x2Data(typedData);
+      } else if (bandsCount === 3) {
+        data = expandVectorUint8x3Data(typedData);
+      }
+    } else if (nodata != undefined) {
+      if (bandsCount === 1) {
+        data = maskScalarUint8x1Data(typedData, nodata);
+      } else if (bandsCount === 2) {
+        data = maskVectorUint8x2Data(typedData, nodata);
+      }
+    }
+  } else if (isFloat) {
+    if (nodata != undefined) {
       // GDAL_NODATA is parsed from text as float64, round it to the data precision to allow for exact comparison
       // e.g. -9999 is stored in float16 as -10000, 1.28 is stored in float32 as 1.2799999713897705
       const typedNodata = isFloat16Array(typedData) ? Math.f16round(nodata) : Math.fround(nodata);

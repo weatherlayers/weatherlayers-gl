@@ -54,6 +54,13 @@ test('loadTextureData', async t => {
     assert.deepStrictEqual([width, height], [3, 1]);
   });
 
+  await t.test('loads vector uint8x3 GeoTIFF with alpha as vector uint8x4', async () => {
+    const url = await createGeotiffUrl(new Uint8Array([1, 2, 255, 0, 0, 0, 0, 254, 255]), 3, null, true);
+    const {data, width, height} = await loadTextureData(url, {cache: false});
+    assert.deepStrictEqual([...data], [1, 2, 0, 255, 0, 0, 0, 0, 0, 254, 0, 255]);
+    assert.deepStrictEqual([width, height], [3, 1]);
+  });
+
   await t.test('loads scalar float16x1 GeoTIFF, nodata is rounded', async () => {
     const url = await createGeotiffUrl(new Float16Array([1.5, -9999, 1000]), 1, -9999);
     const {data, width, height} = await loadTextureData(url, {cache: false});
