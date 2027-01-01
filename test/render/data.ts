@@ -65,7 +65,7 @@ const VECTOR_IMAGE_UNSCALE: [number, number] = [-20, 20];
 export const SCALAR_IMAGE_UNSCALE: [number, number] = [960, 1060];
 
 // the same values in 8 bits, no data is in the alpha channel
-export function createByteImage(image: TextureData, [min, max]: [number, number]): TextureData {
+export function createUint8x4Image(image: TextureData, [min, max]: [number, number]): TextureData {
   const {width, height} = image;
   const bandsCount = image.data.length / (width * height);
   const data = new Uint8Array(width * height * 4);
@@ -78,15 +78,26 @@ export function createByteImage(image: TextureData, [min, max]: [number, number]
   return {data, width, height};
 }
 
+// the same values in 8 bits without no data, e.g. from GeoTIFF
+function createUint8x1Image(image: TextureData, unscale: [number, number]): TextureData {
+  return {...image, data: createUint8x4Image(image, unscale).data.filter((_, i) => i % 4 === 0) as Uint8Array};
+}
+
+function createUint8x2Image(image: TextureData, unscale: [number, number]): TextureData {
+  return {...image, data: createUint8x4Image(image, unscale).data.filter((_, i) => i % 4 < 2) as Uint8Array};
+}
+
 // the same values in float16, values around 1000 are rounded to 0.5 or 1
 export function createFloat16Image(image: TextureData): TextureData {
   return {...image, data: new Float16Array(image.data)};
 }
 
-// the same data in float32, float16 and uint8
-export const VECTOR_FLOAT32_PROPS = {image: createVectorImage(), imageType: ImageType.VECTOR};
-export const VECTOR_FLOAT16_PROPS = {image: createFloat16Image(createVectorImage()), imageType: ImageType.VECTOR};
-export const VECTOR_BYTE_PROPS = {image: createByteImage(createVectorImage(), VECTOR_IMAGE_UNSCALE), imageType: ImageType.VECTOR, imageUnscale: VECTOR_IMAGE_UNSCALE};
-export const SCALAR_FLOAT32_PROPS = {image: createScalarImage(), imageType: ImageType.SCALAR};
-export const SCALAR_FLOAT16_PROPS = {image: createFloat16Image(createScalarImage()), imageType: ImageType.SCALAR};
-export const SCALAR_BYTE_PROPS = {image: createByteImage(createScalarImage(), SCALAR_IMAGE_UNSCALE), imageType: ImageType.SCALAR, imageUnscale: SCALAR_IMAGE_UNSCALE};
+// the same data in uint8, float16 and float32
+export const VECTOR_UINT8X2_PROPS = {image: createUint8x2Image(createVectorImage({nodata: false}), VECTOR_IMAGE_UNSCALE), imageType: ImageType.VECTOR, imageUnscale: VECTOR_IMAGE_UNSCALE};
+export const VECTOR_UINT8X4_PROPS = {image: createUint8x4Image(createVectorImage(), VECTOR_IMAGE_UNSCALE), imageType: ImageType.VECTOR, imageUnscale: VECTOR_IMAGE_UNSCALE};
+export const VECTOR_FLOAT16X2_PROPS = {image: createFloat16Image(createVectorImage()), imageType: ImageType.VECTOR};
+export const VECTOR_FLOAT32X2_PROPS = {image: createVectorImage(), imageType: ImageType.VECTOR};
+export const SCALAR_UINT8X1_PROPS = {image: createUint8x1Image(createScalarImage({nodata: false}), SCALAR_IMAGE_UNSCALE), imageType: ImageType.SCALAR, imageUnscale: SCALAR_IMAGE_UNSCALE};
+export const SCALAR_UINT8X4_PROPS = {image: createUint8x4Image(createScalarImage(), SCALAR_IMAGE_UNSCALE), imageType: ImageType.SCALAR, imageUnscale: SCALAR_IMAGE_UNSCALE};
+export const SCALAR_FLOAT16X1_PROPS = {image: createFloat16Image(createScalarImage()), imageType: ImageType.SCALAR};
+export const SCALAR_FLOAT32X1_PROPS = {image: createScalarImage(), imageType: ImageType.SCALAR};

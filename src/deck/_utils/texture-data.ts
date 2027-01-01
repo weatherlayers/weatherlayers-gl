@@ -33,11 +33,7 @@ export type CachedLoadFunction<T> = (url: string, options?: CachedLoadOptions<T>
 
 const DEFAULT_CACHE = new Map<string, any>();
 
-function maskData(data: TextureDataArray, nodata: number | null): TextureDataArray {
-  if (nodata == undefined) {
-    return data;
-  }
-
+function maskFloatData(data: Float16Array | Float32Array, nodata: number): Float16Array | Float32Array {
   // modify in place to save memory, the data is not used anywhere else
   for (let i = 0; i < data.length; i++) {
     if (data[i] === nodata) {
@@ -46,6 +42,22 @@ function maskData(data: TextureDataArray, nodata: number | null): TextureDataArr
   }
 
   return data;
+}
+
+// uint8 data can't store NaN, expand scalar uint8x1 and vector uint8x2 to uint8x4 with nodata in the alpha channel, same as in PNG
+function maskUint8Data(data: Uint8Array | Uint8ClampedArray, bandsCount: number, nodata: number): Uint8Array {
+  const pixelsCount = data.length / bandsCount;
+  const maskedData = new Uint8Array(pixelsCount * 4);
+  for (let i = 0; i < pixelsCount; i++) {
+    let hasValue = false;
+    for (let band = 0; band < bandsCount; band++) {
+      const value = data[i * bandsCount + band];
+      maskedData[i * 4 + band] = value;
+      hasValue ||= value !== nodata; // nodata is in all bands
+    }
+    maskedData[i * 4 + 3] = hasValue ? 255 : 0;
+  }
+  return maskedData;
 }
 
 const imageDecodeQueue = new Queue();
@@ -125,19 +137,24 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
   const isFloat16 = geotiffImage.getSampleFormat() === 3 && geotiffImage.getBitsPerSample() === 16;
   const typedData = isFloat16 && typeof Float16Array !== 'undefined' ? new Float16Array(sourceData) : sourceData;
 
-  // GDAL_NODATA is parsed from text as float64, round it to the data precision to allow for exact comparison
-  // e.g. 1.28 is stored in float32 as 1.2799999713897705, -9999 is stored in float16 as -10000
-  const nodata = geotiffImage.getGDALNoData();
-  let typedNodata = nodata;
-  if (nodata != undefined && isFloat16Array(typedData)) {
-    typedNodata = Math.f16round(nodata);
-  } else if (nodata != undefined && typedData instanceof Float32Array) {
-    typedNodata = Math.fround(nodata);
-  }
-  const data = maskData(typedData, typedNodata);
-
   const width = geotiffImage.getWidth();
   const height = geotiffImage.getHeight();
+  const bandsCount = typedData.length / (width * height);
+  const isUint8 = typedData instanceof Uint8Array || typedData instanceof Uint8ClampedArray;
+  const isFloat = isFloat16Array(typedData) || typedData instanceof Float32Array;
+
+  const nodata = geotiffImage.getGDALNoData();
+  let data: TextureDataArray = typedData;
+  if (nodata != undefined) {
+    if (isUint8 && bandsCount <= 2) {
+      data = maskUint8Data(typedData, bandsCount, nodata);
+    } else if (isFloat) {
+      // GDAL_NODATA is parsed from text as float64, round it to the data precision to allow for exact comparison
+      // e.g. -9999 is stored in float16 as -10000, 1.28 is stored in float32 as 1.2799999713897705
+      const typedNodata = isFloat16Array(typedData) ? Math.f16round(nodata) : Math.fround(nodata);
+      data = maskFloatData(typedData, typedNodata);
+    }
+  }
 
   const textureData = {data, width, height};
   return textureData;

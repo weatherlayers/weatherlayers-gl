@@ -17,7 +17,7 @@ const ctx = createTestContext('webgl');
 test('raster-picking:webgl', async () => {
   const image = createVectorImage();
   await renderTestCase({
-    name: 'raster-picking',
+    name: 'raster-layer-picking',
     viewState: {longitude: 0, latitude: 0, zoom: 1},
     layers: [new RasterLayer({
       id: 'raster',

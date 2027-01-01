@@ -3,7 +3,7 @@ import type {Layer} from '@deck.gl/core';
 import {ParticleLayer} from '../../../src/deck/layers/particle-layer/particle-layer.js';
 import type {ParticleLayerProps} from '../../../src/deck/layers/particle-layer/particle-layer.js';
 import {ParticleLineLayer} from '../../../src/deck/layers/particle-layer/particle-line-layer.js';
-import {createVectorImage, GLOBAL_BOUNDS, VECTOR_BYTE_PROPS, VECTOR_FLOAT16_PROPS, VECTOR_FLOAT32_PROPS, VECTOR_PALETTE, VIEW_STATE} from '../data.js';
+import {createVectorImage, GLOBAL_BOUNDS, VECTOR_UINT8X4_PROPS, VECTOR_FLOAT16X2_PROPS, VECTOR_FLOAT32X2_PROPS, VECTOR_PALETTE, VIEW_STATE} from '../data.js';
 import type {OnAfterRender, TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
@@ -14,7 +14,7 @@ const STEP_DURATION = 40; // ms
 function createLayer(props: Partial<ParticleLayerProps> = {}): ParticleLayer {
   return new ParticleLayer({
     id: 'particle',
-    ...VECTOR_FLOAT32_PROPS,
+    ...VECTOR_FLOAT32X2_PROPS,
     bounds: GLOBAL_BOUNDS,
     numParticles: 2000,
     maxAge: 20,
@@ -83,61 +83,61 @@ function runSteps({zoomTo}: {zoomTo?: number} = {}): OnAfterRender {
 
 const testCases: TestCase[] = [
   {
-    name: 'particle-vector.float32',
+    name: 'particle-layer.vector.uint8x4',
+    viewState: VIEW_STATE,
+    layers: [createLayer(VECTOR_UINT8X4_PROPS)],
+  },
+  {
+    name: 'particle-layer.vector.float16x2',
+    viewState: VIEW_STATE,
+    layers: [createLayer(VECTOR_FLOAT16X2_PROPS)],
+  },
+  {
+    name: 'particle-layer.vector.float32x2',
     viewState: VIEW_STATE,
     layers: [createLayer()],
   },
   {
-    name: 'particle-vector.float16',
-    viewState: VIEW_STATE,
-    layers: [createLayer(VECTOR_FLOAT16_PROPS)],
-  },
-  {
-    name: 'particle-vector.byte',
-    viewState: VIEW_STATE,
-    layers: [createLayer(VECTOR_BYTE_PROPS)],
-  },
-  {
-    name: 'particle-color-opacity',
+    name: 'particle-layer-color-opacity',
     viewState: VIEW_STATE,
     layers: [createLayer({palette: null, color: [255, 120, 40, 160], opacity: 0.4})],
   },
   {
     // number of particles is rounded to a multiple of 4
-    name: 'particle-odd-num-particles',
+    name: 'particle-layer-odd-num-particles',
     viewState: VIEW_STATE,
     layers: [createLayer({numParticles: 2003, maxAge: 7})],
   },
   {
-    name: 'particle-max-age-1',
+    name: 'particle-layer-max-age-1',
     viewState: VIEW_STATE,
     layers: [createLayer({maxAge: 1})],
   },
   {
     // zooming out drops some particles
-    name: 'particle-zoom-out',
+    name: 'particle-layer-zoom-out',
     viewState: {...VIEW_STATE, zoom: 4},
     layers: [createLayer()],
     onAfterRender: runSteps({zoomTo: 2}),
   },
   {
     // positions need high and low part
-    name: 'particle-high-zoom',
+    name: 'particle-layer-high-zoom',
     viewState: {...HIGH_ZOOM_POSITION, zoom: 16},
     layers: [createLayer({image: createVectorImage({nodata: false})})],
   },
   {
-    name: 'particle-high-zoom-20',
+    name: 'particle-layer-high-zoom-20',
     viewState: {...HIGH_ZOOM_POSITION, zoom: 20},
     layers: [createLayer({image: createVectorImage({nodata: false})})],
   },
   {
-    name: 'particle-antimeridian',
+    name: 'particle-layer-antimeridian',
     viewState: {longitude: 180, latitude: 10, zoom: 16},
     layers: [createLayer({image: createVectorImage({nodata: false})})],
   },
   {
-    name: 'particle-globe',
+    name: 'particle-layer-globe',
     views: new GlobeView(),
     viewState: VIEW_STATE,
     layers: [createLayer()],

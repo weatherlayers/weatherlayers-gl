@@ -1,7 +1,7 @@
 import {beforeAll} from 'vitest';
 import {GridLayer, GridStyle} from '../../../src/deck/layers/grid-layer/grid-layer.js';
 import type {GridLayerProps} from '../../../src/deck/layers/grid-layer/grid-layer.js';
-import {ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, LOCAL_BOUNDS, SCALAR_BYTE_PROPS, SCALAR_FLOAT16_PROPS, SCALAR_FLOAT32_PROPS, VECTOR_BYTE_PROPS, VECTOR_FLOAT16_PROPS, VECTOR_FLOAT32_PROPS, VECTOR_PALETTE, VIEW_STATE} from '../data.js';
+import {ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, LOCAL_BOUNDS, SCALAR_UINT8X1_PROPS, SCALAR_UINT8X4_PROPS, SCALAR_FLOAT16X1_PROPS, SCALAR_FLOAT32X1_PROPS, VECTOR_UINT8X2_PROPS, VECTOR_UINT8X4_PROPS, VECTOR_FLOAT16X2_PROPS, VECTOR_FLOAT32X2_PROPS, VECTOR_PALETTE, VIEW_STATE} from '../data.js';
 import {defaultOnAfterRender, waitForLayer} from '../deck-test-utils.js';
 import type {OnAfterRender, TestCase} from '../deck-test-utils.js';
 import {loadTestFont, TEST_FONT_FAMILY} from '../font.js';
@@ -10,7 +10,7 @@ import {runRenderTestSuite} from '../render-test-suite.js';
 function createLayer(props: Partial<GridLayerProps> = {}): GridLayer {
   return new GridLayer({
     id: 'grid',
-    ...VECTOR_FLOAT32_PROPS,
+    ...VECTOR_FLOAT32X2_PROPS,
     bounds: GLOBAL_BOUNDS,
     palette: VECTOR_PALETTE,
     style: GridStyle.ARROW,
@@ -40,64 +40,75 @@ function updateLayer(layer: GridLayer): OnAfterRender {
 
 const testCases: TestCase[] = [
   {
-    name: 'grid-arrow-vector.float32',
+    name: 'grid-layer-arrow.vector.uint8x2',
+    viewState: VIEW_STATE,
+    layers: [createLayer(VECTOR_UINT8X2_PROPS)],
+  },
+  {
+    name: 'grid-layer-arrow.vector.uint8x4',
+    viewState: VIEW_STATE,
+    layers: [createLayer(VECTOR_UINT8X4_PROPS)],
+  },
+  {
+    name: 'grid-layer-arrow.vector.float16x2',
+    viewState: VIEW_STATE,
+    layers: [createLayer(VECTOR_FLOAT16X2_PROPS)],
+  },
+  {
+    name: 'grid-layer-arrow.vector.float32x2',
     viewState: VIEW_STATE,
     layers: [createLayer()],
   },
   {
-    name: 'grid-arrow-vector.float16',
+    name: 'grid-layer-value.vector.uint8x4',
     viewState: VIEW_STATE,
-    layers: [createLayer(VECTOR_FLOAT16_PROPS)],
-  },
-  {
-    name: 'grid-arrow-vector.byte',
-    viewState: VIEW_STATE,
-    layers: [createLayer(VECTOR_BYTE_PROPS)],
-  },
-  {
-    name: 'grid-value-vector.float32',
-    viewState: VIEW_STATE,
-    layers: [createLayer({...VECTOR_FLOAT32_PROPS, ...VALUE_STYLE_PROPS})],
+    layers: [createLayer({...VECTOR_UINT8X4_PROPS, ...VALUE_STYLE_PROPS})],
     onAfterRender: waitForLayer('grid-composite-text-characters'),
   },
   {
-    name: 'grid-value-vector.float16',
+    name: 'grid-layer-value.vector.float16x2',
     viewState: VIEW_STATE,
-    layers: [createLayer({...VECTOR_FLOAT16_PROPS, ...VALUE_STYLE_PROPS})],
+    layers: [createLayer({...VECTOR_FLOAT16X2_PROPS, ...VALUE_STYLE_PROPS})],
     onAfterRender: waitForLayer('grid-composite-text-characters'),
   },
   {
-    name: 'grid-value-vector.byte',
+    name: 'grid-layer-value.vector.float32x2',
     viewState: VIEW_STATE,
-    layers: [createLayer({...VECTOR_BYTE_PROPS, ...VALUE_STYLE_PROPS})],
+    layers: [createLayer({...VECTOR_FLOAT32X2_PROPS, ...VALUE_STYLE_PROPS})],
     onAfterRender: waitForLayer('grid-composite-text-characters'),
   },
   {
-    name: 'grid-value-scalar.float32',
+    name: 'grid-layer-value.scalar.uint8x1',
     viewState: VIEW_STATE,
-    layers: [createLayer({...SCALAR_FLOAT32_PROPS, ...VALUE_STYLE_PROPS})],
+    layers: [createLayer({...SCALAR_UINT8X1_PROPS, ...VALUE_STYLE_PROPS})],
     onAfterRender: waitForLayer('grid-composite-text-characters'),
   },
   {
-    name: 'grid-value-scalar.float16',
+    name: 'grid-layer-value.scalar.uint8x4',
     viewState: VIEW_STATE,
-    layers: [createLayer({...SCALAR_FLOAT16_PROPS, ...VALUE_STYLE_PROPS})],
+    layers: [createLayer({...SCALAR_UINT8X4_PROPS, ...VALUE_STYLE_PROPS})],
     onAfterRender: waitForLayer('grid-composite-text-characters'),
   },
   {
-    name: 'grid-value-scalar.byte',
+    name: 'grid-layer-value.scalar.float16x1',
     viewState: VIEW_STATE,
-    layers: [createLayer({...SCALAR_BYTE_PROPS, ...VALUE_STYLE_PROPS})],
+    layers: [createLayer({...SCALAR_FLOAT16X1_PROPS, ...VALUE_STYLE_PROPS})],
     onAfterRender: waitForLayer('grid-composite-text-characters'),
   },
   {
-    name: 'grid-wind-barb-antimeridian',
+    name: 'grid-layer-value.scalar.float32x1',
+    viewState: VIEW_STATE,
+    layers: [createLayer({...SCALAR_FLOAT32X1_PROPS, ...VALUE_STYLE_PROPS})],
+    onAfterRender: waitForLayer('grid-composite-text-characters'),
+  },
+  {
+    name: 'grid-layer-wind-barb-antimeridian',
     viewState: ANTIMERIDIAN_VIEW_STATE,
     layers: [createLayer({style: GridStyle.WIND_BARB})],
   },
   {
     // only bounds are updated, the image stays the same
-    name: 'grid-bounds-update',
+    name: 'grid-layer-bounds-update',
     viewState: {longitude: 20, latitude: 20, zoom: 1},
     layers: [createLayer()],
     onAfterRender: updateLayer(createLayer({bounds: LOCAL_BOUNDS})),

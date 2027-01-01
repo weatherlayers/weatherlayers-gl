@@ -12,7 +12,7 @@ function getTextureFormat(image: TextureData): TextureFormat {
     if (bandsCount === 4) {
       return 'rgba8unorm';
     } else if (bandsCount === 2) {
-      return 'rg8unorm'; // TODO: deck.gl 9 verify
+      return 'rg8unorm';
     } else if (bandsCount === 1) {
       return 'r8unorm';
     } else {

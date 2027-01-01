@@ -1,6 +1,6 @@
 import {ImageType} from './image-type.js';
 import type {ImageUnscale} from './image-unscale.js';
-import {mixOne} from './glsl.js';
+import {mixOne, mod} from './glsl.js';
 
 type VectorValue = [u: number, v: number];
 
@@ -10,7 +10,8 @@ export function hasPixelValue(pixel: number[], imageUnscale: ImageUnscale): bool
     // - this happened in 2023.10.2, fixed in 2023.10.3, reverted in 2024.1.0, it's not happening anymore, why?
     // anything smaller causes interpolated nodata edges with linear interpolation
     // pixel[3] >= 255 because sometimes the original value is slightly larger (255.00000000000003)
-    return pixel[3] >= 255;
+    // no nodata without the alpha channel
+    return pixel.length < 4 || pixel[3] >= 255;
   } else {
     return !isNaN(pixel[0]);
   }
@@ -55,7 +56,7 @@ export function getPixelMagnitudeValue(pixel: number[], imageType: ImageType, im
 export function getPixelDirectionValue(pixel: number[], imageType: ImageType, imageUnscale: ImageUnscale): number {
   if (imageType === ImageType.VECTOR) {
     const value = getPixelVectorValue(pixel, imageType, imageUnscale);
-    return ((360 - (Math.atan2(value[1], value[0]) / Math.PI * 180 + 180)) - 270) % 360;
+    return mod((360 - (Math.atan2(value[1], value[0]) / Math.PI * 180 + 180)) - 270, 360);
   } else {
     return NaN;
   }

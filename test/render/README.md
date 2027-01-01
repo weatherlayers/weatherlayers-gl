@@ -23,7 +23,7 @@ If the change is expected, update the golden images and check them before commit
 npm run test-render -- -u
 ```
 
-Use the shared data and views in `data.ts`. Vector data is wind, scalar data is pressure, both in float32, float16 and uint8.
+Use the shared data and views in `data.ts`. Vector data is wind, scalar data is pressure, both in uint8, float16 and float32. Test names end with the data type and the number of bands, e.g. `raster-layer.scalar.uint8x4` or `raster-layer.vector.float32x2`.
 
 GitHub Actions run the tests on Linux. If they fail, the images are attached to the workflow run.
 
