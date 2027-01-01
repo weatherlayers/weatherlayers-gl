@@ -12,6 +12,13 @@ test('bleedImage', async t => {
     assert.deepStrictEqual([...bleedImage(image, 3).data], [10, 20, 30, 30, 30, 30, N, 80, 80, 80, 80, 90]);
   });
 
+  await t.test('extends float16 edges', () => {
+    const image = {data: new Float16Array([10, 20, N, N]), width: 4, height: 1};
+    const {data} = bleedImage(image, 1);
+    assert.ok(data instanceof Float16Array);
+    assert.deepStrictEqual([...data], [10, 20, 20, N]);
+  });
+
   await t.test('does not modify the source image', () => {
     const image = {data: new Float32Array([1, N, N]), width: 3, height: 1};
     bleedImage(image, 3);

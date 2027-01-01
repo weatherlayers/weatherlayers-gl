@@ -1,7 +1,7 @@
 import {beforeAll} from 'vitest';
 import {GridLayer, GridStyle} from '../../../src/deck/layers/grid-layer/grid-layer.js';
 import type {GridLayerProps} from '../../../src/deck/layers/grid-layer/grid-layer.js';
-import {ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, LOCAL_BOUNDS, SCALAR_BYTE_PROPS, SCALAR_FLOAT32_PROPS, VECTOR_BYTE_PROPS, VECTOR_PALETTE, VECTOR_FLOAT32_PROPS, VIEW_STATE} from '../data.js';
+import {ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, LOCAL_BOUNDS, SCALAR_BYTE_PROPS, SCALAR_FLOAT16_PROPS, SCALAR_FLOAT32_PROPS, VECTOR_BYTE_PROPS, VECTOR_FLOAT16_PROPS, VECTOR_FLOAT32_PROPS, VECTOR_PALETTE, VIEW_STATE} from '../data.js';
 import {defaultOnAfterRender, waitForLayer} from '../deck-test-utils.js';
 import type {OnAfterRender, TestCase} from '../deck-test-utils.js';
 import {loadTestFont, TEST_FONT_FAMILY} from '../font.js';
@@ -45,6 +45,11 @@ const testCases: TestCase[] = [
     layers: [createLayer()],
   },
   {
+    name: 'grid-arrow-vector.float16',
+    viewState: VIEW_STATE,
+    layers: [createLayer(VECTOR_FLOAT16_PROPS)],
+  },
+  {
     name: 'grid-arrow-vector.byte',
     viewState: VIEW_STATE,
     layers: [createLayer(VECTOR_BYTE_PROPS)],
@@ -53,6 +58,12 @@ const testCases: TestCase[] = [
     name: 'grid-value-vector.float32',
     viewState: VIEW_STATE,
     layers: [createLayer({...VECTOR_FLOAT32_PROPS, ...VALUE_STYLE_PROPS})],
+    onAfterRender: waitForLayer('grid-composite-text-characters'),
+  },
+  {
+    name: 'grid-value-vector.float16',
+    viewState: VIEW_STATE,
+    layers: [createLayer({...VECTOR_FLOAT16_PROPS, ...VALUE_STYLE_PROPS})],
     onAfterRender: waitForLayer('grid-composite-text-characters'),
   },
   {
@@ -65,6 +76,12 @@ const testCases: TestCase[] = [
     name: 'grid-value-scalar.float32',
     viewState: VIEW_STATE,
     layers: [createLayer({...SCALAR_FLOAT32_PROPS, ...VALUE_STYLE_PROPS})],
+    onAfterRender: waitForLayer('grid-composite-text-characters'),
+  },
+  {
+    name: 'grid-value-scalar.float16',
+    viewState: VIEW_STATE,
+    layers: [createLayer({...SCALAR_FLOAT16_PROPS, ...VALUE_STYLE_PROPS})],
     onAfterRender: waitForLayer('grid-composite-text-characters'),
   },
   {

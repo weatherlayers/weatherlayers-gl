@@ -78,8 +78,15 @@ export function createByteImage(image: TextureData, [min, max]: [number, number]
   return {data, width, height};
 }
 
-// the same data in float32 and uint8
+// the same values in float16, values around 1000 are rounded to 0.5 or 1
+export function createFloat16Image(image: TextureData): TextureData {
+  return {...image, data: new Float16Array(image.data)};
+}
+
+// the same data in float32, float16 and uint8
 export const VECTOR_FLOAT32_PROPS = {image: createVectorImage(), imageType: ImageType.VECTOR};
+export const VECTOR_FLOAT16_PROPS = {image: createFloat16Image(createVectorImage()), imageType: ImageType.VECTOR};
 export const VECTOR_BYTE_PROPS = {image: createByteImage(createVectorImage(), VECTOR_IMAGE_UNSCALE), imageType: ImageType.VECTOR, imageUnscale: VECTOR_IMAGE_UNSCALE};
 export const SCALAR_FLOAT32_PROPS = {image: createScalarImage(), imageType: ImageType.SCALAR};
+export const SCALAR_FLOAT16_PROPS = {image: createFloat16Image(createScalarImage()), imageType: ImageType.SCALAR};
 export const SCALAR_BYTE_PROPS = {image: createByteImage(createScalarImage(), SCALAR_IMAGE_UNSCALE), imageType: ImageType.SCALAR, imageUnscale: SCALAR_IMAGE_UNSCALE};

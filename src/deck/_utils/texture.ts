@@ -1,4 +1,5 @@
 import type {Device, Texture, TextureFormat} from '@luma.gl/core';
+import {isFloat16Array} from './float16.js';
 import type {TextureData} from './texture-data.js';
 
 const textureCache = new WeakMap<Device, WeakMap<TextureData, Texture>>();
@@ -17,6 +18,14 @@ function getTextureFormat(image: TextureData): TextureFormat {
     } else {
       throw new Error('Unsupported data format');
     }
+  } else if (isFloat16Array(data)) {
+    if (bandsCount === 2) {
+      return 'rg16float';
+    } else if (bandsCount === 1) {
+      return 'r16float';
+    } else {
+      throw new Error('Unsupported data format');
+    }
   } else if (data instanceof Float32Array) {
     if (bandsCount === 2) {
       return 'rg32float';
@@ -28,6 +37,12 @@ function getTextureFormat(image: TextureData): TextureFormat {
   } else {
     throw new Error('Unsupported data format');
   }
+}
+
+function getTextureUploadData(image: TextureData): ArrayBufferView {
+  const {data} = image;
+  // luma.gl doesn't upload Float16Array correctly, pass the same bytes as Uint16Array
+  return isFloat16Array(data) ? new Uint16Array(data.buffer, data.byteOffset, data.length) : data;
 }
 
 export function createTextureCached(device: Device, image: TextureData): Texture {
@@ -52,7 +67,7 @@ export function createTextureCached(device: Device, image: TextureData): Texture
         lodMaxClamp: 0,
       },
     });
-    texture.copyImageData({data: image.data});
+    texture.copyImageData({data: getTextureUploadData(image)});
     cache2.set(image, texture);
     return texture;
   })();

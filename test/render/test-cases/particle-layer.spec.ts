@@ -3,7 +3,7 @@ import type {Layer} from '@deck.gl/core';
 import {ParticleLayer} from '../../../src/deck/layers/particle-layer/particle-layer.js';
 import type {ParticleLayerProps} from '../../../src/deck/layers/particle-layer/particle-layer.js';
 import {ParticleLineLayer} from '../../../src/deck/layers/particle-layer/particle-line-layer.js';
-import {createVectorImage, GLOBAL_BOUNDS, VECTOR_BYTE_PROPS, VECTOR_PALETTE, VECTOR_FLOAT32_PROPS, VIEW_STATE} from '../data.js';
+import {createVectorImage, GLOBAL_BOUNDS, VECTOR_BYTE_PROPS, VECTOR_FLOAT16_PROPS, VECTOR_FLOAT32_PROPS, VECTOR_PALETTE, VIEW_STATE} from '../data.js';
 import type {OnAfterRender, TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
@@ -86,6 +86,11 @@ const testCases: TestCase[] = [
     name: 'particle-vector.float32',
     viewState: VIEW_STATE,
     layers: [createLayer()],
+  },
+  {
+    name: 'particle-vector.float16',
+    viewState: VIEW_STATE,
+    layers: [createLayer(VECTOR_FLOAT16_PROPS)],
   },
   {
     name: 'particle-vector.byte',

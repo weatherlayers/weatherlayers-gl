@@ -2,7 +2,7 @@ import type {TypedArrayWithDimensions} from 'geotiff';
 import {getLibrary} from './library.js';
 import {Queue} from './queue.js';
 
-export type TextureDataArray = Uint8Array | Uint8ClampedArray | Float32Array;
+export type TextureDataArray = Uint8Array | Uint8ClampedArray | Float16Array | Float32Array;
 
 export interface TextureData {
   data: TextureDataArray;
