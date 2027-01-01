@@ -35,7 +35,7 @@ test('loadTextureData', async t => {
   });
 
   await t.test('loads float16 GeoTIFF as float32 without Float16Array', async () => {
-    const url = await createGeotiffUrl(new Float16Array([1.5, -9999, 1000]), -9999);
+    const url = await createGeotiffUrl(new Float16Array([1.5, -32768, 1000]), -32768);
     const NativeFloat16Array = globalThis.Float16Array;
     globalThis.Float16Array = undefined as unknown as typeof Float16Array;
     try {

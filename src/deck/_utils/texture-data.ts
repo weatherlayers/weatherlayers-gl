@@ -1,5 +1,5 @@
 import type {TypedArrayWithDimensions} from 'geotiff';
-import {f16round} from './float16.js';
+import {isFloat16Array} from './float16.js';
 import {getLibrary} from './library.js';
 import {Queue} from './queue.js';
 
@@ -129,9 +129,9 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
   // e.g. 1.28 is stored in float32 as 1.2799999713897705, -9999 is stored in float16 as -10000
   const nodata = geotiffImage.getGDALNoData();
   let typedNodata = nodata;
-  if (nodata != undefined && isFloat16) {
-    typedNodata = f16round(nodata);
-  } else if (nodata != undefined && sourceData instanceof Float32Array) {
+  if (nodata != undefined && isFloat16Array(typedData)) {
+    typedNodata = Math.f16round(nodata);
+  } else if (nodata != undefined && typedData instanceof Float32Array) {
     typedNodata = Math.fround(nodata);
   }
   const data = maskData(typedData, typedNodata);
