@@ -38,12 +38,9 @@ function maskData(data: TextureDataArray, nodata: number | null): TextureDataArr
     return data;
   }
 
-  // GDAL_NODATA is parsed from text as float64, round it to the data precision to allow for exact comparison
-  // e.g. 1.28 is stored in Float32Array as 1.2799999713897705
-  const typedNodata = data instanceof Float32Array ? Math.fround(nodata) : nodata;
   // modify in place to save memory, the data is not used anywhere else
   for (let i = 0; i < data.length; i++) {
-    if (data[i] === typedNodata) {
+    if (data[i] === nodata) {
       data[i] = NaN;
     }
   }
@@ -122,14 +119,21 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
   if (!(sourceData instanceof Uint8Array || sourceData instanceof Uint8ClampedArray || sourceData instanceof Float32Array)) {
     throw new Error('Unsupported data format');
   }
-  const nodata = geotiffImage.getGDALNoData();
 
   // geotiff.js returns float16 data as Float32Array, convert it back to save memory
   // remove the conversion with native Float16Array support, see https://github.com/geotiffjs/geotiff.js/pull/478
   const isFloat16 = geotiffImage.getSampleFormat() === 3 && geotiffImage.getBitsPerSample() === 16;
   const typedData = isFloat16 && typeof Float16Array !== 'undefined' ? new Float16Array(sourceData) : sourceData;
-  // e.g. -9999 is stored in float16 as -10000
-  const typedNodata = isFloat16 && nodata != undefined ? f16round(nodata) : nodata;
+
+  // GDAL_NODATA is parsed from text as float64, round it to the data precision to allow for exact comparison
+  // e.g. 1.28 is stored in float32 as 1.2799999713897705, -9999 is stored in float16 as -10000
+  const nodata = geotiffImage.getGDALNoData();
+  let typedNodata = nodata;
+  if (nodata != undefined && isFloat16) {
+    typedNodata = f16round(nodata);
+  } else if (nodata != undefined && sourceData instanceof Float32Array) {
+    typedNodata = Math.fround(nodata);
+  }
   const data = maskData(typedData, typedNodata);
 
   const width = geotiffImage.getWidth();
