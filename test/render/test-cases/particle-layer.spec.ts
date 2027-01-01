@@ -83,17 +83,17 @@ function runSteps({zoomTo}: {zoomTo?: number} = {}): OnAfterRender {
 
 const testCases: TestCase[] = [
   {
-    name: 'particle-vector.uint8x4',
+    name: 'particle.vector.uint8x4',
     viewState: VIEW_STATE,
     layers: [createLayer(VECTOR_UINT8X4_PROPS)],
   },
   {
-    name: 'particle-vector.float16x2',
+    name: 'particle.vector.float16x2',
     viewState: VIEW_STATE,
     layers: [createLayer(VECTOR_FLOAT16X2_PROPS)],
   },
   {
-    name: 'particle-vector.float32x2',
+    name: 'particle.vector.float32x2',
     viewState: VIEW_STATE,
     layers: [createLayer()],
   },
