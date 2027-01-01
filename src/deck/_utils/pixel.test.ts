@@ -46,7 +46,7 @@ test('getPixelSmoothInterpolate', async t => {
     }
   });
 
-  await t.test('keeps exact alpha of uint8x4 with cubic interpolation, unless there is nodata', () => {
+  await t.test('keeps exact alpha of scalar uint8x4 with cubic interpolation, unless there is nodata', () => {
     const uint8x4 = {data: new Uint8Array([10, 0, 0, 255, 20, 0, 0, 255, 30, 0, 0, 255, 40, 0, 0, 255, 0, 0, 0, 0]), width: 5, height: 1};
     assert.strictEqual(getPixelSmoothInterpolate(uint8x4, null, 0, ImageInterpolation.CUBIC, 0, false, 0.3, 0.5)[3], 255);
     assert.strictEqual(getPixelSmoothInterpolate(uint8x4, null, 0, ImageInterpolation.CUBIC, 0, false, 0.9, 0.5)[3], 0);

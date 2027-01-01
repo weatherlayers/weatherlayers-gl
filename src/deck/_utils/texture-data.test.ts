@@ -18,7 +18,7 @@ async function createGeotiffUrl(data: Uint8Array | Float16Array | Float32Array, 
 }
 
 test('loadTextureData', async t => {
-  await t.test('loads float32x1 GeoTIFF', async () => {
+  await t.test('loads scalar float32x1 GeoTIFF', async () => {
     const url = await createGeotiffUrl(new Float32Array([1.5, -9999, 1000]), -9999);
     const {data, width, height} = await loadTextureData(url, {cache: false});
     assert.ok(data instanceof Float32Array);
@@ -26,20 +26,20 @@ test('loadTextureData', async t => {
     assert.deepStrictEqual([width, height], [3, 1]);
   });
 
-  await t.test('loads uint8x1 GeoTIFF', async () => {
+  await t.test('loads scalar uint8x1 GeoTIFF', async () => {
     const url = await createGeotiffUrl(new Uint8Array([1, 0, 255]), null);
     const {data} = await loadTextureData(url, {cache: false});
     assert.deepStrictEqual([...data], [1, 0, 255]);
   });
 
-  await t.test('loads uint8x1 GeoTIFF with nodata as uint8x4', async () => {
+  await t.test('loads scalar uint8x1 GeoTIFF with nodata as scalar uint8x4', async () => {
     const url = await createGeotiffUrl(new Uint8Array([1, 0, 255]), 0);
     const {data, width, height} = await loadTextureData(url, {cache: false});
     assert.deepStrictEqual([...data], [1, 0, 0, 255, 0, 0, 0, 0, 255, 0, 0, 255]);
     assert.deepStrictEqual([width, height], [3, 1]);
   });
 
-  await t.test('loads float16x1 GeoTIFF, nodata is rounded', async () => {
+  await t.test('loads scalar float16x1 GeoTIFF, nodata is rounded', async () => {
     const url = await createGeotiffUrl(new Float16Array([1.5, -9999, 1000]), -9999);
     const {data, width, height} = await loadTextureData(url, {cache: false});
     assert.ok(data instanceof Float16Array);
@@ -47,7 +47,7 @@ test('loadTextureData', async t => {
     assert.deepStrictEqual([width, height], [3, 1]);
   });
 
-  await t.test('loads float16x1 GeoTIFF as float32x1 without Float16Array', async () => {
+  await t.test('loads scalar float16x1 GeoTIFF as scalar float32x1 without Float16Array', async () => {
     const url = await createGeotiffUrl(new Float16Array([1.5, -32768, 1000]), -32768);
     const NativeFloat16Array = globalThis.Float16Array;
     globalThis.Float16Array = undefined as unknown as typeof Float16Array;
