@@ -41,7 +41,7 @@ function getTextureFormat(image: TextureData): TextureFormat {
 
 function getTextureUploadData(image: TextureData): ArrayBufferView {
   const {data} = image;
-  // luma.gl doesn't upload Float16Array correctly, pass the same bytes as Uint16Array
+  // WebGL doesn't accept Float16Array, pass the same bytes as Uint16Array, see https://github.com/KhronosGroup/WebGL/issues/3531
   return isFloat16Array(data) ? new Uint16Array(data.buffer, data.byteOffset, data.length) : data;
 }
 
