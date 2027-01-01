@@ -18,83 +18,83 @@ function createLayer(props: Partial<RasterLayerProps> = {}): RasterLayer {
 
 const testCases: TestCase[] = [
   {
-    name: 'raster.vector.uint8x2',
+    name: 'raster-layer.vector.uint8x2',
     viewState: VIEW_STATE,
     layers: [createLayer(VECTOR_UINT8X2_PROPS)],
   },
   {
-    name: 'raster.vector.uint8x4',
+    name: 'raster-layer.vector.uint8x4',
     viewState: VIEW_STATE,
     layers: [createLayer(VECTOR_UINT8X4_PROPS)],
   },
   {
-    name: 'raster.vector.float16x2',
+    name: 'raster-layer.vector.float16x2',
     viewState: VIEW_STATE,
     layers: [createLayer(VECTOR_FLOAT16X2_PROPS)],
   },
   {
-    name: 'raster.vector.float32x2',
+    name: 'raster-layer.vector.float32x2',
     viewState: VIEW_STATE,
     layers: [createLayer()],
   },
   {
-    name: 'raster.scalar.uint8x1',
+    name: 'raster-layer.scalar.uint8x1',
     viewState: VIEW_STATE,
     layers: [createLayer({...SCALAR_UINT8X1_PROPS, palette: SCALAR_PALETTE})],
   },
   {
-    name: 'raster.scalar.uint8x4',
+    name: 'raster-layer.scalar.uint8x4',
     viewState: VIEW_STATE,
     layers: [createLayer({...SCALAR_UINT8X4_PROPS, palette: SCALAR_PALETTE})],
   },
   {
-    name: 'raster.scalar.float16x1',
+    name: 'raster-layer.scalar.float16x1',
     viewState: VIEW_STATE,
     layers: [createLayer({...SCALAR_FLOAT16X1_PROPS, palette: SCALAR_PALETTE})],
   },
   {
-    name: 'raster.scalar.float32x1',
+    name: 'raster-layer.scalar.float32x1',
     viewState: VIEW_STATE,
     layers: [createLayer({...SCALAR_FLOAT32X1_PROPS, palette: SCALAR_PALETTE})],
   },
   {
-    name: 'raster-linear',
+    name: 'raster-layer-linear',
     viewState: VIEW_STATE,
     layers: [createLayer({imageInterpolation: ImageInterpolation.LINEAR})],
   },
   {
-    name: 'raster-nearest-opacity',
+    name: 'raster-layer-nearest-opacity',
     viewState: VIEW_STATE,
     layers: [createLayer({imageInterpolation: ImageInterpolation.NEAREST, opacity: 0.5})],
   },
   {
     // odd smoothing samples exactly between pixels
-    name: 'raster-smoothing-odd',
+    name: 'raster-layer-smoothing-odd',
     viewState: ANTIMERIDIAN_VIEW_STATE,
     layers: [createLayer({imageSmoothing: 1})],
   },
   {
-    name: 'raster-smoothing-fraction-local',
+    name: 'raster-layer-smoothing-fraction-local',
     viewState: VIEW_STATE,
     layers: [createLayer({imageSmoothing: 1.5, bounds: LOCAL_BOUNDS})],
   },
   {
-    name: 'raster-image-weight',
+    name: 'raster-layer-image-weight',
     viewState: VIEW_STATE,
     layers: [createLayer({image2: createVectorImage({nodata: false, offset: 10}), imageWeight: 0.4})],
   },
   {
-    name: 'raster-min-max-value',
+    name: 'raster-layer-min-max-value',
     viewState: VIEW_STATE,
     layers: [createLayer({imageMinValue: 6, imageMaxValue: 14})],
   },
   {
-    name: 'raster-image-bleed',
+    name: 'raster-layer-image-bleed',
     viewState: VIEW_STATE,
     layers: [createLayer({imageBleed: 1})],
   },
   {
-    name: 'raster-grid-border',
+    name: 'raster-layer-grid-border',
     viewState: VIEW_STATE,
     layers: [createLayer({
       bounds: LOCAL_BOUNDS,
@@ -108,7 +108,7 @@ const testCases: TestCase[] = [
   },
   {
     // muted colors, so that alpha multiplied twice or above 1 is visible
-    name: 'raster-grid-border-muted-color',
+    name: 'raster-layer-grid-border-muted-color',
     viewState: VIEW_STATE,
     layers: [createLayer({
       bounds: LOCAL_BOUNDS,
@@ -121,7 +121,7 @@ const testCases: TestCase[] = [
     })],
   },
   {
-    name: 'raster-transparent-color',
+    name: 'raster-layer-transparent-color',
     viewState: VIEW_STATE,
     layers: [createLayer({
       bounds: LOCAL_BOUNDS,
@@ -133,23 +133,23 @@ const testCases: TestCase[] = [
     imageDiffOptions: {tolerance: 0.05},
   },
   {
-    name: 'raster-antimeridian',
+    name: 'raster-layer-antimeridian',
     viewState: ANTIMERIDIAN_VIEW_STATE,
     layers: [createLayer()],
   },
   {
-    name: 'raster-antimeridian-nearest',
+    name: 'raster-layer-antimeridian-nearest',
     viewState: ANTIMERIDIAN_VIEW_STATE,
     layers: [createLayer({imageInterpolation: ImageInterpolation.NEAREST})],
   },
   {
-    name: 'raster-globe',
+    name: 'raster-layer-globe',
     views: new GlobeView(),
     viewState: VIEW_STATE,
     layers: [createLayer()],
   },
   {
-    name: 'raster-globe-mercator-image',
+    name: 'raster-layer-globe-mercator-image',
     views: new GlobeView(),
     viewState: VIEW_STATE,
     layers: [createLayer({bounds: MERCATOR_BOUNDS, _imageCoordinateSystem: 'cartesian'})],

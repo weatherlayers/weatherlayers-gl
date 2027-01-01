@@ -83,61 +83,61 @@ function runSteps({zoomTo}: {zoomTo?: number} = {}): OnAfterRender {
 
 const testCases: TestCase[] = [
   {
-    name: 'particle.vector.uint8x4',
+    name: 'particle-layer.vector.uint8x4',
     viewState: VIEW_STATE,
     layers: [createLayer(VECTOR_UINT8X4_PROPS)],
   },
   {
-    name: 'particle.vector.float16x2',
+    name: 'particle-layer.vector.float16x2',
     viewState: VIEW_STATE,
     layers: [createLayer(VECTOR_FLOAT16X2_PROPS)],
   },
   {
-    name: 'particle.vector.float32x2',
+    name: 'particle-layer.vector.float32x2',
     viewState: VIEW_STATE,
     layers: [createLayer()],
   },
   {
-    name: 'particle-color-opacity',
+    name: 'particle-layer-color-opacity',
     viewState: VIEW_STATE,
     layers: [createLayer({palette: null, color: [255, 120, 40, 160], opacity: 0.4})],
   },
   {
     // number of particles is rounded to a multiple of 4
-    name: 'particle-odd-num-particles',
+    name: 'particle-layer-odd-num-particles',
     viewState: VIEW_STATE,
     layers: [createLayer({numParticles: 2003, maxAge: 7})],
   },
   {
-    name: 'particle-max-age-1',
+    name: 'particle-layer-max-age-1',
     viewState: VIEW_STATE,
     layers: [createLayer({maxAge: 1})],
   },
   {
     // zooming out drops some particles
-    name: 'particle-zoom-out',
+    name: 'particle-layer-zoom-out',
     viewState: {...VIEW_STATE, zoom: 4},
     layers: [createLayer()],
     onAfterRender: runSteps({zoomTo: 2}),
   },
   {
     // positions need high and low part
-    name: 'particle-high-zoom',
+    name: 'particle-layer-high-zoom',
     viewState: {...HIGH_ZOOM_POSITION, zoom: 16},
     layers: [createLayer({image: createVectorImage({nodata: false})})],
   },
   {
-    name: 'particle-high-zoom-20',
+    name: 'particle-layer-high-zoom-20',
     viewState: {...HIGH_ZOOM_POSITION, zoom: 20},
     layers: [createLayer({image: createVectorImage({nodata: false})})],
   },
   {
-    name: 'particle-antimeridian',
+    name: 'particle-layer-antimeridian',
     viewState: {longitude: 180, latitude: 10, zoom: 16},
     layers: [createLayer({image: createVectorImage({nodata: false})})],
   },
   {
-    name: 'particle-globe',
+    name: 'particle-layer-globe',
     views: new GlobeView(),
     viewState: VIEW_STATE,
     layers: [createLayer()],

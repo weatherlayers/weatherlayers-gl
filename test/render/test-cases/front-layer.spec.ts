@@ -31,24 +31,24 @@ function createLayer(props: Partial<FrontLayerProps<Front>> = {}): FrontLayer<Fr
 // Views are chosen to avoid it, a new view may need to be moved slightly.
 const testCases: TestCase[] = [
   {
-    name: 'front-types',
+    name: 'front-layer-types',
     viewState: VIEW_STATE,
     layers: [createLayer()],
   },
   {
-    name: 'front-style',
+    name: 'front-layer-style',
     viewState: VIEW_STATE,
     layers: [createLayer({width: 5, iconSize: 30, coldColor: [0, 160, 160], warmColor: [255, 140, 0], occludedColor: [90, 90, 90]})],
   },
   {
     // more icons are visible after zooming in
-    name: 'front-high-zoom',
+    name: 'front-layer-high-zoom',
     viewState: {longitude: 0, latitude: 58, zoom: 6},
     layers: [createLayer()],
   },
   {
     // longitudes continue over 180, icons are placed across the antimeridian
-    name: 'front-antimeridian-high-latitude',
+    name: 'front-layer-antimeridian-high-latitude',
     viewState: {longitude: 180, latitude: 73, zoom: 2.5},
     layers: [createLayer({data: [
       {type: FrontType.COLD, path: [[150, 76], [170, 79], [190, 77], [210, 79]]},
@@ -56,7 +56,7 @@ const testCases: TestCase[] = [
     ]})],
   },
   {
-    name: 'front-globe',
+    name: 'front-layer-globe',
     views: new GlobeView(),
     viewState: {longitude: 0, latitude: 35, zoom: 2},
     layers: [createLayer({data: [

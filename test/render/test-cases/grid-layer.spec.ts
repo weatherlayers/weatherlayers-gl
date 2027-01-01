@@ -40,75 +40,75 @@ function updateLayer(layer: GridLayer): OnAfterRender {
 
 const testCases: TestCase[] = [
   {
-    name: 'grid-arrow.vector.uint8x2',
+    name: 'grid-layer-arrow.vector.uint8x2',
     viewState: VIEW_STATE,
     layers: [createLayer(VECTOR_UINT8X2_PROPS)],
   },
   {
-    name: 'grid-arrow.vector.uint8x4',
+    name: 'grid-layer-arrow.vector.uint8x4',
     viewState: VIEW_STATE,
     layers: [createLayer(VECTOR_UINT8X4_PROPS)],
   },
   {
-    name: 'grid-arrow.vector.float16x2',
+    name: 'grid-layer-arrow.vector.float16x2',
     viewState: VIEW_STATE,
     layers: [createLayer(VECTOR_FLOAT16X2_PROPS)],
   },
   {
-    name: 'grid-arrow.vector.float32x2',
+    name: 'grid-layer-arrow.vector.float32x2',
     viewState: VIEW_STATE,
     layers: [createLayer()],
   },
   {
-    name: 'grid-value.vector.uint8x4',
+    name: 'grid-layer-value.vector.uint8x4',
     viewState: VIEW_STATE,
     layers: [createLayer({...VECTOR_UINT8X4_PROPS, ...VALUE_STYLE_PROPS})],
     onAfterRender: waitForLayer('grid-composite-text-characters'),
   },
   {
-    name: 'grid-value.vector.float16x2',
+    name: 'grid-layer-value.vector.float16x2',
     viewState: VIEW_STATE,
     layers: [createLayer({...VECTOR_FLOAT16X2_PROPS, ...VALUE_STYLE_PROPS})],
     onAfterRender: waitForLayer('grid-composite-text-characters'),
   },
   {
-    name: 'grid-value.vector.float32x2',
+    name: 'grid-layer-value.vector.float32x2',
     viewState: VIEW_STATE,
     layers: [createLayer({...VECTOR_FLOAT32X2_PROPS, ...VALUE_STYLE_PROPS})],
     onAfterRender: waitForLayer('grid-composite-text-characters'),
   },
   {
-    name: 'grid-value.scalar.uint8x1',
+    name: 'grid-layer-value.scalar.uint8x1',
     viewState: VIEW_STATE,
     layers: [createLayer({...SCALAR_UINT8X1_PROPS, ...VALUE_STYLE_PROPS})],
     onAfterRender: waitForLayer('grid-composite-text-characters'),
   },
   {
-    name: 'grid-value.scalar.uint8x4',
+    name: 'grid-layer-value.scalar.uint8x4',
     viewState: VIEW_STATE,
     layers: [createLayer({...SCALAR_UINT8X4_PROPS, ...VALUE_STYLE_PROPS})],
     onAfterRender: waitForLayer('grid-composite-text-characters'),
   },
   {
-    name: 'grid-value.scalar.float16x1',
+    name: 'grid-layer-value.scalar.float16x1',
     viewState: VIEW_STATE,
     layers: [createLayer({...SCALAR_FLOAT16X1_PROPS, ...VALUE_STYLE_PROPS})],
     onAfterRender: waitForLayer('grid-composite-text-characters'),
   },
   {
-    name: 'grid-value.scalar.float32x1',
+    name: 'grid-layer-value.scalar.float32x1',
     viewState: VIEW_STATE,
     layers: [createLayer({...SCALAR_FLOAT32X1_PROPS, ...VALUE_STYLE_PROPS})],
     onAfterRender: waitForLayer('grid-composite-text-characters'),
   },
   {
-    name: 'grid-wind-barb-antimeridian',
+    name: 'grid-layer-wind-barb-antimeridian',
     viewState: ANTIMERIDIAN_VIEW_STATE,
     layers: [createLayer({style: GridStyle.WIND_BARB})],
   },
   {
     // only bounds are updated, the image stays the same
-    name: 'grid-bounds-update',
+    name: 'grid-layer-bounds-update',
     viewState: {longitude: 20, latitude: 20, zoom: 1},
     layers: [createLayer()],
     onAfterRender: updateLayer(createLayer({bounds: LOCAL_BOUNDS})),

@@ -20,47 +20,47 @@ function createLayer(props: Partial<ContourLayerProps> = {}): ContourLayer {
 
 const testCases: TestCase[] = [
   {
-    name: 'contour.vector.uint8x4',
+    name: 'contour-layer.vector.uint8x4',
     viewState: VIEW_STATE,
     layers: [createLayer({...VECTOR_UINT8X4_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
   },
   {
-    name: 'contour.vector.float16x2',
+    name: 'contour-layer.vector.float16x2',
     viewState: VIEW_STATE,
     layers: [createLayer({...VECTOR_FLOAT16X2_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
   },
   {
-    name: 'contour.vector.float32x2',
+    name: 'contour-layer.vector.float32x2',
     viewState: VIEW_STATE,
     layers: [createLayer({...VECTOR_FLOAT32X2_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
   },
   {
-    name: 'contour.scalar.uint8x4',
+    name: 'contour-layer.scalar.uint8x4',
     viewState: VIEW_STATE,
     layers: [createLayer(SCALAR_UINT8X4_PROPS)],
   },
   {
-    name: 'contour.scalar.float16x1',
+    name: 'contour-layer.scalar.float16x1',
     viewState: VIEW_STATE,
     layers: [createLayer(SCALAR_FLOAT16X1_PROPS)],
   },
   {
-    name: 'contour.scalar.float32x1',
+    name: 'contour-layer.scalar.float32x1',
     viewState: VIEW_STATE,
     layers: [createLayer()],
   },
   {
-    name: 'contour-color',
+    name: 'contour-layer-color',
     viewState: VIEW_STATE,
     layers: [createLayer({palette: null, color: [255, 120, 40]})],
   },
   {
-    name: 'contour-antimeridian',
+    name: 'contour-layer-antimeridian',
     viewState: ANTIMERIDIAN_VIEW_STATE,
     layers: [createLayer()],
   },
   {
-    name: 'contour-globe',
+    name: 'contour-layer-globe',
     views: new GlobeView(),
     viewState: VIEW_STATE,
     layers: [createLayer()],

@@ -27,31 +27,31 @@ const onAfterRender = () => waitForLayer('high-low-composite-value-characters');
 
 const testCases: TestCase[] = [
   {
-    name: 'high-low.scalar.uint8x4',
+    name: 'high-low-layer.scalar.uint8x4',
     viewState: VIEW_STATE,
     layers: [createLayer({image: createUint8x4Image(createScalarImage({nodata: false}), SCALAR_IMAGE_UNSCALE), imageUnscale: SCALAR_IMAGE_UNSCALE})],
     onAfterRender: onAfterRender(),
   },
   {
-    name: 'high-low.scalar.float16x1',
+    name: 'high-low-layer.scalar.float16x1',
     viewState: VIEW_STATE,
     layers: [createLayer({image: createFloat16Image(createScalarImage({nodata: false}))})],
     onAfterRender: onAfterRender(),
   },
   {
-    name: 'high-low.scalar.float32x1',
+    name: 'high-low-layer.scalar.float32x1',
     viewState: VIEW_STATE,
     layers: [createLayer()],
     onAfterRender: onAfterRender(),
   },
   {
-    name: 'high-low-palette',
+    name: 'high-low-layer-palette',
     viewState: VIEW_STATE,
     layers: [createLayer({palette: SCALAR_PALETTE})],
     onAfterRender: onAfterRender(),
   },
   {
-    name: 'high-low-unit-format-style',
+    name: 'high-low-layer-unit-format-style',
     viewState: VIEW_STATE,
     layers: [createLayer({
       unitFormat: {unit: 'inHg', scale: 0.02953, decimals: 2},
@@ -63,7 +63,7 @@ const testCases: TestCase[] = [
     onAfterRender: onAfterRender(),
   },
   {
-    name: 'high-low-globe',
+    name: 'high-low-layer-globe',
     views: new GlobeView(),
     viewState: {longitude: 0, latitude: 10, zoom: 1.4},
     layers: [createLayer({textSize: 20})],
@@ -72,7 +72,7 @@ const testCases: TestCase[] = [
   {
     // Weaker highs and lows are hidden by stronger ones. The text size is chosen so that each label
     // is either fully visible or hidden, labels at the edge of a collision are almost transparent.
-    name: 'high-low-collision',
+    name: 'high-low-layer-collision',
     viewState: VIEW_STATE,
     layers: [createLayer({textSize: 30})],
     onAfterRender: onAfterRender(),
