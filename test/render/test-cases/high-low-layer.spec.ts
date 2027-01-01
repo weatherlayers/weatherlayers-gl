@@ -27,9 +27,9 @@ const onAfterRender = () => waitForLayer('high-low-composite-value-characters');
 
 const testCases: TestCase[] = [
   {
-    name: 'high-low-scalar.float32x1',
+    name: 'high-low-scalar.uint8x4',
     viewState: VIEW_STATE,
-    layers: [createLayer()],
+    layers: [createLayer({image: createUint8x4Image(createScalarImage({nodata: false}), SCALAR_IMAGE_UNSCALE), imageUnscale: SCALAR_IMAGE_UNSCALE})],
     onAfterRender: onAfterRender(),
   },
   {
@@ -39,9 +39,9 @@ const testCases: TestCase[] = [
     onAfterRender: onAfterRender(),
   },
   {
-    name: 'high-low-scalar.uint8x4',
+    name: 'high-low-scalar.float32x1',
     viewState: VIEW_STATE,
-    layers: [createLayer({image: createUint8x4Image(createScalarImage({nodata: false}), SCALAR_IMAGE_UNSCALE), imageUnscale: SCALAR_IMAGE_UNSCALE})],
+    layers: [createLayer()],
     onAfterRender: onAfterRender(),
   },
   {

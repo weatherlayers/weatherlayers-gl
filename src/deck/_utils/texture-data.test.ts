@@ -18,14 +18,6 @@ async function createGeotiffUrl(data: Uint8Array | Float16Array | Float32Array, 
 }
 
 test('loadTextureData', async t => {
-  await t.test('loads scalar float32x1 GeoTIFF', async () => {
-    const url = await createGeotiffUrl(new Float32Array([1.5, -9999, 1000]), -9999);
-    const {data, width, height} = await loadTextureData(url, {cache: false});
-    assert.ok(data instanceof Float32Array);
-    assert.deepStrictEqual([...data], [1.5, NaN, 1000]);
-    assert.deepStrictEqual([width, height], [3, 1]);
-  });
-
   await t.test('loads scalar uint8x1 GeoTIFF', async () => {
     const url = await createGeotiffUrl(new Uint8Array([1, 0, 255]), null);
     const {data} = await loadTextureData(url, {cache: false});
@@ -58,5 +50,13 @@ test('loadTextureData', async t => {
     } finally {
       globalThis.Float16Array = NativeFloat16Array;
     }
+  });
+
+  await t.test('loads scalar float32x1 GeoTIFF', async () => {
+    const url = await createGeotiffUrl(new Float32Array([1.5, -9999, 1000]), -9999);
+    const {data, width, height} = await loadTextureData(url, {cache: false});
+    assert.ok(data instanceof Float32Array);
+    assert.deepStrictEqual([...data], [1.5, NaN, 1000]);
+    assert.deepStrictEqual([width, height], [3, 1]);
   });
 });

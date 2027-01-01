@@ -12,7 +12,7 @@ export function bleedImage(image: TextureData, distance: number, repeat: boolean
   const {data, width, height} = image;
   const pixelsCount = width * height;
   const bandsCount = data.length / pixelsCount;
-  const isFloat = data instanceof Float32Array || isFloat16Array(data);
+  const isFloat = isFloat16Array(data) || data instanceof Float32Array;
   if (!isFloat && bandsCount !== 4) {
     // no nodata
     return image;

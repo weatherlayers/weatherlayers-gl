@@ -3,7 +3,7 @@ import type {Layer} from '@deck.gl/core';
 import {ParticleLayer} from '../../../src/deck/layers/particle-layer/particle-layer.js';
 import type {ParticleLayerProps} from '../../../src/deck/layers/particle-layer/particle-layer.js';
 import {ParticleLineLayer} from '../../../src/deck/layers/particle-layer/particle-line-layer.js';
-import {createVectorImage, GLOBAL_BOUNDS, VECTOR_FLOAT16X2_PROPS, VECTOR_FLOAT32X2_PROPS, VECTOR_PALETTE, VECTOR_UINT8X4_PROPS, VIEW_STATE} from '../data.js';
+import {createVectorImage, GLOBAL_BOUNDS, VECTOR_UINT8X4_PROPS, VECTOR_FLOAT16X2_PROPS, VECTOR_PALETTE, VECTOR_FLOAT32X2_PROPS, VIEW_STATE} from '../data.js';
 import type {OnAfterRender, TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
@@ -83,9 +83,9 @@ function runSteps({zoomTo}: {zoomTo?: number} = {}): OnAfterRender {
 
 const testCases: TestCase[] = [
   {
-    name: 'particle-vector.float32x2',
+    name: 'particle-vector.uint8x4',
     viewState: VIEW_STATE,
-    layers: [createLayer()],
+    layers: [createLayer(VECTOR_UINT8X4_PROPS)],
   },
   {
     name: 'particle-vector.float16x2',
@@ -93,9 +93,9 @@ const testCases: TestCase[] = [
     layers: [createLayer(VECTOR_FLOAT16X2_PROPS)],
   },
   {
-    name: 'particle-vector.uint8x4',
+    name: 'particle-vector.float32x2',
     viewState: VIEW_STATE,
-    layers: [createLayer(VECTOR_UINT8X4_PROPS)],
+    layers: [createLayer()],
   },
   {
     name: 'particle-color-opacity',

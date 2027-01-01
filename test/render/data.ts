@@ -88,11 +88,11 @@ export function createFloat16Image(image: TextureData): TextureData {
   return {...image, data: new Float16Array(image.data)};
 }
 
-// the same data in float32, float16 and uint8
-export const VECTOR_FLOAT32X2_PROPS = {image: createVectorImage(), imageType: ImageType.VECTOR};
-export const VECTOR_FLOAT16X2_PROPS = {image: createFloat16Image(createVectorImage()), imageType: ImageType.VECTOR};
+// the same data in uint8, float16 and float32
 export const VECTOR_UINT8X4_PROPS = {image: createUint8x4Image(createVectorImage(), VECTOR_IMAGE_UNSCALE), imageType: ImageType.VECTOR, imageUnscale: VECTOR_IMAGE_UNSCALE};
-export const SCALAR_FLOAT32X1_PROPS = {image: createScalarImage(), imageType: ImageType.SCALAR};
-export const SCALAR_FLOAT16X1_PROPS = {image: createFloat16Image(createScalarImage()), imageType: ImageType.SCALAR};
+export const VECTOR_FLOAT16X2_PROPS = {image: createFloat16Image(createVectorImage()), imageType: ImageType.VECTOR};
+export const VECTOR_FLOAT32X2_PROPS = {image: createVectorImage(), imageType: ImageType.VECTOR};
 export const SCALAR_UINT8X1_PROPS = {image: createUint8x1Image(createScalarImage({nodata: false}), SCALAR_IMAGE_UNSCALE), imageType: ImageType.SCALAR, imageUnscale: SCALAR_IMAGE_UNSCALE};
 export const SCALAR_UINT8X4_PROPS = {image: createUint8x4Image(createScalarImage(), SCALAR_IMAGE_UNSCALE), imageType: ImageType.SCALAR, imageUnscale: SCALAR_IMAGE_UNSCALE};
+export const SCALAR_FLOAT16X1_PROPS = {image: createFloat16Image(createScalarImage()), imageType: ImageType.SCALAR};
+export const SCALAR_FLOAT32X1_PROPS = {image: createScalarImage(), imageType: ImageType.SCALAR};

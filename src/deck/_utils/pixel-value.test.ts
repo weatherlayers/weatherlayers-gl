@@ -8,11 +8,9 @@ import {getPixelDirectionValue, getPixelMagnitudeValue, hasPixelValue} from './p
 const IMAGE_UNSCALE: ImageUnscale = [-100, 155];
 
 test('hasPixelValue', async t => {
-  await t.test('reads nodata from NaN in scalar float32x1 and vector float32x2', () => {
-    assert.strictEqual(hasPixelValue([0], null), true);
-    assert.strictEqual(hasPixelValue([NaN], null), false);
-    assert.strictEqual(hasPixelValue([1, 2], null), true);
-    assert.strictEqual(hasPixelValue([NaN, NaN], null), false);
+  await t.test('has no nodata in scalar uint8x1 and vector uint8x2', () => {
+    assert.strictEqual(hasPixelValue([0], IMAGE_UNSCALE), true);
+    assert.strictEqual(hasPixelValue([0, 0], IMAGE_UNSCALE), true);
   });
 
   await t.test('reads nodata from the alpha channel in scalar and vector uint8x4', () => {
@@ -22,9 +20,11 @@ test('hasPixelValue', async t => {
     assert.strictEqual(hasPixelValue([0, 0, 0, 0], IMAGE_UNSCALE), false);
   });
 
-  await t.test('has no nodata in scalar uint8x1 and vector uint8x2', () => {
-    assert.strictEqual(hasPixelValue([0], IMAGE_UNSCALE), true);
-    assert.strictEqual(hasPixelValue([0, 0], IMAGE_UNSCALE), true);
+  await t.test('reads nodata from NaN in scalar float32x1 and vector float32x2', () => {
+    assert.strictEqual(hasPixelValue([0], null), true);
+    assert.strictEqual(hasPixelValue([NaN], null), false);
+    assert.strictEqual(hasPixelValue([1, 2], null), true);
+    assert.strictEqual(hasPixelValue([NaN, NaN], null), false);
   });
 });
 

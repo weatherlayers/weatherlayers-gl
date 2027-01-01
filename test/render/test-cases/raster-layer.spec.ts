@@ -2,7 +2,7 @@ import {GlobeView} from '@deck.gl/core';
 import {ImageInterpolation} from '../../../src/deck/_utils/image-interpolation.js';
 import {RasterLayer} from '../../../src/deck/layers/raster-layer/raster-layer.js';
 import type {RasterLayerProps} from '../../../src/deck/layers/raster-layer/raster-layer.js';
-import {createVectorImage, ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, LOCAL_BOUNDS, MERCATOR_BOUNDS, SCALAR_FLOAT16X1_PROPS, SCALAR_FLOAT32X1_PROPS, SCALAR_PALETTE, SCALAR_UINT8X1_PROPS, SCALAR_UINT8X4_PROPS, VECTOR_FLOAT16X2_PROPS, VECTOR_FLOAT32X2_PROPS, VECTOR_PALETTE, VECTOR_UINT8X4_PROPS, VIEW_STATE} from '../data.js';
+import {createVectorImage, ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, LOCAL_BOUNDS, MERCATOR_BOUNDS, SCALAR_UINT8X1_PROPS, SCALAR_UINT8X4_PROPS, SCALAR_PALETTE, SCALAR_FLOAT16X1_PROPS, SCALAR_FLOAT32X1_PROPS, VECTOR_UINT8X4_PROPS, VECTOR_FLOAT16X2_PROPS, VECTOR_PALETTE, VECTOR_FLOAT32X2_PROPS, VIEW_STATE} from '../data.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
@@ -18,9 +18,9 @@ function createLayer(props: Partial<RasterLayerProps> = {}): RasterLayer {
 
 const testCases: TestCase[] = [
   {
-    name: 'raster-vector.float32x2',
+    name: 'raster-vector.uint8x4',
     viewState: VIEW_STATE,
-    layers: [createLayer()],
+    layers: [createLayer(VECTOR_UINT8X4_PROPS)],
   },
   {
     name: 'raster-vector.float16x2',
@@ -28,19 +28,14 @@ const testCases: TestCase[] = [
     layers: [createLayer(VECTOR_FLOAT16X2_PROPS)],
   },
   {
-    name: 'raster-vector.uint8x4',
+    name: 'raster-vector.float32x2',
     viewState: VIEW_STATE,
-    layers: [createLayer(VECTOR_UINT8X4_PROPS)],
+    layers: [createLayer()],
   },
   {
-    name: 'raster-scalar.float32x1',
+    name: 'raster-scalar.uint8x1',
     viewState: VIEW_STATE,
-    layers: [createLayer({...SCALAR_FLOAT32X1_PROPS, palette: SCALAR_PALETTE})],
-  },
-  {
-    name: 'raster-scalar.float16x1',
-    viewState: VIEW_STATE,
-    layers: [createLayer({...SCALAR_FLOAT16X1_PROPS, palette: SCALAR_PALETTE})],
+    layers: [createLayer({...SCALAR_UINT8X1_PROPS, palette: SCALAR_PALETTE})],
   },
   {
     name: 'raster-scalar.uint8x4',
@@ -48,9 +43,14 @@ const testCases: TestCase[] = [
     layers: [createLayer({...SCALAR_UINT8X4_PROPS, palette: SCALAR_PALETTE})],
   },
   {
-    name: 'raster-scalar.uint8x1',
+    name: 'raster-scalar.float16x1',
     viewState: VIEW_STATE,
-    layers: [createLayer({...SCALAR_UINT8X1_PROPS, palette: SCALAR_PALETTE})],
+    layers: [createLayer({...SCALAR_FLOAT16X1_PROPS, palette: SCALAR_PALETTE})],
+  },
+  {
+    name: 'raster-scalar.float32x1',
+    viewState: VIEW_STATE,
+    layers: [createLayer({...SCALAR_FLOAT32X1_PROPS, palette: SCALAR_PALETTE})],
   },
   {
     name: 'raster-linear',

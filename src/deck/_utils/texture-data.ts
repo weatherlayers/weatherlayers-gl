@@ -134,7 +134,7 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
   const width = geotiffImage.getWidth();
   const height = geotiffImage.getHeight();
   const isUint8 = typedData instanceof Uint8Array || typedData instanceof Uint8ClampedArray;
-  const isFloat = typedData instanceof Float32Array || isFloat16Array(typedData);
+  const isFloat = isFloat16Array(typedData) || typedData instanceof Float32Array;
 
   const nodata = geotiffImage.getGDALNoData();
   let data: TextureDataArray = typedData;
@@ -143,7 +143,7 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
       data = maskUint8Data(typedData, nodata);
     } else if (isFloat) {
       // GDAL_NODATA is parsed from text as float64, round it to the data precision to allow for exact comparison
-      // e.g. 1.28 is stored in float32 as 1.2799999713897705, -9999 is stored in float16 as -10000
+      // e.g. -9999 is stored in float16 as -10000, 1.28 is stored in float32 as 1.2799999713897705
       const typedNodata = isFloat16Array(typedData) ? Math.f16round(nodata) : Math.fround(nodata);
       data = maskFloatData(typedData, typedNodata);
     }

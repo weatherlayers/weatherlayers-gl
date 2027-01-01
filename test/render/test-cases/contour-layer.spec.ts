@@ -1,7 +1,7 @@
 import {GlobeView} from '@deck.gl/core';
 import {ContourLayer} from '../../../src/deck/layers/contour-layer/contour-layer.js';
 import type {ContourLayerProps} from '../../../src/deck/layers/contour-layer/contour-layer.js';
-import {ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, SCALAR_FLOAT16X1_PROPS, SCALAR_FLOAT32X1_PROPS, SCALAR_PALETTE, SCALAR_UINT8X4_PROPS, VECTOR_FLOAT16X2_PROPS, VECTOR_FLOAT32X2_PROPS, VECTOR_PALETTE, VECTOR_UINT8X4_PROPS, VIEW_STATE} from '../data.js';
+import {ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, SCALAR_UINT8X4_PROPS, SCALAR_FLOAT16X1_PROPS, SCALAR_PALETTE, SCALAR_FLOAT32X1_PROPS, VECTOR_UINT8X4_PROPS, VECTOR_FLOAT16X2_PROPS, VECTOR_PALETTE, VECTOR_FLOAT32X2_PROPS, VIEW_STATE} from '../data.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
@@ -20,9 +20,9 @@ function createLayer(props: Partial<ContourLayerProps> = {}): ContourLayer {
 
 const testCases: TestCase[] = [
   {
-    name: 'contour-vector.float32x2',
+    name: 'contour-vector.uint8x4',
     viewState: VIEW_STATE,
-    layers: [createLayer({...VECTOR_FLOAT32X2_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
+    layers: [createLayer({...VECTOR_UINT8X4_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
   },
   {
     name: 'contour-vector.float16x2',
@@ -30,14 +30,14 @@ const testCases: TestCase[] = [
     layers: [createLayer({...VECTOR_FLOAT16X2_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
   },
   {
-    name: 'contour-vector.uint8x4',
+    name: 'contour-vector.float32x2',
     viewState: VIEW_STATE,
-    layers: [createLayer({...VECTOR_UINT8X4_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
+    layers: [createLayer({...VECTOR_FLOAT32X2_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
   },
   {
-    name: 'contour-scalar.float32x1',
+    name: 'contour-scalar.uint8x4',
     viewState: VIEW_STATE,
-    layers: [createLayer()],
+    layers: [createLayer(SCALAR_UINT8X4_PROPS)],
   },
   {
     name: 'contour-scalar.float16x1',
@@ -45,9 +45,9 @@ const testCases: TestCase[] = [
     layers: [createLayer(SCALAR_FLOAT16X1_PROPS)],
   },
   {
-    name: 'contour-scalar.uint8x4',
+    name: 'contour-scalar.float32x1',
     viewState: VIEW_STATE,
-    layers: [createLayer(SCALAR_UINT8X4_PROPS)],
+    layers: [createLayer()],
   },
   {
     name: 'contour-color',
