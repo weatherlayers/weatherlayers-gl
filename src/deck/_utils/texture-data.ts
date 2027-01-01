@@ -48,6 +48,16 @@ function maskData(data: TextureDataArray, nodata: number | null): TextureDataArr
   return data;
 }
 
+// Uint8 data can't store NaN, expand 1 band to RGBA with nodata in the alpha channel, same as in PNG
+function maskByteData(data: Uint8Array | Uint8ClampedArray, nodata: number): Uint8Array {
+  const maskedData = new Uint8Array(data.length * 4);
+  for (let i = 0; i < data.length; i++) {
+    maskedData[i * 4] = data[i];
+    maskedData[i * 4 + 3] = data[i] === nodata ? 0 : 255;
+  }
+  return maskedData;
+}
+
 const imageDecodeQueue = new Queue();
 
 async function loadImage(url: string, options?: LoadOptions): Promise<TextureData> {
@@ -134,10 +144,11 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
   } else if (nodata != undefined && typedData instanceof Float32Array) {
     typedNodata = Math.fround(nodata);
   }
-  const data = maskData(typedData, typedNodata);
 
   const width = geotiffImage.getWidth();
   const height = geotiffImage.getHeight();
+  const isByte = typedData instanceof Uint8Array || typedData instanceof Uint8ClampedArray;
+  const data = isByte && nodata != undefined && typedData.length === width * height ? maskByteData(typedData, nodata) : maskData(typedData, typedNodata);
 
   const textureData = {data, width, height};
   return textureData;

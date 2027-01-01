@@ -78,6 +78,11 @@ export function createByteImage(image: TextureData, [min, max]: [number, number]
   return {data, width, height};
 }
 
+// the same values in 8 bits without no data, e.g. from GeoTIFF
+function createByte1BandImage(image: TextureData, unscale: [number, number]): TextureData {
+  return {...image, data: createByteImage(image, unscale).data.filter((_, i) => i % 4 === 0) as Uint8Array};
+}
+
 // the same values in float16, values around 1000 are rounded to 0.5 or 1
 export function createFloat16Image(image: TextureData): TextureData {
   return {...image, data: new Float16Array(image.data)};
@@ -89,4 +94,5 @@ export const VECTOR_FLOAT16_PROPS = {image: createFloat16Image(createVectorImage
 export const VECTOR_BYTE_PROPS = {image: createByteImage(createVectorImage(), VECTOR_IMAGE_UNSCALE), imageType: ImageType.VECTOR, imageUnscale: VECTOR_IMAGE_UNSCALE};
 export const SCALAR_FLOAT32_PROPS = {image: createScalarImage(), imageType: ImageType.SCALAR};
 export const SCALAR_FLOAT16_PROPS = {image: createFloat16Image(createScalarImage()), imageType: ImageType.SCALAR};
+export const SCALAR_BYTE_1_BAND_PROPS = {image: createByte1BandImage(createScalarImage({nodata: false}), SCALAR_IMAGE_UNSCALE), imageType: ImageType.SCALAR, imageUnscale: SCALAR_IMAGE_UNSCALE};
 export const SCALAR_BYTE_PROPS = {image: createByteImage(createScalarImage(), SCALAR_IMAGE_UNSCALE), imageType: ImageType.SCALAR, imageUnscale: SCALAR_IMAGE_UNSCALE};
