@@ -14,7 +14,7 @@ bool isNaN(float value) {
 
 // move the selected bands to xy, keep alpha
 vec4 getPixelBands(vec4 pixel, vec2 imageBands) {
-  return vec4(pixel[int(imageBands.x)], pixel[int(imageBands.y)], 0., pixel.a);
+  return vec4(pixel[int(imageBands.x) - 1], pixel[int(imageBands.y) - 1], 0., pixel.a);
 }
 
 bool hasPixelValue(vec4 pixel, vec2 imageUnscale) {

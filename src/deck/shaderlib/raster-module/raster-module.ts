@@ -61,7 +61,7 @@ function getUniforms(props: Partial<RasterModuleProps> = {}): Partial<RasterModu
     imageInterpolation: Object.values(ImageInterpolation).indexOf(props.imageInterpolation ?? ImageInterpolation.NEAREST),
     imageWeight: props.imageTexture2 !== props.imageTexture && props.imageWeight ? props.imageWeight : 0,
     imageType: Object.values(ImageType).indexOf(props.imageType ?? ImageType.SCALAR),
-    imageBands: [imageBands[0] - 1, (imageBands[1] ?? imageBands[0]) - 1], // numbered from 0 in the shader
+    imageBands: [imageBands[0], imageBands[1] ?? imageBands[0]],
     imageUnscale: props.imageUnscale ?? [0, 0],
     imageMinValue: props.imageMinValue ?? Number.MIN_SAFE_INTEGER,
     imageMaxValue: props.imageMaxValue ?? Number.MAX_SAFE_INTEGER,
