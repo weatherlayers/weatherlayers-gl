@@ -174,6 +174,7 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
   const height = geotiffImage.getHeight();
   const bandsCount = typedData.length / (width * height);
   const isUint8 = typedData instanceof Uint8Array || typedData instanceof Uint8ClampedArray;
+  const isFloat = isFloat16Array(typedData) || typedData instanceof Float32Array;
 
   // the last band is alpha, distinguishes scalar uint8x2 with alpha from vector uint8x2
   const hasAlpha = geotiffImage.fileDirectory.getValue('ExtraSamples')?.at(-1) === 2;
@@ -191,11 +192,13 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
     } else if (bandsCount === 3 && hasAlpha) {
       data = expandVectorUint8x3Data(typedData);
     }
-  } else if (nodata != undefined) {
-    // GDAL_NODATA is parsed from text as float64, round it to the data precision to allow for exact comparison
-    // e.g. -9999 is stored in float16 as -10000, 1.28 is stored in float32 as 1.2799999713897705
-    const typedNodata = isFloat16Array(typedData) ? Math.f16round(nodata) : Math.fround(nodata);
-    data = maskFloatData(typedData, typedNodata);
+  } else if (isFloat) {
+    if (nodata != undefined) {
+      // GDAL_NODATA is parsed from text as float64, round it to the data precision to allow for exact comparison
+      // e.g. -9999 is stored in float16 as -10000, 1.28 is stored in float32 as 1.2799999713897705
+      const typedNodata = isFloat16Array(typedData) ? Math.f16round(nodata) : Math.fround(nodata);
+      data = maskFloatData(typedData, typedNodata);
+    }
   }
 
   const textureData = {data, width, height};
