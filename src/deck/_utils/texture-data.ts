@@ -60,6 +60,17 @@ function maskUint8Data(data: Uint8Array | Uint8ClampedArray, bandsCount: number,
   return maskedData;
 }
 
+// expand scalar uint8x2 with value and alpha to uint8x4, same as in PNG
+function expandUint8AlphaData(data: Uint8Array | Uint8ClampedArray): Uint8Array {
+  const pixelsCount = data.length / 2;
+  const expandedData = new Uint8Array(pixelsCount * 4);
+  for (let i = 0; i < pixelsCount; i++) {
+    expandedData[i * 4] = data[i * 2];
+    expandedData[i * 4 + 3] = data[i * 2 + 1];
+  }
+  return expandedData;
+}
+
 const imageDecodeQueue = new Queue();
 
 async function loadImage(url: string, options?: LoadOptions): Promise<TextureData> {
@@ -143,9 +154,14 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
   const isUint8 = typedData instanceof Uint8Array || typedData instanceof Uint8ClampedArray;
   const isFloat = isFloat16Array(typedData) || typedData instanceof Float32Array;
 
+  // the last band is alpha, distinguishes scalar uint8x2 with value and alpha from vector uint8x2
+  const hasAlpha = geotiffImage.fileDirectory.getValue('ExtraSamples')?.at(-1) === 2;
+
   const nodata = geotiffImage.getGDALNoData();
   let data: TextureDataArray = typedData;
-  if (nodata != undefined) {
+  if (isUint8 && bandsCount === 2 && hasAlpha) {
+    data = expandUint8AlphaData(typedData);
+  } else if (nodata != undefined) {
     if (isUint8 && bandsCount <= 2) {
       data = maskUint8Data(typedData, bandsCount, nodata);
     } else if (isFloat) {
