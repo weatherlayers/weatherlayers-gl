@@ -45,7 +45,11 @@ void main(void) {
   // https://www.shadertoy.com/view/Mlfyz2
   // offset contour position by a small epsilon, so that flat areas with the value exactly on the contour are not filled, the contour is drawn at their boundary instead
   float factor = abs(fract(contourValue + 0.5 + 0.001) - 0.5); // contour position, min 0: contour, max 0.5: between contours
-  float dFactor = length(vec2(dFdx(contourValue), dFdy(contourValue))); // contour derivation, consistent width in screen space; dFdx, dFdy provides better constant thickness than fwidth
+  vec2 dContourValue = vec2(dFdx(contourValue), dFdy(contourValue)); // dFdx, dFdy provides better constant thickness than fwidth
+  // ignore derivation from adjacent nodata, otherwise edges of nodata in float data are drawn as contours
+  dContourValue.x = isNaN(dContourValue.x) ? 0. : dContourValue.x;
+  dContourValue.y = isNaN(dContourValue.y) ? 0. : dContourValue.y;
+  float dFactor = length(dContourValue); // contour derivation, consistent width in screen space
   float contourOpacity = 1. - clamp((factor / dFactor) + 0.5 - contourWidth, 0., 1.);
   if (dFactor == 0.) {
     // drop flat areas
