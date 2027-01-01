@@ -102,11 +102,12 @@ export class ContourBitmapLayer<ExtraPropsT extends {} = {}> extends BitmapLayer
   }
 
   updateState(params: UpdateParameters<this>): void {
-    const {palette} = params.props;
+    const {palette} = ensureDefaultProps(params.props, defaultProps);
+    const oldProps = ensureDefaultProps(params.oldProps, defaultProps);
 
     super.updateState(params);
 
-    if (palette !== params.oldProps.palette) {
+    if (palette !== oldProps.palette) {
       this._updatePalette();
     }
   }

@@ -170,7 +170,8 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
   }
 
   updateState(params: UpdateParameters<this>): void {
-    const {imageType, numParticles, maxAge, width, palette, visible} = params.props;
+    const {imageType, numParticles, maxAge, width, palette, visible} = ensureDefaultProps(params.props, defaultProps);
+    const oldProps = ensureDefaultProps(params.oldProps, defaultProps);
 
     super.updateState(params);
 
@@ -185,16 +186,16 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     }
 
     if (
-      imageType !== params.oldProps.imageType ||
-      numParticles !== params.oldProps.numParticles ||
-      maxAge !== params.oldProps.maxAge ||
-      width !== params.oldProps.width ||
-      visible !== params.oldProps.visible
+      imageType !== oldProps.imageType ||
+      numParticles !== oldProps.numParticles ||
+      maxAge !== oldProps.maxAge ||
+      width !== oldProps.width ||
+      visible !== oldProps.visible
     ) {
       this._setupSimulation();
     }
 
-    if (palette !== params.oldProps.palette) {
+    if (palette !== oldProps.palette) {
       this._updatePalette();
     }
   }

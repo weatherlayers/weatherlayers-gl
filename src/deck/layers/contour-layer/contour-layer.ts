@@ -66,17 +66,16 @@ export class ContourLayer<ExtraPropsT extends {} = {}> extends CompositeLayer<Ex
   }
 
   updateState(params: UpdateParameters<this>): void {
-    const {image, image2, imageBleed, bounds} = params.props;
-    const {imageType, imageBands, imageUnscale} = ensureDefaultProps(params.props, defaultProps);
+    const {image, image2, imageBleed, imageType, imageBands, imageUnscale, bounds} = ensureDefaultProps(params.props, defaultProps);
+    const oldProps = ensureDefaultProps(params.oldProps, defaultProps);
 
     super.updateState(params);
 
     validateImageUnscale(image, imageUnscale);
     validateImageBands(image, imageType, imageBands);
 
-    if (image !== params.oldProps.image || image2 !== params.oldProps.image2 || imageBleed !== params.oldProps.imageBleed || !deepEqual(imageBands, params.oldProps.imageBands, 1)) {
+    if (image !== oldProps.image || image2 !== oldProps.image2 || imageBleed !== oldProps.imageBleed || !deepEqual(imageBands, oldProps.imageBands, 1)) {
       const {device} = this.context;
-      const {image, image2} = this.props;
       const repeat = isRepeatBounds(bounds as GeoJSON.BBox);
       const nodataBand = getImageBands(imageType, imageBands)[0];
   

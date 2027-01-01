@@ -37,8 +37,7 @@ export class GridLayer<ExtraPropsT extends {} = {}> extends CompositeLayer<Extra
   }
 
   updateState(params: UpdateParameters<this>): void {
-    const {image} = params.props;
-    const {imageType, imageBands, imageUnscale} = ensureDefaultProps(params.props, defaultProps);
+    const {image, imageType, imageBands, imageUnscale} = ensureDefaultProps(params.props, defaultProps);
 
     super.updateState(params);
 

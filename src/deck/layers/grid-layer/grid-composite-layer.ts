@@ -176,7 +176,8 @@ export class GridCompositeLayer<ExtraPropsT extends {} = {}> extends CompositeLa
   }
 
   updateState(params: UpdateParameters<this>): void {
-    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue, bounds, style, density, unitFormat, textFormatFunction, textFontFamily, textSize, textColor, textOutlineWidth, textOutlineColor, iconSize, iconColor, palette, visible} = params.props;
+    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue, bounds, style, density, unitFormat, textFormatFunction, textFontFamily, textSize, textColor, textOutlineWidth, textOutlineColor, iconSize, iconColor, palette, visible} = ensureDefaultProps(params.props, defaultProps);
+    const oldProps = ensureDefaultProps(params.oldProps, defaultProps);
 
     super.updateState(params);
 
@@ -189,50 +190,50 @@ export class GridCompositeLayer<ExtraPropsT extends {} = {}> extends CompositeLa
 
     if (
       !this.state.iconStyle ||
-      style !== params.oldProps.style
+      style !== oldProps.style
     ) {
       this._updateIconStyle();
     }
 
     if (
-      density !== params.oldProps.density ||
+      density !== oldProps.density ||
       params.changeFlags.viewportChanged
     ) {
       this._updatePositions();
     }
 
     if (
-      image !== params.oldProps.image ||
-      image2 !== params.oldProps.image2 ||
-      imageBleed !== params.oldProps.imageBleed ||
-      imageSmoothing !== params.oldProps.imageSmoothing ||
-      imageInterpolation !== params.oldProps.imageInterpolation ||
-      imageWeight !== params.oldProps.imageWeight ||
-      imageType !== params.oldProps.imageType ||
-      !deepEqual(imageBands, params.oldProps.imageBands, 1) ||
-      imageUnscale !== params.oldProps.imageUnscale ||
-      imageMinValue !== params.oldProps.imageMinValue ||
-      imageMaxValue !== params.oldProps.imageMaxValue ||
-      !deepEqual(bounds, params.oldProps.bounds, 1) ||
-      visible !== params.oldProps.visible
+      image !== oldProps.image ||
+      image2 !== oldProps.image2 ||
+      imageBleed !== oldProps.imageBleed ||
+      imageSmoothing !== oldProps.imageSmoothing ||
+      imageInterpolation !== oldProps.imageInterpolation ||
+      imageWeight !== oldProps.imageWeight ||
+      imageType !== oldProps.imageType ||
+      !deepEqual(imageBands, oldProps.imageBands, 1) ||
+      imageUnscale !== oldProps.imageUnscale ||
+      imageMinValue !== oldProps.imageMinValue ||
+      imageMaxValue !== oldProps.imageMaxValue ||
+      !deepEqual(bounds, oldProps.bounds, 1) ||
+      visible !== oldProps.visible
     ) {
       this._updateFeatures();
     }
 
-    if (palette !== params.oldProps.palette) {
+    if (palette !== oldProps.palette) {
       this._updatePalette();
     }
 
     if (
-      unitFormat !== params.oldProps.unitFormat ||
-      textFormatFunction !== params.oldProps.textFormatFunction ||
-      textFontFamily !== params.oldProps.textFontFamily ||
-      textSize !== params.oldProps.textSize ||
-      textColor !== params.oldProps.textColor ||
-      textOutlineWidth !== params.oldProps.textOutlineWidth ||
-      textOutlineColor !== params.oldProps.textOutlineColor ||
-      iconSize !== params.oldProps.iconSize ||
-      iconColor !== params.oldProps.iconColor
+      unitFormat !== oldProps.unitFormat ||
+      textFormatFunction !== oldProps.textFormatFunction ||
+      textFontFamily !== oldProps.textFontFamily ||
+      textSize !== oldProps.textSize ||
+      textColor !== oldProps.textColor ||
+      textOutlineWidth !== oldProps.textOutlineWidth ||
+      textOutlineColor !== oldProps.textOutlineColor ||
+      iconSize !== oldProps.iconSize ||
+      iconColor !== oldProps.iconColor
     ) {
       this._redrawVisibleFeatures();
     }
