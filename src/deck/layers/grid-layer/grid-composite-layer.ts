@@ -12,6 +12,8 @@ import {isRepeatBounds} from '../../_utils/bounds.js';
 import {bleedImageCached} from '../../_utils/bleed.js';
 import {ImageInterpolation} from '../../_utils/image-interpolation.js';
 import {ImageType} from '../../_utils/image-type.js';
+import {getImageBands} from '../../_utils/image-bands.js';
+import type {ImageBands} from '../../_utils/image-bands.js';
 import type {ImageUnscale} from '../../_utils/image-unscale.js';
 import type {UnitFormat} from '../../_utils/unit-format.js';
 import {isViewportInZoomBounds} from '../../_utils/viewport.js';
@@ -31,6 +33,7 @@ type _GridCompositeLayerProps = CompositeLayerProps & {
   imageInterpolation: ImageInterpolation;
   imageWeight: number;
   imageType: ImageType;
+  imageBands: ImageBands;
   imageUnscale: ImageUnscale;
   imageMinValue: number | null;
   imageMaxValue: number | null;
@@ -63,6 +66,7 @@ const defaultProps: DefaultProps<GridCompositeLayerProps> = {
   imageInterpolation: {type: 'object', value: ImageInterpolation.CUBIC},
   imageWeight: {type: 'number', value: 0},
   imageType: {type: 'object', value: ImageType.SCALAR},
+  imageBands: {type: 'array', value: null, compare: true},
   imageUnscale: {type: 'array', value: null},
   imageMinValue: {type: 'object', value: null},
   imageMaxValue: {type: 'object', value: null},
@@ -172,7 +176,7 @@ export class GridCompositeLayer<ExtraPropsT extends {} = {}> extends CompositeLa
   }
 
   updateState(params: UpdateParameters<this>): void {
-    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, bounds, style, density, unitFormat, textFormatFunction, textFontFamily, textSize, textColor, textOutlineWidth, textOutlineColor, iconSize, iconColor, palette, visible} = params.props;
+    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue, bounds, style, density, unitFormat, textFormatFunction, textFontFamily, textSize, textColor, textOutlineWidth, textOutlineColor, iconSize, iconColor, palette, visible} = params.props;
 
     super.updateState(params);
 
@@ -205,6 +209,7 @@ export class GridCompositeLayer<ExtraPropsT extends {} = {}> extends CompositeLa
       imageInterpolation !== params.oldProps.imageInterpolation ||
       imageWeight !== params.oldProps.imageWeight ||
       imageType !== params.oldProps.imageType ||
+      !deepEqual(imageBands, params.oldProps.imageBands, 1) ||
       imageUnscale !== params.oldProps.imageUnscale ||
       imageMinValue !== params.oldProps.imageMinValue ||
       imageMaxValue !== params.oldProps.imageMaxValue ||
@@ -267,17 +272,18 @@ export class GridCompositeLayer<ExtraPropsT extends {} = {}> extends CompositeLa
   }
 
   private _updateFeatures(): void {
-    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, bounds} = ensureDefaultProps(this.props, defaultProps);
+    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue, bounds} = ensureDefaultProps(this.props, defaultProps);
     const {positions} = this.state;
     if (!image || !positions) {
       return;
     }
 
     const repeat = isRepeatBounds(bounds as GeoJSON.BBox);
+    const nodataBand = getImageBands(imageType, imageBands)[0];
     const imageProperties = {
-      image: bleedImageCached(image, imageBleed, repeat),
-      image2: image2 ? bleedImageCached(image2, imageBleed, repeat) : null,
-      imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue,
+      image: bleedImageCached(image, imageBleed, repeat, nodataBand),
+      image2: image2 ? bleedImageCached(image2, imageBleed, repeat, nodataBand) : null,
+      imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue,
     };
     const points = getRasterPoints(imageProperties, bounds as GeoJSON.BBox, positions).features.filter(d => !isNaN(d.properties.value));
 

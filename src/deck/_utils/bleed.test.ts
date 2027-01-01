@@ -27,6 +27,12 @@ test('bleedImage', async t => {
     assert.deepStrictEqual([...bleedImage(image, 1).data], [1, -1, 1, -1, NaN, NaN]);
   });
 
+  await t.test('reads nodata of float32x2 from the selected band', () => {
+    const image = {data: new Float32Array([1, 5, 2, NaN]), width: 2, height: 1};
+    assert.strictEqual(bleedImage(image, 1, false, 1), image);
+    assert.deepStrictEqual([...bleedImage(image, 1, false, 2).data], [1, 5, 1, 5]);
+  });
+
   await t.test('does not modify the source image', () => {
     const image = {data: new Float32Array([1, NaN, NaN]), width: 3, height: 1};
     bleedImage(image, 3);
@@ -64,5 +70,10 @@ test('bleedImageCached', async t => {
     const image = {data: new Float32Array([1, NaN, NaN, NaN]), width: 4, height: 1};
     assert.strictEqual(bleedImageCached(image, 1), bleedImageCached(image, 1));
     assert.notStrictEqual(bleedImageCached(image, 1), bleedImageCached(image, 2));
+  });
+
+  await t.test('shares the result for all bands of uint8x4', () => {
+    const image = {data: new Uint8Array([1, 2, 3, 255, 0, 0, 0, 0]), width: 2, height: 1};
+    assert.strictEqual(bleedImageCached(image, 1, false, 1), bleedImageCached(image, 1, false, 2));
   });
 });

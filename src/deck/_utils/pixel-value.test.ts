@@ -3,9 +3,22 @@ import test from 'node:test';
 
 import {ImageType} from './image-type.js';
 import type {ImageUnscale} from './image-unscale.js';
-import {getPixelDirectionValue, getPixelMagnitudeValue, hasPixelValue} from './pixel-value.js';
+import {getPixelBands, getPixelDirectionValue, getPixelMagnitudeValue, hasPixelValue} from './pixel-value.js';
 
 const IMAGE_UNSCALE: ImageUnscale = [-100, 155];
+
+test('getPixelBands', async t => {
+  await t.test('selects bands', () => {
+    assert.deepStrictEqual(getPixelBands([5], [1]), [5, 0]);
+    assert.deepStrictEqual(getPixelBands([5, 6], [2]), [6, 0]);
+    assert.deepStrictEqual(getPixelBands([5, 6], [1, 2]), [5, 6]);
+  });
+
+  await t.test('keeps alpha of uint8x4', () => {
+    assert.deepStrictEqual(getPixelBands([5, 6, 7, 255], [3]), [7, 0, 0, 255]);
+    assert.deepStrictEqual(getPixelBands([5, 6, 7, 255], [2, 3]), [6, 7, 0, 255]);
+  });
+});
 
 test('hasPixelValue', async t => {
   await t.test('has no nodata in scalar uint8x1 and vector uint8x2', () => {

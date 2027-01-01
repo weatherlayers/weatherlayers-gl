@@ -6,6 +6,7 @@ import {DEFAULT_LINE_WIDTH, DEFAULT_LINE_COLOR, ensureDefaultProps} from '../../
 import {ensureWebGLDevice} from '../../_utils/device.js';
 import {ImageInterpolation} from '../../_utils/image-interpolation.js';
 import {ImageType} from '../../_utils/image-type.js';
+import type {ImageBands} from '../../_utils/image-bands.js';
 import type {ImageUnscale} from '../../_utils/image-unscale.js';
 import {isViewportGlobe, isViewportInZoomBounds, getViewportSubdivisionStep} from '../../_utils/viewport.js';
 import {parsePalette} from '../../_utils/palette.js';
@@ -29,6 +30,7 @@ type _ContourBitmapLayerProps = BitmapLayerProps & {
   imageInterpolation: ImageInterpolation;
   imageWeight: number;
   imageType: ImageType;
+  imageBands: ImageBands;
   imageUnscale: ImageUnscale;
   imageMinValue: number | null;
   imageMaxValue: number | null;
@@ -53,6 +55,7 @@ const defaultProps: DefaultProps<ContourBitmapLayerProps> = {
   imageInterpolation: {type: 'object', value: ImageInterpolation.CUBIC},
   imageWeight: {type: 'number', value: 0},
   imageType: {type: 'object', value: ImageType.SCALAR},
+  imageBands: {type: 'array', value: null, compare: true},
   imageUnscale: {type: 'object', value: null},
   imageMinValue: {type: 'object', value: null},
   imageMaxValue: {type: 'object', value: null},
@@ -111,7 +114,7 @@ export class ContourBitmapLayer<ExtraPropsT extends {} = {}> extends BitmapLayer
   draw(opts: any): void {
     const {device, viewport} = this.context;
     const {model} = this.state;
-    const {imageTexture, imageTexture2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, bounds, _imageCoordinateSystem, transparentColor, minZoom, maxZoom, color, interval, majorInterval, width} = ensureDefaultProps(this.props, defaultProps);
+    const {imageTexture, imageTexture2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue, bounds, _imageCoordinateSystem, transparentColor, minZoom, maxZoom, color, interval, majorInterval, width} = ensureDefaultProps(this.props, defaultProps);
     const {paletteTexture, paletteBounds} = this.state;
     if (!imageTexture) {
       return;
@@ -128,7 +131,7 @@ export class ContourBitmapLayer<ExtraPropsT extends {} = {}> extends BitmapLayer
         raster: {
           imageTexture: imageTexture ?? createEmptyTextureCached(device),
           imageTexture2: imageTexture2 ?? createEmptyTextureCached(device),
-          imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue,
+          imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue,
         } satisfies RasterModuleProps,
         palette: {
           paletteTexture: paletteTexture ?? createEmptyTextureCached(device),

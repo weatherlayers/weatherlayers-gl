@@ -1,8 +1,9 @@
 import type {ImageProperties} from './image-properties.js';
 import {ImageInterpolation} from './image-interpolation.js';
 import {ImageType} from './image-type.js';
+import {getImageBands} from './image-bands.js';
 import {getProjectFunction} from './project.js';
-import {hasPixelValue, getPixelMagnitudeValue, getPixelDirectionValue} from './pixel-value.js';
+import {getPixelBands, hasPixelValue, getPixelMagnitudeValue, getPixelDirectionValue} from './pixel-value.js';
 import {getPixelInterpolate, getImageDownscaleResolution} from './pixel.js';
 import type {FloatData} from './texture-data.js';
 import {isRepeatBounds, isPositionInBounds} from './bounds.js';
@@ -17,7 +18,7 @@ function createRasterPoint(position: GeoJSON.Position, properties: RasterPointPr
 }
 
 export function getRasterPoints(imageProperties: ImageProperties, bounds: GeoJSON.BBox, positions: GeoJSON.Position[]): GeoJSON.FeatureCollection<GeoJSON.Point, RasterPointProperties> {
-  const {image, image2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue} = imageProperties;
+  const {image, image2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue} = imageProperties;
   const {width, height} = image;
   const project = getProjectFunction(width, height, bounds);
 
@@ -25,6 +26,7 @@ export function getRasterPoints(imageProperties: ImageProperties, bounds: GeoJSO
   const imageDownscaleResolution = getImageDownscaleResolution(width, height, imageSmoothing);
 
   const isRepeatBoundsCache = isRepeatBounds(bounds);
+  const imageBandsCache = getImageBands(imageType, imageBands);
 
   const rasterPoints = positions.map(position => {
     if (!isPositionInBounds(position, bounds)) {
@@ -36,7 +38,7 @@ export function getRasterPoints(imageProperties: ImageProperties, bounds: GeoJSO
 
     const uvX = point[0] / width;
     const uvY = point[1] / height;
-    const pixel = getPixelInterpolate(image, image2, imageDownscaleResolution, imageInterpolation, imageWeight, isRepeatBoundsCache, uvX, uvY);
+    const pixel = getPixelBands(getPixelInterpolate(image, image2, imageDownscaleResolution, imageInterpolation, imageWeight, isRepeatBoundsCache, uvX, uvY), imageBandsCache);
 
     if (!hasPixelValue(pixel, imageUnscale)) {
       // drop nodata
@@ -64,7 +66,7 @@ export function getRasterPoints(imageProperties: ImageProperties, bounds: GeoJSO
 }
 
 export function getRasterMagnitudeData(imageProperties: ImageProperties, bounds: GeoJSON.BBox): FloatData {
-  const {image, image2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue} = imageProperties;
+  const {image, image2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue} = imageProperties;
   const {width, height} = image;
 
   // interpolation for entire data is slow, fallback to NEAREST interpolation + blur in worker
@@ -79,6 +81,7 @@ export function getRasterMagnitudeData(imageProperties: ImageProperties, bounds:
   const imageDownscaleResolution = getImageDownscaleResolution(width, height, imageSmoothing);
 
   const isRepeatBoundsCache = isRepeatBounds(bounds);
+  const imageBandsCache = getImageBands(imageType, imageBands);
 
   const magnitudeData = new Float32Array(width * height);
   for (let y = 0; y < height; y++) {
@@ -87,7 +90,7 @@ export function getRasterMagnitudeData(imageProperties: ImageProperties, bounds:
 
       const uvX = x / width;
       const uvY = y / height;
-      const pixel = getPixelInterpolate(image, image2, imageDownscaleResolution, effectiveImageInterpolation, imageWeight, isRepeatBoundsCache, uvX, uvY);
+      const pixel = getPixelBands(getPixelInterpolate(image, image2, imageDownscaleResolution, effectiveImageInterpolation, imageWeight, isRepeatBoundsCache, uvX, uvY), imageBandsCache);
 
       if (!hasPixelValue(pixel, imageUnscale)) {
         // drop nodata

@@ -82,6 +82,22 @@ function expandVectorUint8x3Data(data: Uint8Array | Uint8ClampedArray): Uint8Arr
   return expandedData;
 }
 
+// expand combined uint8x3, e.g. scalar and vector, to uint8x4 with nodata in the alpha channel, because there is no texture format with 3 bands
+function maskCombinedUint8x3Data(data: Uint8Array | Uint8ClampedArray, nodata: number | null): Uint8Array {
+  const pixelsCount = data.length / 3;
+  const maskedData = new Uint8Array(pixelsCount * 4);
+  for (let i = 0; i < pixelsCount; i++) {
+    const value1 = data[i * 3];
+    const value2 = data[i * 3 + 1];
+    const value3 = data[i * 3 + 2];
+    maskedData[i * 4] = value1;
+    maskedData[i * 4 + 1] = value2;
+    maskedData[i * 4 + 2] = value3;
+    maskedData[i * 4 + 3] = value1 === nodata && value2 === nodata && value3 === nodata ? 0 : 255; // nodata is in all bands
+  }
+  return maskedData;
+}
+
 function maskFloatData(data: Float16Array | Float32Array, nodata: number): Float16Array | Float32Array {
   const maskedData = data.slice();
   for (let i = 0; i < maskedData.length; i++) {
@@ -188,6 +204,8 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
       } else if (bandsCount === 3) {
         data = expandVectorUint8x3Data(typedData);
       }
+    } else if (bandsCount === 3) {
+      data = maskCombinedUint8x3Data(typedData, nodata);
     } else if (nodata != undefined) {
       if (bandsCount === 1) {
         data = maskScalarUint8x1Data(typedData, nodata);

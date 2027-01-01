@@ -42,13 +42,13 @@ function getHighLowPointsFromData(highLowPointData: Float32Array): GeoJSON.Featu
 }
 
 export async function getHighLowPoints(imageProperties: ImageProperties, bounds: GeoJSON.BBox, radius: number): Promise<GeoJSON.FeatureCollection<GeoJSON.Point, HighLowPointProperties>> {
-  const {image, image2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue} = imageProperties;
+  const {image, image2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue} = imageProperties;
   const {data, width, height} = image;
   const {data: data2 = null, width: width2 = null, height: height2 = null} = image2 || {};
 
   const dataCopy = data.slice(0);
   const data2Copy = data2 ? data2.slice(0) : null;
-  const highLowPointData = await highLowPointWorkerProxy.getHighLowPointData(transfer(dataCopy, [dataCopy.buffer]), width, height, data2Copy ? transfer(data2Copy, [data2Copy.buffer]) : null, width2, height2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, bounds, radius);
+  const highLowPointData = await highLowPointWorkerProxy.getHighLowPointData(transfer(dataCopy, [dataCopy.buffer]), width, height, data2Copy ? transfer(data2Copy, [data2Copy.buffer]) : null, width2, height2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands ?? null, imageUnscale, imageMinValue, imageMaxValue, bounds, radius);
   const highLowPoints = getHighLowPointsFromData(highLowPointData);
 
   return {type: 'FeatureCollection', features: highLowPoints};

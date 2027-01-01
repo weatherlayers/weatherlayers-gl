@@ -11,6 +11,8 @@ import {isRepeatBounds} from '../../_utils/bounds.js';
 import {bleedImageCached} from '../../_utils/bleed.js';
 import {ImageInterpolation} from '../../_utils/image-interpolation.js';
 import {ImageType} from '../../_utils/image-type.js';
+import {getImageBands} from '../../_utils/image-bands.js';
+import type {ImageBands} from '../../_utils/image-bands.js';
 import type {ImageUnscale} from '../../_utils/image-unscale.js';
 import type {UnitFormat} from '../../_utils/unit-format.js';
 import {randomString} from '../../_utils/random-string.js';
@@ -38,6 +40,7 @@ type _HighLowCompositeLayerProps = CompositeLayerProps & {
   imageInterpolation: ImageInterpolation;
   imageWeight: number;
   imageType: ImageType;
+  imageBands: ImageBands;
   imageUnscale: ImageUnscale;
   imageMinValue: number | null;
   imageMaxValue: number | null;
@@ -67,6 +70,7 @@ const defaultProps: DefaultProps<HighLowCompositeLayerProps> = {
   imageInterpolation: {type: 'object', value: ImageInterpolation.CUBIC},
   imageWeight: {type: 'number', value: 0},
   imageType: {type: 'object', value: ImageType.SCALAR},
+  imageBands: {type: 'array', value: null, compare: true},
   imageUnscale: {type: 'array', value: null},
   imageMinValue: {type: 'object', value: null},
   imageMaxValue: {type: 'object', value: null},
@@ -167,7 +171,7 @@ export class HighLowCompositeLayer<ExtraPropsT extends {} = {}> extends Composit
   }
 
   updateState(params: UpdateParameters<this>): void {
-    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, bounds, radius, unitFormat, textFormatFunction, textFontFamily, textSize, textColor, textOutlineWidth, textOutlineColor, palette, visible} = params.props;
+    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue, bounds, radius, unitFormat, textFormatFunction, textFontFamily, textSize, textColor, textOutlineWidth, textOutlineColor, palette, visible} = params.props;
 
     super.updateState(params);
 
@@ -188,6 +192,7 @@ export class HighLowCompositeLayer<ExtraPropsT extends {} = {}> extends Composit
       imageInterpolation !== params.oldProps.imageInterpolation ||
       imageWeight !== params.oldProps.imageWeight ||
       imageType !== params.oldProps.imageType ||
+      !deepEqual(imageBands, params.oldProps.imageBands, 1) ||
       imageUnscale !== params.oldProps.imageUnscale ||
       imageMinValue !== params.oldProps.imageMinValue ||
       imageMaxValue !== params.oldProps.imageMaxValue ||
@@ -218,7 +223,7 @@ export class HighLowCompositeLayer<ExtraPropsT extends {} = {}> extends Composit
   }
 
   private async _updateFeatures(): Promise<void> {
-    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageType, imageUnscale, imageMinValue, imageMaxValue, imageWeight, bounds, radius} = ensureDefaultProps(this.props, defaultProps);
+    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue, imageWeight, bounds, radius} = ensureDefaultProps(this.props, defaultProps);
     if (!image) {
       return;
     }
@@ -227,10 +232,11 @@ export class HighLowCompositeLayer<ExtraPropsT extends {} = {}> extends Composit
     this.state.requestId = requestId;
 
     const repeat = isRepeatBounds(bounds as GeoJSON.BBox);
+    const nodataBand = getImageBands(imageType, imageBands)[0];
     const imageProperties = {
-      image: bleedImageCached(image, imageBleed, repeat),
-      image2: image2 ? bleedImageCached(image2, imageBleed, repeat) : null,
-      imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue,
+      image: bleedImageCached(image, imageBleed, repeat, nodataBand),
+      image2: image2 ? bleedImageCached(image2, imageBleed, repeat, nodataBand) : null,
+      imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue,
     };
     const points = (await getHighLowPoints(imageProperties, bounds as GeoJSON.BBox, radius)).features;
 

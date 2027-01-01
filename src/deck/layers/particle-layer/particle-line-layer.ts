@@ -6,6 +6,7 @@ import {DEFAULT_LINE_WIDTH, DEFAULT_LINE_COLOR, ensureDefaultProps} from '../../
 import {ensureWebGLDevice} from '../../_utils/device.js';
 import {ImageInterpolation} from '../../_utils/image-interpolation.js';
 import {ImageType} from '../../_utils/image-type.js';
+import type {ImageBands} from '../../_utils/image-bands.js';
 import type {ImageUnscale} from '../../_utils/image-unscale.js';
 import {isViewportGlobe, isViewportMercator, isViewportInZoomBounds, getViewportGlobeCenter, getViewportGlobeRadius, getViewportBounds, getViewportZoom} from '../../_utils/viewport.js';
 import {parsePalette} from '../../_utils/palette.js';
@@ -23,6 +24,7 @@ type _ParticleLineLayerProps = LineLayerProps<unknown> & {
   imageInterpolation: ImageInterpolation;
   imageWeight: number;
   imageType: ImageType;
+  imageBands: ImageBands;
   imageUnscale: ImageUnscale;
   imageMinValue: number | null;
   imageMaxValue: number | null;
@@ -51,6 +53,7 @@ const defaultProps: DefaultProps<ParticleLineLayerProps> = {
   imageInterpolation: {type: 'object', value: ImageInterpolation.CUBIC},
   imageWeight: {type: 'number', value: 0},
   imageType: {type: 'object', value: ImageType.VECTOR},
+  imageBands: {type: 'array', value: null, compare: true},
   imageUnscale: {type: 'array', value: null},
   imageMinValue: {type: 'object', value: null},
   imageMaxValue: {type: 'object', value: null},
@@ -266,7 +269,7 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     }
 
     const {device, viewport, timeline} = this.context;
-    const {imageTexture, imageTexture2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, bounds, color, speedFactor, fps} = ensureDefaultProps(this.props, defaultProps);
+    const {imageTexture, imageTexture2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue, bounds, color, speedFactor, fps} = ensureDefaultProps(this.props, defaultProps);
     const {simulation, paletteTexture, paletteBounds, previousViewportZoom, previousTime} = this.state;
     if (!imageTexture || !simulation) {
       return;
@@ -291,7 +294,7 @@ export class ParticleLineLayer<ExtraPropsT extends {} = {}> extends LineLayer<un
     simulation.step({
       imageTexture: imageTexture ?? createEmptyTextureCached(device),
       imageTexture2: imageTexture2 ?? createEmptyTextureCached(device),
-      imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, bounds,
+      imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue, bounds,
       paletteTexture: paletteTexture ?? createEmptyTextureCached(device),
       paletteBounds, paletteColor: color,
       viewportGlobe, viewportGlobeCenter, viewportGlobeRadius, viewportBounds, viewportZoomChangeFactor,

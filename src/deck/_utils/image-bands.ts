@@ -1,0 +1,26 @@
+import {ImageType} from './image-type.js';
+import type {TextureData} from './texture-data.js';
+
+// numbered from 1, same as in GDAL
+export type ImageBands = [scalar: number] | [u: number, v: number] | null;
+
+export function getImageBands(imageType: ImageType, imageBands: ImageBands | undefined): [scalar: number] | [u: number, v: number] {
+  return imageBands ?? (imageType === ImageType.VECTOR ? [1, 2] : [1]);
+}
+
+export function validateImageBands(image: TextureData | null, imageType: ImageType, imageBands: ImageBands | undefined): void {
+  if (!image || !imageBands) {
+    return;
+  }
+
+  if (imageBands.length !== (imageType === ImageType.VECTOR ? 2 : 1)) {
+    throw new Error('imageBands must have 1 band for scalar data, 2 bands for vector data');
+  }
+
+  const {data, width, height} = image;
+  const bandsCount = data.length / (width * height);
+  const valueBandsCount = bandsCount === 4 ? 3 : bandsCount; // band 4 is alpha
+  if (imageBands.some(band => !Number.isInteger(band) || band < 1 || band > valueBandsCount)) {
+    throw new Error(`imageBands must be between 1 and ${valueBandsCount}`);
+  }
+}

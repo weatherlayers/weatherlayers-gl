@@ -3,7 +3,7 @@ import type {Layer} from '@deck.gl/core';
 import {ParticleLayer} from '../../../src/deck/layers/particle-layer/particle-layer.js';
 import type {ParticleLayerProps} from '../../../src/deck/layers/particle-layer/particle-layer.js';
 import {ParticleLineLayer} from '../../../src/deck/layers/particle-layer/particle-line-layer.js';
-import {createVectorImage, GLOBAL_BOUNDS, VECTOR_UINT8X4_PROPS, VECTOR_FLOAT16X2_PROPS, VECTOR_FLOAT32X2_PROPS, VECTOR_PALETTE, VIEW_STATE} from '../data.js';
+import {COMBINED_VECTOR_UINT8X4_PROPS, createVectorImage, GLOBAL_BOUNDS, VECTOR_UINT8X4_PROPS, VECTOR_FLOAT16X2_PROPS, VECTOR_FLOAT32X2_PROPS, VECTOR_PALETTE, VIEW_STATE} from '../data.js';
 import type {OnAfterRender, TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
@@ -141,6 +141,11 @@ const testCases: TestCase[] = [
     views: new GlobeView(),
     viewState: VIEW_STATE,
     layers: [createLayer()],
+  },
+  {
+    name: 'particle-layer-image-bands.vector.uint8x4',
+    viewState: VIEW_STATE,
+    layers: [createLayer(COMBINED_VECTOR_UINT8X4_PROPS)],
   },
 ].map(testCase => ({onAfterRender: runSteps(), ...testCase}));
 

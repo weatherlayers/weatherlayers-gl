@@ -101,3 +101,21 @@ export const SCALAR_UINT8X1_PROPS = {image: createUint8x1Image(createScalarImage
 export const SCALAR_UINT8X4_PROPS = {image: createUint8x4Image(createScalarImage(), SCALAR_IMAGE_UNSCALE), imageType: ImageType.SCALAR, imageUnscale: SCALAR_IMAGE_UNSCALE};
 export const SCALAR_FLOAT16X1_PROPS = {image: createFloat16Image(createScalarImage()), imageType: ImageType.SCALAR};
 export const SCALAR_FLOAT32X1_PROPS = {image: createScalarImage(), imageType: ImageType.SCALAR};
+
+// v, u and scalar in a single image, not in the default order to test that the bands are used
+function createCombinedUint8x4Image(vectorImage: TextureData, scalarImage: TextureData): TextureData {
+  const vectorUint8x4Image = createUint8x4Image(vectorImage, VECTOR_IMAGE_UNSCALE);
+  const scalarUint8x4Image = createUint8x4Image(scalarImage, SCALAR_IMAGE_UNSCALE);
+  const data = new Uint8Array(vectorUint8x4Image.data.length);
+  for (let i = 0; i < data.length; i += 4) {
+    data[i] = vectorUint8x4Image.data[i + 1];
+    data[i + 1] = vectorUint8x4Image.data[i];
+    data[i + 2] = scalarUint8x4Image.data[i];
+    data[i + 3] = vectorUint8x4Image.data[i + 3];
+  }
+  return {...vectorImage, data};
+}
+
+const COMBINED_UINT8X4_IMAGE = createCombinedUint8x4Image(createVectorImage(), createScalarImage());
+export const COMBINED_VECTOR_UINT8X4_PROPS = {...VECTOR_UINT8X4_PROPS, image: COMBINED_UINT8X4_IMAGE, imageBands: [2, 1] as [number, number]};
+export const COMBINED_SCALAR_UINT8X4_PROPS = {...SCALAR_UINT8X4_PROPS, image: COMBINED_UINT8X4_IMAGE, imageBands: [3] as [number]};
