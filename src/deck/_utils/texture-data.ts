@@ -70,6 +70,18 @@ function maskVectorUint8x2Data(data: Uint8Array | Uint8ClampedArray, nodata: num
   return maskedData;
 }
 
+// expand vector uint8x3 with alpha to uint8x4, same as in PNG
+function expandVectorUint8x3Data(data: Uint8Array | Uint8ClampedArray): Uint8Array {
+  const pixelsCount = data.length / 3;
+  const expandedData = new Uint8Array(pixelsCount * 4);
+  for (let i = 0; i < pixelsCount; i++) {
+    expandedData[i * 4] = data[i * 3];
+    expandedData[i * 4 + 1] = data[i * 3 + 1];
+    expandedData[i * 4 + 3] = data[i * 3 + 2];
+  }
+  return expandedData;
+}
+
 function maskFloatData(data: Float16Array | Float32Array, nodata: number): Float16Array | Float32Array {
   // modify in place to save memory, the data is not used anywhere else
   for (let i = 0; i < data.length; i++) {
@@ -172,6 +184,8 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
   // alpha has priority over nodata
   if (isUint8 && bandsCount === 2 && hasAlpha) {
     data = expandScalarUint8x2Data(typedData);
+  } else if (isUint8 && bandsCount === 3 && hasAlpha) {
+    data = expandVectorUint8x3Data(typedData);
   } else if (nodata != undefined) {
     if (isUint8 && bandsCount === 1) {
       data = maskScalarUint8x1Data(typedData, nodata);
