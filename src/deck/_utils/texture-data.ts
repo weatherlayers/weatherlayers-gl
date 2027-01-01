@@ -45,7 +45,7 @@ function maskScalarUint8x1Data(data: Uint8Array | Uint8ClampedArray, nodata: num
   return maskedData;
 }
 
-// expand uint8x2 with scalar and alpha to uint8x4, same as in PNG
+// expand scalar uint8x2 with alpha to uint8x4, same as in PNG
 function expandScalarUint8x2Data(data: Uint8Array | Uint8ClampedArray): Uint8Array {
   const pixelsCount = data.length / 2;
   const expandedData = new Uint8Array(pixelsCount * 4);
@@ -164,7 +164,7 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
   const isUint8 = typedData instanceof Uint8Array || typedData instanceof Uint8ClampedArray;
   const isFloat = isFloat16Array(typedData) || typedData instanceof Float32Array;
 
-  // the last band is alpha, distinguishes uint8x2 with scalar and alpha from vector uint8x2
+  // the last band is alpha, distinguishes scalar uint8x2 with alpha from vector uint8x2
   const hasAlpha = geotiffImage.fileDirectory.getValue('ExtraSamples')?.at(-1) === 2;
 
   const nodata = geotiffImage.getGDALNoData();
