@@ -1,14 +1,14 @@
 import {GlobeView} from '@deck.gl/core';
 import {ContourLayer} from '../../../src/deck/layers/contour-layer/contour-layer.js';
 import type {ContourLayerProps} from '../../../src/deck/layers/contour-layer/contour-layer.js';
-import {ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, SCALAR_BYTE_PROPS, SCALAR_FLOAT16_PROPS, SCALAR_FLOAT32_PROPS, SCALAR_PALETTE, VECTOR_BYTE_PROPS, VECTOR_FLOAT16_PROPS, VECTOR_FLOAT32_PROPS, VECTOR_PALETTE, VIEW_STATE} from '../data.js';
+import {ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, SCALAR_FLOAT16X1_PROPS, SCALAR_FLOAT32X1_PROPS, SCALAR_PALETTE, SCALAR_UINT8X4_PROPS, VECTOR_FLOAT16X2_PROPS, VECTOR_FLOAT32X2_PROPS, VECTOR_PALETTE, VECTOR_UINT8X4_PROPS, VIEW_STATE} from '../data.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
 function createLayer(props: Partial<ContourLayerProps> = {}): ContourLayer {
   return new ContourLayer({
     id: 'contour',
-    ...SCALAR_FLOAT32_PROPS,
+    ...SCALAR_FLOAT32X1_PROPS,
     bounds: GLOBAL_BOUNDS,
     palette: SCALAR_PALETTE,
     interval: 4,
@@ -20,34 +20,34 @@ function createLayer(props: Partial<ContourLayerProps> = {}): ContourLayer {
 
 const testCases: TestCase[] = [
   {
-    name: 'contour-vector.float32',
+    name: 'contour-vector.float32x2',
     viewState: VIEW_STATE,
-    layers: [createLayer({...VECTOR_FLOAT32_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
+    layers: [createLayer({...VECTOR_FLOAT32X2_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
   },
   {
-    name: 'contour-vector.float16',
+    name: 'contour-vector.float16x2',
     viewState: VIEW_STATE,
-    layers: [createLayer({...VECTOR_FLOAT16_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
+    layers: [createLayer({...VECTOR_FLOAT16X2_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
   },
   {
-    name: 'contour-vector.byte',
+    name: 'contour-vector.uint8x4',
     viewState: VIEW_STATE,
-    layers: [createLayer({...VECTOR_BYTE_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
+    layers: [createLayer({...VECTOR_UINT8X4_PROPS, palette: VECTOR_PALETTE, interval: 2, majorInterval: 6})],
   },
   {
-    name: 'contour-scalar.float32',
+    name: 'contour-scalar.float32x1',
     viewState: VIEW_STATE,
     layers: [createLayer()],
   },
   {
-    name: 'contour-scalar.float16',
+    name: 'contour-scalar.float16x1',
     viewState: VIEW_STATE,
-    layers: [createLayer(SCALAR_FLOAT16_PROPS)],
+    layers: [createLayer(SCALAR_FLOAT16X1_PROPS)],
   },
   {
-    name: 'contour-scalar.byte',
+    name: 'contour-scalar.uint8x4',
     viewState: VIEW_STATE,
-    layers: [createLayer(SCALAR_BYTE_PROPS)],
+    layers: [createLayer(SCALAR_UINT8X4_PROPS)],
   },
   {
     name: 'contour-color',

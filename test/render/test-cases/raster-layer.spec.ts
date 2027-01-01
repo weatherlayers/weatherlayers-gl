@@ -2,14 +2,14 @@ import {GlobeView} from '@deck.gl/core';
 import {ImageInterpolation} from '../../../src/deck/_utils/image-interpolation.js';
 import {RasterLayer} from '../../../src/deck/layers/raster-layer/raster-layer.js';
 import type {RasterLayerProps} from '../../../src/deck/layers/raster-layer/raster-layer.js';
-import {createVectorImage, ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, LOCAL_BOUNDS, MERCATOR_BOUNDS, SCALAR_BYTE_1_BAND_PROPS, SCALAR_BYTE_PROPS, SCALAR_FLOAT16_PROPS, SCALAR_FLOAT32_PROPS, SCALAR_PALETTE, VECTOR_BYTE_PROPS, VECTOR_FLOAT16_PROPS, VECTOR_FLOAT32_PROPS, VECTOR_PALETTE, VIEW_STATE} from '../data.js';
+import {createVectorImage, ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, LOCAL_BOUNDS, MERCATOR_BOUNDS, SCALAR_FLOAT16X1_PROPS, SCALAR_FLOAT32X1_PROPS, SCALAR_PALETTE, SCALAR_UINT8X1_PROPS, SCALAR_UINT8X4_PROPS, VECTOR_FLOAT16X2_PROPS, VECTOR_FLOAT32X2_PROPS, VECTOR_PALETTE, VECTOR_UINT8X4_PROPS, VIEW_STATE} from '../data.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
 function createLayer(props: Partial<RasterLayerProps> = {}): RasterLayer {
   return new RasterLayer({
     id: 'raster',
-    ...VECTOR_FLOAT32_PROPS,
+    ...VECTOR_FLOAT32X2_PROPS,
     bounds: GLOBAL_BOUNDS,
     palette: VECTOR_PALETTE,
     ...props,
@@ -18,39 +18,39 @@ function createLayer(props: Partial<RasterLayerProps> = {}): RasterLayer {
 
 const testCases: TestCase[] = [
   {
-    name: 'raster-vector.float32',
+    name: 'raster-vector.float32x2',
     viewState: VIEW_STATE,
     layers: [createLayer()],
   },
   {
-    name: 'raster-vector.float16',
+    name: 'raster-vector.float16x2',
     viewState: VIEW_STATE,
-    layers: [createLayer(VECTOR_FLOAT16_PROPS)],
+    layers: [createLayer(VECTOR_FLOAT16X2_PROPS)],
   },
   {
-    name: 'raster-vector.byte',
+    name: 'raster-vector.uint8x4',
     viewState: VIEW_STATE,
-    layers: [createLayer(VECTOR_BYTE_PROPS)],
+    layers: [createLayer(VECTOR_UINT8X4_PROPS)],
   },
   {
-    name: 'raster-scalar.float32',
+    name: 'raster-scalar.float32x1',
     viewState: VIEW_STATE,
-    layers: [createLayer({...SCALAR_FLOAT32_PROPS, palette: SCALAR_PALETTE})],
+    layers: [createLayer({...SCALAR_FLOAT32X1_PROPS, palette: SCALAR_PALETTE})],
   },
   {
-    name: 'raster-scalar.float16',
+    name: 'raster-scalar.float16x1',
     viewState: VIEW_STATE,
-    layers: [createLayer({...SCALAR_FLOAT16_PROPS, palette: SCALAR_PALETTE})],
+    layers: [createLayer({...SCALAR_FLOAT16X1_PROPS, palette: SCALAR_PALETTE})],
   },
   {
-    name: 'raster-scalar.byte',
+    name: 'raster-scalar.uint8x4',
     viewState: VIEW_STATE,
-    layers: [createLayer({...SCALAR_BYTE_PROPS, palette: SCALAR_PALETTE})],
+    layers: [createLayer({...SCALAR_UINT8X4_PROPS, palette: SCALAR_PALETTE})],
   },
   {
-    name: 'raster-scalar.byte-1-band',
+    name: 'raster-scalar.uint8x1',
     viewState: VIEW_STATE,
-    layers: [createLayer({...SCALAR_BYTE_1_BAND_PROPS, palette: SCALAR_PALETTE})],
+    layers: [createLayer({...SCALAR_UINT8X1_PROPS, palette: SCALAR_PALETTE})],
   },
   {
     name: 'raster-linear',

@@ -2,7 +2,7 @@ import {beforeAll} from 'vitest';
 import {GlobeView} from '@deck.gl/core';
 import {HighLowLayer} from '../../../src/deck/layers/high-low-layer/high-low-layer.js';
 import type {HighLowLayerProps} from '../../../src/deck/layers/high-low-layer/high-low-layer.js';
-import {createByteImage, createFloat16Image, createScalarImage, GLOBAL_BOUNDS, SCALAR_IMAGE_UNSCALE, SCALAR_PALETTE} from '../data.js';
+import {createUint8x4Image, createFloat16Image, createScalarImage, GLOBAL_BOUNDS, SCALAR_IMAGE_UNSCALE, SCALAR_PALETTE} from '../data.js';
 import {waitForLayer} from '../deck-test-utils.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {loadTestFont, TEST_FONT_FAMILY} from '../font.js';
@@ -27,21 +27,21 @@ const onAfterRender = () => waitForLayer('high-low-composite-value-characters');
 
 const testCases: TestCase[] = [
   {
-    name: 'high-low-scalar.float32',
+    name: 'high-low-scalar.float32x1',
     viewState: VIEW_STATE,
     layers: [createLayer()],
     onAfterRender: onAfterRender(),
   },
   {
-    name: 'high-low-scalar.float16',
+    name: 'high-low-scalar.float16x1',
     viewState: VIEW_STATE,
     layers: [createLayer({image: createFloat16Image(createScalarImage({nodata: false}))})],
     onAfterRender: onAfterRender(),
   },
   {
-    name: 'high-low-scalar.byte',
+    name: 'high-low-scalar.uint8x4',
     viewState: VIEW_STATE,
-    layers: [createLayer({image: createByteImage(createScalarImage({nodata: false}), SCALAR_IMAGE_UNSCALE), imageUnscale: SCALAR_IMAGE_UNSCALE})],
+    layers: [createLayer({image: createUint8x4Image(createScalarImage({nodata: false}), SCALAR_IMAGE_UNSCALE), imageUnscale: SCALAR_IMAGE_UNSCALE})],
     onAfterRender: onAfterRender(),
   },
   {
