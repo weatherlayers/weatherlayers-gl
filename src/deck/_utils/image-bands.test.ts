@@ -29,8 +29,8 @@ test('validateImageBands', async t => {
   });
 
   await t.test('throws if the number of bands does not match the image type', () => {
-    assert.throws(() => validateImageBands(uint8x4, ImageType.SCALAR, [1, 2]), /must have 1 band/);
-    assert.throws(() => validateImageBands(uint8x4, ImageType.VECTOR, [1]), /must have 1 band/);
+    assert.throws(() => validateImageBands(uint8x4, ImageType.SCALAR, [1, 2]), /must have 1 band for scalar data/);
+    assert.throws(() => validateImageBands(uint8x4, ImageType.VECTOR, [1]), /must have 2 bands for vector data/);
   });
 
   await t.test('throws if the band is not in the image, or it is alpha', () => {

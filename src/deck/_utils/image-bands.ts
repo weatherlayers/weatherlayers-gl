@@ -13,8 +13,14 @@ export function validateImageBands(image: TextureData | null, imageType: ImageTy
     return;
   }
 
-  if (imageBands.length !== (imageType === ImageType.VECTOR ? 2 : 1)) {
-    throw new Error('imageBands must have 1 band for scalar data, 2 bands for vector data');
+  if (imageType === ImageType.VECTOR) {
+    if (imageBands.length !== 2) {
+      throw new Error('imageBands must have 2 bands for vector data');
+    }
+  } else {
+    if (imageBands.length !== 1) {
+      throw new Error('imageBands must have 1 band for scalar data');
+    }
   }
 
   const {data, width, height} = image;
