@@ -2,7 +2,7 @@ import {beforeAll} from 'vitest';
 import {ImageType} from '../../../src/deck/_utils/image-type.js';
 import {GridLayer, GridStyle} from '../../../src/deck/layers/grid-layer/grid-layer.js';
 import type {GridLayerProps} from '../../../src/deck/layers/grid-layer/grid-layer.js';
-import {createPressureImage, createWindImage, ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, LOCAL_BOUNDS, VIEW_STATE, WIND_PALETTE} from '../data.js';
+import {createByteImage, createPressureImage, createWindImage, ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, LOCAL_BOUNDS, PRESSURE_IMAGE_UNSCALE, VIEW_STATE, WIND_IMAGE_UNSCALE, WIND_PALETTE} from '../data.js';
 import {defaultOnAfterRender, waitForLayer} from '../deck-test-utils.js';
 import type {OnAfterRender, TestCase} from '../deck-test-utils.js';
 import {loadTestFont, TEST_FONT_FAMILY} from '../font.js';
@@ -47,6 +47,11 @@ const testCases: TestCase[] = [
     layers: [createLayer()],
   },
   {
+    name: 'grid-arrow-byte-data',
+    viewState: VIEW_STATE,
+    layers: [createLayer({image: createByteImage(createWindImage(), WIND_IMAGE_UNSCALE), imageUnscale: WIND_IMAGE_UNSCALE})],
+  },
+  {
     name: 'grid-wind-barb-antimeridian',
     viewState: ANTIMERIDIAN_VIEW_STATE,
     layers: [createLayer({style: GridStyle.WIND_BARB})],
@@ -55,6 +60,12 @@ const testCases: TestCase[] = [
     name: 'grid-value',
     viewState: VIEW_STATE,
     layers: [createLayer({image: createPressureImage(), imageType: ImageType.SCALAR, style: GridStyle.VALUE, palette: null, textFontFamily: TEST_FONT_FAMILY, textSize: 16})],
+    onAfterRender: waitForLayer('grid-composite-text-characters'),
+  },
+  {
+    name: 'grid-value-byte-data',
+    viewState: VIEW_STATE,
+    layers: [createLayer({image: createByteImage(createPressureImage(), PRESSURE_IMAGE_UNSCALE), imageUnscale: PRESSURE_IMAGE_UNSCALE, imageType: ImageType.SCALAR, style: GridStyle.VALUE, palette: null, textFontFamily: TEST_FONT_FAMILY, textSize: 16})],
     onAfterRender: waitForLayer('grid-composite-text-characters'),
   },
   {

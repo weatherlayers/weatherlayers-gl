@@ -3,7 +3,7 @@ import {ImageInterpolation} from '../../../src/deck/_utils/image-interpolation.j
 import {ImageType} from '../../../src/deck/_utils/image-type.js';
 import {RasterLayer} from '../../../src/deck/layers/raster-layer/raster-layer.js';
 import type {RasterLayerProps} from '../../../src/deck/layers/raster-layer/raster-layer.js';
-import {createWindImage, createByteWindImage, BYTE_WIND_IMAGE_UNSCALE, GLOBAL_BOUNDS, LOCAL_BOUNDS, MERCATOR_BOUNDS, VIEW_STATE, ANTIMERIDIAN_VIEW_STATE, WIND_PALETTE} from '../data.js';
+import {createByteImage, createWindImage, GLOBAL_BOUNDS, LOCAL_BOUNDS, MERCATOR_BOUNDS, VIEW_STATE, ANTIMERIDIAN_VIEW_STATE, WIND_IMAGE_UNSCALE, WIND_PALETTE} from '../data.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
@@ -112,7 +112,7 @@ const testCases: TestCase[] = [
   {
     name: 'raster-byte-data',
     viewState: ANTIMERIDIAN_VIEW_STATE,
-    layers: [createLayer({image: createByteWindImage(), imageUnscale: BYTE_WIND_IMAGE_UNSCALE})],
+    layers: [createLayer({image: createByteImage(createWindImage(), WIND_IMAGE_UNSCALE), imageUnscale: WIND_IMAGE_UNSCALE})],
   },
   {
     name: 'raster-globe',

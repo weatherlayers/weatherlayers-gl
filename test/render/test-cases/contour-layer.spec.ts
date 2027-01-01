@@ -2,7 +2,7 @@ import {GlobeView} from '@deck.gl/core';
 import {ImageType} from '../../../src/deck/_utils/image-type.js';
 import {ContourLayer} from '../../../src/deck/layers/contour-layer/contour-layer.js';
 import type {ContourLayerProps} from '../../../src/deck/layers/contour-layer/contour-layer.js';
-import {createPressureImage, createWindImage, ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, PRESSURE_PALETTE, VIEW_STATE, WIND_PALETTE} from '../data.js';
+import {createByteImage, createPressureImage, createWindImage, ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, PRESSURE_IMAGE_UNSCALE, PRESSURE_PALETTE, VIEW_STATE, WIND_PALETTE} from '../data.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
@@ -24,6 +24,11 @@ const testCases: TestCase[] = [
     name: 'contour-palette',
     viewState: VIEW_STATE,
     layers: [createLayer()],
+  },
+  {
+    name: 'contour-byte-data',
+    viewState: VIEW_STATE,
+    layers: [createLayer({image: createByteImage(createPressureImage(), PRESSURE_IMAGE_UNSCALE), imageUnscale: PRESSURE_IMAGE_UNSCALE})],
   },
   {
     name: 'contour-color',

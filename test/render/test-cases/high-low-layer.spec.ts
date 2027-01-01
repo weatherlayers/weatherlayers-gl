@@ -2,7 +2,7 @@ import {beforeAll} from 'vitest';
 import {GlobeView} from '@deck.gl/core';
 import {HighLowLayer} from '../../../src/deck/layers/high-low-layer/high-low-layer.js';
 import type {HighLowLayerProps} from '../../../src/deck/layers/high-low-layer/high-low-layer.js';
-import {createPressureImage, GLOBAL_BOUNDS, PRESSURE_PALETTE} from '../data.js';
+import {createByteImage, createPressureImage, GLOBAL_BOUNDS, PRESSURE_IMAGE_UNSCALE, PRESSURE_PALETTE} from '../data.js';
 import {waitForLayer} from '../deck-test-utils.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {loadTestFont, TEST_FONT_FAMILY} from '../font.js';
@@ -30,6 +30,12 @@ const testCases: TestCase[] = [
     name: 'high-low',
     viewState: VIEW_STATE,
     layers: [createLayer()],
+    onAfterRender: onAfterRender(),
+  },
+  {
+    name: 'high-low-byte-data',
+    viewState: VIEW_STATE,
+    layers: [createLayer({image: createByteImage(createPressureImage({nodata: false}), PRESSURE_IMAGE_UNSCALE), imageUnscale: PRESSURE_IMAGE_UNSCALE})],
     onAfterRender: onAfterRender(),
   },
   {

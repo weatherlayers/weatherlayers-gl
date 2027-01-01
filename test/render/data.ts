@@ -41,23 +41,6 @@ export function createWindImage({nodata = true, offset = 0}: {nodata?: boolean, 
   return {data, width: WIDTH, height: HEIGHT};
 }
 
-export const BYTE_WIND_IMAGE_UNSCALE: [number, number] = [-20, 20];
-
-// the same wind in 8 bits, no data is in the alpha channel
-export function createByteWindImage(): TextureData {
-  const {data: windData} = createWindImage();
-  const [min, max] = BYTE_WIND_IMAGE_UNSCALE;
-  const data = new Uint8Array(WIDTH * HEIGHT * 4);
-  for (let i = 0; i < WIDTH * HEIGHT; i++) {
-    const u = windData[i * 2];
-    const v = windData[i * 2 + 1];
-    data[i * 4] = Math.round((u - min) / (max - min) * 255);
-    data[i * 4 + 1] = Math.round((v - min) / (max - min) * 255);
-    data[i * 4 + 3] = Number.isNaN(u) ? 0 : 255;
-  }
-  return {data, width: WIDTH, height: HEIGHT};
-}
-
 // highs and lows of different strength, [x, y, value difference]
 const PRESSURE_SYSTEMS: [number, number, number][] = [
   [7, 4, 38], [15, 6, -42], [22, 4, 30], [29, 6, -34],
@@ -75,4 +58,21 @@ export function createPressureImage({nodata = true}: {nodata?: boolean} = {}): T
     }
   }
   return {data, width: WIDTH, height: HEIGHT};
+}
+
+export const WIND_IMAGE_UNSCALE: [number, number] = [-20, 20];
+export const PRESSURE_IMAGE_UNSCALE: [number, number] = [960, 1060];
+
+// the same values in 8 bits, no data is in the alpha channel
+export function createByteImage(image: TextureData, [min, max]: [number, number]): TextureData {
+  const {width, height} = image;
+  const bandsCount = image.data.length / (width * height);
+  const data = new Uint8Array(width * height * 4);
+  for (let i = 0; i < width * height; i++) {
+    for (let band = 0; band < bandsCount; band++) {
+      data[i * 4 + band] = Math.round((image.data[i * bandsCount + band] - min) / (max - min) * 255);
+    }
+    data[i * 4 + 3] = Number.isNaN(image.data[i * bandsCount]) ? 0 : 255;
+  }
+  return {data, width, height};
 }

@@ -4,7 +4,7 @@ import {ImageType} from '../../../src/deck/_utils/image-type.js';
 import {ParticleLayer} from '../../../src/deck/layers/particle-layer/particle-layer.js';
 import type {ParticleLayerProps} from '../../../src/deck/layers/particle-layer/particle-layer.js';
 import {ParticleLineLayer} from '../../../src/deck/layers/particle-layer/particle-line-layer.js';
-import {createWindImage, GLOBAL_BOUNDS, VIEW_STATE, WIND_PALETTE} from '../data.js';
+import {createByteImage, createWindImage, GLOBAL_BOUNDS, VIEW_STATE, WIND_IMAGE_UNSCALE, WIND_PALETTE} from '../data.js';
 import type {OnAfterRender, TestCase} from '../deck-test-utils.js';
 import {runRenderTestSuite} from '../render-test-suite.js';
 
@@ -88,6 +88,11 @@ const testCases: TestCase[] = [
     name: 'particle-palette',
     viewState: VIEW_STATE,
     layers: [createLayer()],
+  },
+  {
+    name: 'particle-byte-data',
+    viewState: VIEW_STATE,
+    layers: [createLayer({image: createByteImage(createWindImage(), WIND_IMAGE_UNSCALE), imageUnscale: WIND_IMAGE_UNSCALE})],
   },
   {
     name: 'particle-color-opacity',
