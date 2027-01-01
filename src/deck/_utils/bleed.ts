@@ -6,7 +6,7 @@ const cache = new WeakMap<TextureData, Map<string, TextureData>>();
 /**
  * extend edge values into nodata by the given distance in pixels, to avoid eroded edges (e.g. coastlines) with interpolation
  *
- * nodata is NaN in each band separately in float data, or alpha < 255 in RGBA data, see hasPixelValue
+ * nodata is NaN in all bands in float data, or alpha < 255 in RGBA data
  */
 export function bleedImage(image: TextureData, distance: number, repeat: boolean = false): TextureData {
   const {data, width, height} = image;
@@ -18,7 +18,19 @@ export function bleedImage(image: TextureData, distance: number, repeat: boolean
     return image;
   }
 
-  const bleedData = data.slice(0);
+  const valueBandsCount = isFloat ? bandsCount : bandsCount - 1;
+  const hasValue = new Uint8Array(pixelsCount);
+  for (let i = 0; i < pixelsCount; i++) {
+    if (isFloat) {
+      for (let band = 0; band < bandsCount; band++) {
+        if (!isNaN(data[i * bandsCount + band])) {
+          hasValue[i] = 1;
+        }
+      }
+    } else {
+      hasValue[i] = data[i * bandsCount + 3] >= 255 ? 1 : 0;
+    }
+  }
 
   // reused to avoid allocation per pixel
   const neighbors = new Int32Array(8);
@@ -43,89 +55,72 @@ export function bleedImage(image: TextureData, distance: number, repeat: boolean
     return count;
   }
 
-  // extend values of the bands from startBand to endBand (exclusive), hasValue is updated with the extended pixels
-  function bleedBands(startBand: number, endBand: number, hasValue: Uint8Array): boolean {
-    // nodata pixels adjacent to pixels with value
-    let edge: number[] = [];
-    const isQueued = new Uint8Array(pixelsCount);
-    for (let i = 0; i < pixelsCount; i++) {
-      if (hasValue[i]) {
-        continue;
-      }
-      const count = updateNeighbors(i);
-      for (let n = 0; n < count; n++) {
-        if (hasValue[neighbors[n]]) {
-          edge.push(i);
-          isQueued[i] = 1;
-          break;
-        }
+  // nodata pixels adjacent to pixels with value
+  let edge: number[] = [];
+  const isQueued = new Uint8Array(pixelsCount);
+  for (let i = 0; i < pixelsCount; i++) {
+    if (hasValue[i]) {
+      continue;
+    }
+    const count = updateNeighbors(i);
+    for (let n = 0; n < count; n++) {
+      if (hasValue[neighbors[n]]) {
+        edge.push(i);
+        isQueued[i] = 1;
+        break;
       }
     }
-    if (edge.length === 0) {
-      return false;
-    }
-
-    // grow by 1px in each step, fill with the average of adjacent pixels with value from the previous steps
-    for (let step = 0; step < distance && edge.length > 0; step++) {
-      for (const i of edge) {
-        const count = updateNeighbors(i);
-        for (let band = startBand; band < endBand; band++) {
-          let sum = 0;
-          let valuesCount = 0;
-          for (let n = 0; n < count; n++) {
-            const j = neighbors[n];
-            if (hasValue[j]) {
-              sum += bleedData[j * bandsCount + band];
-              valuesCount++;
-            }
-          }
-          const value = sum / valuesCount;
-          bleedData[i * bandsCount + band] = isFloat ? value : Math.round(value);
-        }
-      }
-
-      for (const i of edge) {
-        hasValue[i] = 1;
-      }
-
-      const nextEdge: number[] = [];
-      for (const i of edge) {
-        const count = updateNeighbors(i);
-        for (let n = 0; n < count; n++) {
-          const j = neighbors[n];
-          if (!hasValue[j] && !isQueued[j]) {
-            nextEdge.push(j);
-            isQueued[j] = 1;
-          }
-        }
-      }
-      edge = nextEdge;
-    }
-    return true;
+  }
+  if (edge.length === 0) {
+    return image;
   }
 
-  let isChanged = false;
-  const hasValue = new Uint8Array(pixelsCount);
-  if (isFloat) {
-    for (let band = 0; band < bandsCount; band++) {
-      for (let i = 0; i < pixelsCount; i++) {
-        hasValue[i] = isNaN(data[i * bandsCount + band]) ? 0 : 1;
+  // grow by 1px in each step, fill with the average of adjacent pixels with value from the previous steps
+  const bleedData = data.slice(0);
+  const sums = new Float64Array(valueBandsCount);
+  for (let step = 0; step < distance && edge.length > 0; step++) {
+    for (const i of edge) {
+      sums.fill(0);
+      let valuesCount = 0;
+      const count = updateNeighbors(i);
+      for (let n = 0; n < count; n++) {
+        const j = neighbors[n];
+        if (hasValue[j]) {
+          for (let band = 0; band < valueBandsCount; band++) {
+            sums[band] += bleedData[j * bandsCount + band];
+          }
+          valuesCount++;
+        }
       }
-      isChanged = bleedBands(band, band + 1, hasValue) || isChanged;
-    }
-  } else {
-    for (let i = 0; i < pixelsCount; i++) {
-      hasValue[i] = data[i * bandsCount + 3] >= 255 ? 1 : 0;
-    }
-    isChanged = bleedBands(0, 3, hasValue);
-    for (let i = 0; i < pixelsCount; i++) {
-      if (hasValue[i]) {
+
+      for (let band = 0; band < valueBandsCount; band++) {
+        const value = sums[band] / valuesCount;
+        bleedData[i * bandsCount + band] = isFloat ? value : Math.round(value);
+      }
+      if (!isFloat) {
         bleedData[i * bandsCount + 3] = 255;
       }
     }
+
+    for (const i of edge) {
+      hasValue[i] = 1;
+    }
+
+    const nextEdge: number[] = [];
+    for (const i of edge) {
+      const count = updateNeighbors(i);
+      for (let n = 0; n < count; n++) {
+        const j = neighbors[n];
+        if (!hasValue[j] && !isQueued[j]) {
+          nextEdge.push(j);
+          isQueued[j] = 1;
+        }
+      }
+    }
+    edge = nextEdge;
   }
 
-  return isChanged ? {data: bleedData, width, height} : image;
+  return {data: bleedData, width, height};
 }
 
 export function bleedImageCached(image: TextureData, distance: number, repeat: boolean = false): TextureData {

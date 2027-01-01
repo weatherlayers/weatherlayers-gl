@@ -27,9 +27,9 @@ test('bleedImage', async t => {
     assert.deepStrictEqual([...bleedImage(image, 1).data], [1, -1, 1, -1, NaN, NaN]);
   });
 
-  await t.test('extends each band of float32x2 separately', () => {
-    const image = {data: new Float32Array([1, 5, 2, NaN, NaN, 7]), width: 3, height: 1};
-    assert.deepStrictEqual([...bleedImage(image, 1).data], [1, 5, 2, 6, 2, 7]);
+  await t.test('extends float32x2 only if nodata is in all bands', () => {
+    const image = {data: new Float32Array([1, 5, 2, NaN, NaN, NaN]), width: 3, height: 1};
+    assert.deepStrictEqual([...bleedImage(image, 1).data], [1, 5, 2, NaN, 2, NaN]);
   });
 
   await t.test('does not modify the source image', () => {
