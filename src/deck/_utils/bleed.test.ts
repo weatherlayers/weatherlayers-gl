@@ -3,36 +3,34 @@ import test from 'node:test';
 
 import {bleedImage, bleedImageCached} from './bleed.js';
 
-const N = NaN;
-
 test('bleedImage', async t => {
   await t.test('extends float edges by distance', () => {
-    const image = {data: new Float32Array([10, 20, 30, N, N, N, N, N, N, N, 80, 90]), width: 12, height: 1};
-    assert.deepStrictEqual([...bleedImage(image, 1).data], [10, 20, 30, 30, N, N, N, N, N, 80, 80, 90]);
-    assert.deepStrictEqual([...bleedImage(image, 3).data], [10, 20, 30, 30, 30, 30, N, 80, 80, 80, 80, 90]);
+    const image = {data: new Float32Array([10, 20, 30, NaN, NaN, NaN, NaN, NaN, NaN, NaN, 80, 90]), width: 12, height: 1};
+    assert.deepStrictEqual([...bleedImage(image, 1).data], [10, 20, 30, 30, NaN, NaN, NaN, NaN, NaN, 80, 80, 90]);
+    assert.deepStrictEqual([...bleedImage(image, 3).data], [10, 20, 30, 30, 30, 30, NaN, 80, 80, 80, 80, 90]);
   });
 
   await t.test('extends float16 edges', () => {
-    const image = {data: new Float16Array([10, 20, N, N]), width: 4, height: 1};
+    const image = {data: new Float16Array([10, 20, NaN, NaN]), width: 4, height: 1};
     const {data} = bleedImage(image, 1);
     assert.ok(data instanceof Float16Array);
-    assert.deepStrictEqual([...data], [10, 20, 20, N]);
+    assert.deepStrictEqual([...data], [10, 20, 20, NaN]);
   });
 
   await t.test('does not modify the source image', () => {
-    const image = {data: new Float32Array([1, N, N]), width: 3, height: 1};
+    const image = {data: new Float32Array([1, NaN, NaN]), width: 3, height: 1};
     bleedImage(image, 3);
-    assert.deepStrictEqual([...image.data], [1, N, N]);
+    assert.deepStrictEqual([...image.data], [1, NaN, NaN]);
   });
 
   await t.test('averages adjacent values, including diagonals', () => {
-    const image = {data: new Float32Array([1, 2, 3, N, N, N]), width: 3, height: 2};
+    const image = {data: new Float32Array([1, 2, 3, NaN, NaN, NaN]), width: 3, height: 2};
     assert.deepStrictEqual([...bleedImage(image, 1).data], [1, 2, 3, 1.5, 2, 2.5]);
   });
 
   await t.test('extends vector bands', () => {
-    const image = {data: new Float32Array([1, -1, N, N, N, N]), width: 3, height: 1};
-    assert.deepStrictEqual([...bleedImage(image, 1).data], [1, -1, 1, -1, N, N]);
+    const image = {data: new Float32Array([1, -1, NaN, NaN, NaN, NaN]), width: 3, height: 1};
+    assert.deepStrictEqual([...bleedImage(image, 1).data], [1, -1, 1, -1, NaN, NaN]);
   });
 
   await t.test('extends RGBA edges and sets alpha', () => {
@@ -41,13 +39,13 @@ test('bleedImage', async t => {
   });
 
   await t.test('wraps horizontally only with repeat', () => {
-    const image = {data: new Float32Array([1, N, N, N, N]), width: 5, height: 1};
-    assert.deepStrictEqual([...bleedImage(image, 1, false).data], [1, 1, N, N, N]);
-    assert.deepStrictEqual([...bleedImage(image, 1, true).data], [1, 1, N, N, 1]);
+    const image = {data: new Float32Array([1, NaN, NaN, NaN, NaN]), width: 5, height: 1};
+    assert.deepStrictEqual([...bleedImage(image, 1, false).data], [1, 1, NaN, NaN, NaN]);
+    assert.deepStrictEqual([...bleedImage(image, 1, true).data], [1, 1, NaN, NaN, 1]);
   });
 
   await t.test('returns the source image if there is nothing to extend', () => {
-    for (const data of [new Float32Array([1, 2]), new Float32Array([N, N]), new Uint8Array([0, 1])]) {
+    for (const data of [new Float32Array([1, 2]), new Float32Array([NaN, NaN]), new Uint8Array([0, 1])]) {
       const image = {data, width: 2, height: 1};
       assert.strictEqual(bleedImage(image, 3), image);
     }
@@ -56,14 +54,14 @@ test('bleedImage', async t => {
 
 test('bleedImageCached', async t => {
   await t.test('returns the source image if disabled', () => {
-    const image = {data: new Float32Array([1, N]), width: 2, height: 1};
+    const image = {data: new Float32Array([1, NaN]), width: 2, height: 1};
     for (const distance of [0, -1, NaN, undefined as unknown as number]) {
       assert.strictEqual(bleedImageCached(image, distance), image);
     }
   });
 
   await t.test('returns the same image for the same distance', () => {
-    const image = {data: new Float32Array([1, N, N, N]), width: 4, height: 1};
+    const image = {data: new Float32Array([1, NaN, NaN, NaN]), width: 4, height: 1};
     assert.strictEqual(bleedImageCached(image, 1), bleedImageCached(image, 1));
     assert.notStrictEqual(bleedImageCached(image, 1), bleedImageCached(image, 2));
   });

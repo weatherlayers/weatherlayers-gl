@@ -4,8 +4,6 @@ import {writeArrayBuffer} from 'geotiff';
 
 import {loadTextureData} from './texture-data.js';
 
-const N = NaN;
-
 async function createGeotiffUrl(data: Float16Array | Float32Array, nodata: number): Promise<string> {
   const isFloat16 = data instanceof Float16Array;
   // geotiff.js doesn't write Float16Array, write the same bytes as Uint16Array
@@ -24,7 +22,7 @@ test('loadTextureData', async t => {
     const url = await createGeotiffUrl(new Float32Array([1.5, -9999, 1000]), -9999);
     const {data, width, height} = await loadTextureData(url, {cache: false});
     assert.ok(data instanceof Float32Array);
-    assert.deepStrictEqual([...data], [1.5, N, 1000]);
+    assert.deepStrictEqual([...data], [1.5, NaN, 1000]);
     assert.deepStrictEqual([width, height], [3, 1]);
   });
 
@@ -32,7 +30,7 @@ test('loadTextureData', async t => {
     const url = await createGeotiffUrl(new Float16Array([1.5, -9999, 1000]), -9999);
     const {data, width, height} = await loadTextureData(url, {cache: false});
     assert.ok(data instanceof Float16Array);
-    assert.deepStrictEqual([...data], [1.5, N, 1000]);
+    assert.deepStrictEqual([...data], [1.5, NaN, 1000]);
     assert.deepStrictEqual([width, height], [3, 1]);
   });
 
@@ -43,7 +41,7 @@ test('loadTextureData', async t => {
     try {
       const {data} = await loadTextureData(url, {cache: false});
       assert.ok(data instanceof Float32Array);
-      assert.deepStrictEqual([...data], [1.5, N, 1000]);
+      assert.deepStrictEqual([...data], [1.5, NaN, 1000]);
     } finally {
       globalThis.Float16Array = NativeFloat16Array;
     }
