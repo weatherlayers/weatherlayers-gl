@@ -12,7 +12,7 @@ bool isNaN(float value) {
   return (valueUint & 0x7fffffffu) > 0x7f800000u;
 }
 
-// move the selected bands to xy, keep alpha
+// move the selected bands to the beginning, keep alpha
 vec4 getPixelBands(vec4 pixel, vec2 imageBands) {
   return vec4(pixel[int(imageBands.x) - 1], pixel[int(imageBands.y) - 1], 0., pixel.a);
 }

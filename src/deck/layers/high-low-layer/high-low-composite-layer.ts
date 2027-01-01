@@ -11,7 +11,6 @@ import {isRepeatBounds} from '../../_utils/bounds.js';
 import {bleedImageCached} from '../../_utils/bleed.js';
 import {ImageInterpolation} from '../../_utils/image-interpolation.js';
 import {ImageType} from '../../_utils/image-type.js';
-import {getImageBands} from '../../_utils/image-bands.js';
 import type {ImageBands} from '../../_utils/image-bands.js';
 import type {ImageUnscale} from '../../_utils/image-unscale.js';
 import type {UnitFormat} from '../../_utils/unit-format.js';
@@ -233,10 +232,9 @@ export class HighLowCompositeLayer<ExtraPropsT extends {} = {}> extends Composit
     this.state.requestId = requestId;
 
     const repeat = isRepeatBounds(bounds as GeoJSON.BBox);
-    const nodataBand = getImageBands(imageType, imageBands)[0];
     const imageProperties = {
-      image: bleedImageCached(image, imageBleed, repeat, nodataBand),
-      image2: image2 ? bleedImageCached(image2, imageBleed, repeat, nodataBand) : null,
+      image: bleedImageCached(image, imageType, imageBands, imageBleed, repeat),
+      image2: image2 ? bleedImageCached(image2, imageType, imageBands, imageBleed, repeat) : null,
       imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue,
     };
     const points = (await getHighLowPoints(imageProperties, bounds as GeoJSON.BBox, radius)).features;

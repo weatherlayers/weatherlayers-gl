@@ -1,4 +1,7 @@
 import {isFloat16Array} from './float16.js';
+import {getImageBands} from './image-bands.js';
+import type {ImageBands} from './image-bands.js';
+import type {ImageType} from './image-type.js';
 import type {TextureData} from './texture-data.js';
 
 const cache = new WeakMap<TextureData, Map<string, TextureData>>();
@@ -6,9 +9,9 @@ const cache = new WeakMap<TextureData, Map<string, TextureData>>();
 /**
  * extend edge values into nodata by the given distance in pixels, to avoid eroded edges (e.g. coastlines) with interpolation
  *
- * nodata is NaN in nodataBand in float data, or alpha < 255 in RGBA data, see hasPixelValue
+ * nodata is NaN in the first selected band in float data, or alpha < 255 in RGBA data, see hasPixelValue
  */
-export function bleedImage(image: TextureData, distance: number, repeat: boolean = false, nodataBand: number = 1): TextureData {
+export function bleedImage(image: TextureData, imageType: ImageType, imageBands: ImageBands, distance: number, repeat: boolean = false): TextureData {
   const {data, width, height} = image;
   const pixelsCount = width * height;
   const bandsCount = data.length / pixelsCount;
@@ -19,6 +22,7 @@ export function bleedImage(image: TextureData, distance: number, repeat: boolean
   }
 
   const valueBandsCount = isFloat ? bandsCount : bandsCount - 1;
+  const nodataBand = getImageBands(imageType, imageBands)[0];
   const hasValue = new Uint8Array(pixelsCount);
   for (let i = 0; i < pixelsCount; i++) {
     hasValue[i] = (isFloat ? !isNaN(data[i * bandsCount + nodataBand - 1]) : data[i * bandsCount + 3] >= 255) ? 1 : 0;
@@ -115,7 +119,7 @@ export function bleedImage(image: TextureData, distance: number, repeat: boolean
   return {data: bleedData, width, height};
 }
 
-export function bleedImageCached(image: TextureData, distance: number, repeat: boolean = false, nodataBand: number = 1): TextureData {
+export function bleedImageCached(image: TextureData, imageType: ImageType, imageBands: ImageBands, distance: number, repeat: boolean = false): TextureData {
   // also handles undefined and NaN
   if (!(distance >= 1)) {
     return image;
@@ -129,9 +133,10 @@ export function bleedImageCached(image: TextureData, distance: number, repeat: b
 
   // nodataBand is used only in float data, share the result for all bands in uint8 data
   const isFloat = isFloat16Array(image.data) || image.data instanceof Float32Array;
+  const nodataBand = getImageBands(imageType, imageBands)[0];
   const cacheKey = `${Math.floor(distance)}:${repeat}:${isFloat ? nodataBand : 1}`;
   const result = cache2.get(cacheKey) ?? (() => {
-    const result = bleedImage(image, Math.floor(distance), repeat, nodataBand);
+    const result = bleedImage(image, imageType, imageBands, Math.floor(distance), repeat);
     cache2.set(cacheKey, result);
     return result;
   })();

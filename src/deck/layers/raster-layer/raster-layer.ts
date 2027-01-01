@@ -5,7 +5,7 @@ import type {TextureData} from '../../_utils/texture-data.js';
 import {createTextureCached, createEmptyTextureCached} from '../../_utils/texture.js';
 import {isRepeatBounds} from '../../_utils/bounds.js';
 import {bleedImageCached} from '../../_utils/bleed.js';
-import {getImageBands, validateImageBands} from '../../_utils/image-bands.js';
+import {validateImageBands} from '../../_utils/image-bands.js';
 import {validateImageUnscale} from '../../_utils/image-unscale.js';
 import {ensureDefaultProps} from '../../_utils/props.js';
 import {RasterBitmapLayer} from './raster-bitmap-layer.js';
@@ -81,10 +81,9 @@ export class RasterLayer<ExtraPropsT extends {} = {}> extends CompositeLayer<Ext
     if (image !== oldProps.image || image2 !== oldProps.image2 || imageBleed !== oldProps.imageBleed || !deepEqual(imageBands, oldProps.imageBands, 1)) {
       const {device} = this.context;
       const repeat = isRepeatBounds(bounds as GeoJSON.BBox);
-      const nodataBand = getImageBands(imageType, imageBands)[0];
   
-      const imageTexture = image ? createTextureCached(device, bleedImageCached(image, imageBleed, repeat, nodataBand)) : null;
-      const imageTexture2 = image2 ? createTextureCached(device, bleedImageCached(image2, imageBleed, repeat, nodataBand)) : null;
+      const imageTexture = image ? createTextureCached(device, bleedImageCached(image, imageType, imageBands, imageBleed, repeat)) : null;
+      const imageTexture2 = image2 ? createTextureCached(device, bleedImageCached(image2, imageType, imageBands, imageBleed, repeat)) : null;
   
       this.setState({imageTexture, imageTexture2});
     }
