@@ -41,14 +41,14 @@ function maskData(data: TextureDataArray, nodata: number | null): TextureDataArr
   // GDAL_NODATA is parsed from text as float64, round it to the data precision to allow for exact comparison
   // e.g. 1.28 is stored in Float32Array as 1.2799999713897705
   const typedNodata = data instanceof Float32Array ? Math.fround(nodata) : nodata;
-  const maskedData = data.slice(0);
-  for (let i = 0; i < maskedData.length; i++) {
-    if (maskedData[i] === typedNodata) {
-      maskedData[i] = NaN;
+  // modify in place to save memory, the data is not used anywhere else
+  for (let i = 0; i < data.length; i++) {
+    if (data[i] === typedNodata) {
+      data[i] = NaN;
     }
   }
 
-  return maskedData;
+  return data;
 }
 
 const imageDecodeQueue = new Queue();
