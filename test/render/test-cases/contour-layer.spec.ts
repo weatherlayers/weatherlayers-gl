@@ -72,7 +72,7 @@ const testCases: TestCase[] = [
   },
   {
     // contour goes through the center
-    name: 'contour-high-zoom',
+    name: 'contour-layer-high-zoom',
     viewState: {longitude: 4.130275, latitude: 20, zoom: 13},
     layers: [createLayer({bounds: LOCAL_BOUNDS, palette: null, color: [255, 120, 40], majorInterval: 0})],
   },
