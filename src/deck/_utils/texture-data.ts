@@ -34,13 +34,9 @@ export type CachedLoadFunction<T> = (url: string, options?: CachedLoadOptions<T>
 const DEFAULT_CACHE = new Map<string, any>();
 
 // uint8 data can't store NaN, expand uint8x1, uint8x2, uint8x3 to uint8x4 with nodata in the alpha channel, same as in PNG
-function maskUint8Data(data: Uint8Array | Uint8ClampedArray, bandsCount: number, nodata: number | null): Uint8Array | Uint8ClampedArray {
+function maskUint8Data(data: Uint8Array | Uint8ClampedArray, bandsCount: number, nodata: number): Uint8Array | Uint8ClampedArray {
   if (bandsCount > 3) {
     // no space for alpha
-    return data;
-  }
-  if (bandsCount < 3 && nodata == undefined) {
-    // nothing to mask, but uint8x3 is always expanded, because WebGPU has no uint8x3 texture format
     return data;
   }
 
@@ -177,7 +173,7 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
     // alpha has priority over nodata
     if (hasAlpha) {
       data = expandUint8Data(typedData, bandsCount);
-    } else {
+    } else if (nodata != undefined) {
       data = maskUint8Data(typedData, bandsCount, nodata);
     }
   } else if (isFloat) {

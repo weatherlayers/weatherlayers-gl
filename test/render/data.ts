@@ -87,6 +87,10 @@ function createUint8x2Image(image: TextureData, unscale: [number, number]): Text
   return {...image, data: createUint8x4Image(image, unscale).data.filter((_, i) => i % 4 < 2) as Uint8Array};
 }
 
+function createUint8x3Image(uint8x4Image: TextureData): TextureData {
+  return {...uint8x4Image, data: uint8x4Image.data.filter((_, i) => i % 4 < 3) as Uint8Array};
+}
+
 // the same values in float16, values around 1000 are rounded to 0.5 or 1
 export function createFloat16Image(image: TextureData): TextureData {
   return {...image, data: new Float16Array(image.data)};
@@ -116,6 +120,9 @@ function createCombinedUint8x4Image(vectorImage: TextureData, scalarImage: Textu
   return {...vectorImage, data};
 }
 
+const COMBINED_UINT8X3_IMAGE = createUint8x3Image(createCombinedUint8x4Image(createVectorImage({nodata: false}), createScalarImage({nodata: false})));
 const COMBINED_UINT8X4_IMAGE = createCombinedUint8x4Image(createVectorImage(), createScalarImage());
+export const COMBINED_VECTOR_UINT8X3_PROPS = {...VECTOR_UINT8X4_PROPS, image: COMBINED_UINT8X3_IMAGE, imageBands: [2, 1] as [number, number]};
 export const COMBINED_VECTOR_UINT8X4_PROPS = {...VECTOR_UINT8X4_PROPS, image: COMBINED_UINT8X4_IMAGE, imageBands: [2, 1] as [number, number]};
+export const COMBINED_SCALAR_UINT8X3_PROPS = {...SCALAR_UINT8X4_PROPS, image: COMBINED_UINT8X3_IMAGE, imageBands: [3] as [number]};
 export const COMBINED_SCALAR_UINT8X4_PROPS = {...SCALAR_UINT8X4_PROPS, image: COMBINED_UINT8X4_IMAGE, imageBands: [3] as [number]};

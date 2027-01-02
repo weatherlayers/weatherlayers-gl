@@ -9,7 +9,8 @@ function getTextureFormat(image: TextureData): TextureFormat {
   const bandsCount = data.length / (width * height);
 
   if (data instanceof Uint8Array || data instanceof Uint8ClampedArray) {
-    if (bandsCount === 4) {
+    if (bandsCount === 4 || bandsCount === 3) {
+      // WebGPU has no uint8x3 texture format, expanded to uint8x4 in getTextureUploadData
       return 'rgba8unorm';
     } else if (bandsCount === 2) {
       return 'rg8unorm';
@@ -39,8 +40,27 @@ function getTextureFormat(image: TextureData): TextureFormat {
   }
 }
 
+// expand uint8x3 to uint8x4 with opaque alpha
+function expandUint8x3Data(data: Uint8Array | Uint8ClampedArray): Uint8Array {
+  const pixelsCount = data.length / 3;
+  const expandedData = new Uint8Array(pixelsCount * 4);
+  for (let i = 0; i < pixelsCount; i++) {
+    expandedData[i * 4] = data[i * 3];
+    expandedData[i * 4 + 1] = data[i * 3 + 1];
+    expandedData[i * 4 + 2] = data[i * 3 + 2];
+    expandedData[i * 4 + 3] = 255;
+  }
+  return expandedData;
+}
+
 function getTextureUploadData(image: TextureData): ArrayBufferView {
-  const {data} = image;
+  const {data, width, height} = image;
+  const bandsCount = data.length / (width * height);
+
+  if ((data instanceof Uint8Array || data instanceof Uint8ClampedArray) && bandsCount === 3) {
+    return expandUint8x3Data(data);
+  }
+
   // WebGL doesn't accept Float16Array, pass the same bytes as Uint16Array, see https://github.com/KhronosGroup/WebGL/issues/3531
   return isFloat16Array(data) ? new Uint16Array(data.buffer, data.byteOffset, data.length) : data;
 }

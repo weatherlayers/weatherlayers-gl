@@ -61,10 +61,10 @@ test('loadTextureData', async t => {
     assert.deepStrictEqual([width, height], [3, 1]);
   });
 
-  await t.test('loads uint8x3 GeoTIFF as uint8x4', async () => {
+  await t.test('loads uint8x3 GeoTIFF', async () => {
     const url = await createGeotiffUrl(new Uint8Array([1, 2, 3, 0, 0, 0]), 3, null);
     const {data, width, height} = await loadTextureData(url, {cache: false});
-    assert.deepStrictEqual([...data], [1, 2, 3, 255, 0, 0, 0, 255]);
+    assert.deepStrictEqual([...data], [1, 2, 3, 0, 0, 0]);
     assert.deepStrictEqual([width, height], [2, 1]);
   });
 
