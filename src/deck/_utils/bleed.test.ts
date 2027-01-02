@@ -4,25 +4,25 @@ import test from 'node:test';
 import {bleedImage, bleedImageCached} from './bleed.js';
 
 test('bleedImage', async t => {
-  await t.test('extends vector uint8x4 edges and sets alpha', () => {
+  await t.test('extends uint8x4 edges and sets alpha', () => {
     const image = {data: new Uint8ClampedArray([9, 8, 7, 255, 0, 0, 0, 0, 0, 0, 0, 0]), width: 3, height: 1};
     assert.deepStrictEqual([...bleedImage(image, 1).data], [9, 8, 7, 255, 9, 8, 7, 255, 0, 0, 0, 0]);
   });
 
-  await t.test('extends scalar float16x1 edges', () => {
+  await t.test('extends float16x1 edges', () => {
     const image = {data: new Float16Array([10, 20, NaN, NaN]), width: 4, height: 1};
     const {data} = bleedImage(image, 1);
     assert.ok(data instanceof Float16Array);
     assert.deepStrictEqual([...data], [10, 20, 20, NaN]);
   });
 
-  await t.test('extends scalar float32x1 edges by distance', () => {
+  await t.test('extends float32x1 edges by distance', () => {
     const image = {data: new Float32Array([10, 20, 30, NaN, NaN, NaN, NaN, NaN, NaN, NaN, 80, 90]), width: 12, height: 1};
     assert.deepStrictEqual([...bleedImage(image, 1).data], [10, 20, 30, 30, NaN, NaN, NaN, NaN, NaN, 80, 80, 90]);
     assert.deepStrictEqual([...bleedImage(image, 3).data], [10, 20, 30, 30, 30, 30, NaN, 80, 80, 80, 80, 90]);
   });
 
-  await t.test('extends vector float32x2 edges', () => {
+  await t.test('extends float32x2 edges', () => {
     const image = {data: new Float32Array([1, -1, NaN, NaN, NaN, NaN]), width: 3, height: 1};
     assert.deepStrictEqual([...bleedImage(image, 1).data], [1, -1, 1, -1, NaN, NaN]);
   });
