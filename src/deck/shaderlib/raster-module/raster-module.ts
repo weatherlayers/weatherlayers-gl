@@ -56,7 +56,7 @@ function getUniforms(props: Partial<RasterModuleProps> = {}): Partial<RasterModu
     imageTexture: props.imageTexture,
     imageTexture2: props.imageTexture2,
     imageResolution: props.imageTexture ? [props.imageTexture.width, props.imageTexture.height] : [0, 0],
-    imageDownscaleResolution: props.imageTexture ? getImageDownscaleResolution(props.imageTexture.width, props.imageTexture.height, props.imageSmoothing ?? 0) : [0, 0], // smooth by downscaling resolution
+    imageDownscaleResolution: props.imageTexture ? getImageDownscaleResolution(props.imageTexture.width, props.imageTexture.height, props.imageSmoothing ?? 0) : [0, 0],
     imageInterpolation: Object.values(ImageInterpolation).indexOf(props.imageInterpolation ?? ImageInterpolation.NEAREST),
     imageWeight: props.imageTexture2 !== props.imageTexture && props.imageWeight ? props.imageWeight : 0,
     imageType: Object.values(ImageType).indexOf(props.imageType ?? ImageType.SCALAR),
