@@ -8,20 +8,15 @@ import {getPixelBands, getPixelDirectionValue, getPixelMagnitudeValue, hasPixelV
 const IMAGE_UNSCALE: ImageUnscale = [-100, 155];
 
 test('getPixelBands', async t => {
-  await t.test('returns the first bands by default', () => {
-    assert.deepStrictEqual(getPixelBands([5], ImageType.SCALAR, null), [5, 0]);
-    assert.deepStrictEqual(getPixelBands([5, 6], ImageType.VECTOR, null), [5, 6]);
-  });
-
   await t.test('selects bands', () => {
-    assert.deepStrictEqual(getPixelBands([5], ImageType.SCALAR, [1]), [5, 0]);
-    assert.deepStrictEqual(getPixelBands([5, 6], ImageType.SCALAR, [2]), [6, 0]);
-    assert.deepStrictEqual(getPixelBands([5, 6], ImageType.VECTOR, [1, 2]), [5, 6]);
+    assert.deepStrictEqual(getPixelBands([5], [1, 0]), [5, 0]);
+    assert.deepStrictEqual(getPixelBands([5, 6], [2, 0]), [6, 0]);
+    assert.deepStrictEqual(getPixelBands([5, 6], [1, 2]), [5, 6]);
   });
 
   await t.test('keeps alpha of uint8x4', () => {
-    assert.deepStrictEqual(getPixelBands([5, 6, 7, 255], ImageType.SCALAR, [3]), [7, 0, 0, 255]);
-    assert.deepStrictEqual(getPixelBands([5, 6, 7, 255], ImageType.VECTOR, [2, 3]), [6, 7, 0, 255]);
+    assert.deepStrictEqual(getPixelBands([5, 6, 7, 255], [3, 0]), [7, 0, 0, 255]);
+    assert.deepStrictEqual(getPixelBands([5, 6, 7, 255], [2, 3]), [6, 7, 0, 255]);
   });
 });
 

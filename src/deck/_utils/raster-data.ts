@@ -1,6 +1,7 @@
 import type {ImageProperties} from './image-properties.js';
 import {ImageInterpolation} from './image-interpolation.js';
 import {ImageType} from './image-type.js';
+import {getTextureBands} from './image-bands.js';
 import {getProjectFunction} from './project.js';
 import {getPixelBands, hasPixelValue, getPixelMagnitudeValue, getPixelDirectionValue} from './pixel-value.js';
 import {getPixelInterpolate, getImageDownscaleResolution} from './pixel.js';
@@ -25,6 +26,7 @@ export function getRasterPoints(imageProperties: ImageProperties, bounds: GeoJSO
   const imageDownscaleResolution = getImageDownscaleResolution(width, height, imageSmoothing);
 
   const isRepeatBoundsCache = isRepeatBounds(bounds);
+  const textureBands = getTextureBands(imageType, imageBands);
 
   const rasterPoints = positions.map(position => {
     if (!isPositionInBounds(position, bounds)) {
@@ -36,7 +38,7 @@ export function getRasterPoints(imageProperties: ImageProperties, bounds: GeoJSO
 
     const uvX = point[0] / width;
     const uvY = point[1] / height;
-    const pixel = getPixelBands(getPixelInterpolate(image, image2, imageDownscaleResolution, imageInterpolation, imageWeight, isRepeatBoundsCache, uvX, uvY), imageType, imageBands);
+    const pixel = getPixelBands(getPixelInterpolate(image, image2, imageDownscaleResolution, imageInterpolation, imageWeight, isRepeatBoundsCache, uvX, uvY), textureBands);
 
     if (!hasPixelValue(pixel, imageUnscale)) {
       // drop nodata
@@ -79,6 +81,7 @@ export function getRasterMagnitudeData(imageProperties: ImageProperties, bounds:
   const imageDownscaleResolution = getImageDownscaleResolution(width, height, imageSmoothing);
 
   const isRepeatBoundsCache = isRepeatBounds(bounds);
+  const textureBands = getTextureBands(imageType, imageBands);
 
   const magnitudeData = new Float32Array(width * height);
   for (let y = 0; y < height; y++) {
@@ -87,7 +90,7 @@ export function getRasterMagnitudeData(imageProperties: ImageProperties, bounds:
 
       const uvX = x / width;
       const uvY = y / height;
-      const pixel = getPixelBands(getPixelInterpolate(image, image2, imageDownscaleResolution, effectiveImageInterpolation, imageWeight, isRepeatBoundsCache, uvX, uvY), imageType, imageBands);
+      const pixel = getPixelBands(getPixelInterpolate(image, image2, imageDownscaleResolution, effectiveImageInterpolation, imageWeight, isRepeatBoundsCache, uvX, uvY), textureBands);
 
       if (!hasPixelValue(pixel, imageUnscale)) {
         // drop nodata

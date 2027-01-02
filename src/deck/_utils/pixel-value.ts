@@ -1,16 +1,14 @@
 import {ImageType} from './image-type.js';
-import {getTextureBands} from './image-bands.js';
-import type {ImageBands} from './image-bands.js';
+import type {TextureBands} from './image-bands.js';
 import type {ImageUnscale} from './image-unscale.js';
 import {mixOne, mod} from './glsl.js';
 
 type VectorValue = [u: number, v: number];
 
 // move the selected bands to the beginning, keep alpha
-export function getPixelBands(pixel: number[], imageType: ImageType, imageBands: ImageBands): number[] {
-  const bands = getTextureBands(imageType, imageBands);
-  const value1 = pixel[bands[0] - 1];
-  const value2 = bands[1] > 0 ? pixel[bands[1] - 1] : 0;
+export function getPixelBands(pixel: number[], textureBands: TextureBands): number[] {
+  const value1 = pixel[textureBands[0] - 1];
+  const value2 = textureBands[1] > 0 ? pixel[textureBands[1] - 1] : 0;
   return pixel.length === 4 ? [value1, value2, 0, pixel[3]] : [value1, value2];
 }
 
