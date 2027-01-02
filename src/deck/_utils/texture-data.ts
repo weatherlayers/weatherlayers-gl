@@ -34,7 +34,16 @@ export type CachedLoadFunction<T> = (url: string, options?: CachedLoadOptions<T>
 const DEFAULT_CACHE = new Map<string, any>();
 
 // uint8 data can't store NaN, expand uint8x1, uint8x2, uint8x3 to uint8x4 with nodata in the alpha channel, same as in PNG
-function maskUint8Data(data: Uint8Array | Uint8ClampedArray, bandsCount: number, nodata: number | null): Uint8Array {
+function maskUint8Data(data: Uint8Array | Uint8ClampedArray, bandsCount: number, nodata: number | null): Uint8Array | Uint8ClampedArray {
+  if (bandsCount > 3) {
+    // no space for alpha
+    return data;
+  }
+  if (bandsCount < 3 && nodata == undefined) {
+    // nothing to mask, but uint8x3 is always expanded, because WebGPU has no uint8x3 texture format
+    return data;
+  }
+
   const pixelsCount = data.length / bandsCount;
   const maskedData = new Uint8Array(pixelsCount * 4);
   for (let i = 0; i < pixelsCount; i++) {
@@ -50,7 +59,11 @@ function maskUint8Data(data: Uint8Array | Uint8ClampedArray, bandsCount: number,
 }
 
 // expand uint8x2, uint8x3 with alpha in the last band to uint8x4, same as in PNG
-function expandUint8Data(data: Uint8Array | Uint8ClampedArray, bandsCount: number): Uint8Array {
+function expandUint8Data(data: Uint8Array | Uint8ClampedArray, bandsCount: number): Uint8Array | Uint8ClampedArray {
+  if (bandsCount !== 2 && bandsCount !== 3) {
+    return data;
+  }
+
   const pixelsCount = data.length / bandsCount;
   const expandedData = new Uint8Array(pixelsCount * 4);
   for (let i = 0; i < pixelsCount; i++) {
@@ -163,16 +176,9 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
   if (isUint8) {
     // alpha has priority over nodata
     if (hasAlpha) {
-      if (bandsCount === 2 || bandsCount === 3) {
-        data = expandUint8Data(typedData, bandsCount);
-      }
-    } else if (bandsCount === 3) {
-      // there is no texture format with 3 bands
+      data = expandUint8Data(typedData, bandsCount);
+    } else {
       data = maskUint8Data(typedData, bandsCount, nodata);
-    } else if (nodata != undefined) {
-      if (bandsCount === 1 || bandsCount === 2) {
-        data = maskUint8Data(typedData, bandsCount, nodata);
-      }
     }
   } else if (isFloat) {
     if (nodata != undefined) {
