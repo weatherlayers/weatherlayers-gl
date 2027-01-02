@@ -45,14 +45,18 @@ function getTextureFormat(image: TextureData): TextureFormat {
 }
 
 // expand 3 bands to 4 bands with opaque alpha
-function expandData(data: TextureDataArray): TextureDataArray {
-  const pixelsCount = data.length / 3;
+function expandData(data: TextureDataArray, bandsCount: number): TextureDataArray {
+  if (bandsCount !== 3) {
+    return data;
+  }
+
+  const pixelsCount = data.length / bandsCount;
   const expandedData = new (data.constructor as new (length: number) => TextureDataArray)(pixelsCount * 4);
   const alpha = data instanceof Uint8Array || data instanceof Uint8ClampedArray ? 255 : 1;
   for (let i = 0; i < pixelsCount; i++) {
-    expandedData[i * 4] = data[i * 3];
-    expandedData[i * 4 + 1] = data[i * 3 + 1];
-    expandedData[i * 4 + 2] = data[i * 3 + 2];
+    expandedData[i * 4] = data[i * bandsCount];
+    expandedData[i * 4 + 1] = data[i * bandsCount + 1];
+    expandedData[i * 4 + 2] = data[i * bandsCount + 2];
     expandedData[i * 4 + 3] = alpha;
   }
   return expandedData;
@@ -61,7 +65,7 @@ function expandData(data: TextureDataArray): TextureDataArray {
 function getTextureUploadData(image: TextureData): ArrayBufferView {
   const {width, height} = image;
   const bandsCount = image.data.length / (width * height);
-  const data = bandsCount === 3 ? expandData(image.data) : image.data;
+  const data = expandData(image.data, bandsCount);
   // WebGL doesn't accept Float16Array, pass the same bytes as Uint16Array, see https://github.com/KhronosGroup/WebGL/issues/3531
   return isFloat16Array(data) ? new Uint16Array(data.buffer, data.byteOffset, data.length) : data;
 }
