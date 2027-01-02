@@ -4,8 +4,13 @@ import type {TextureData} from './texture-data.js';
 // numbered from 1, same as in GDAL
 export type ImageBands = [scalar: number] | [u: number, v: number] | null;
 
-export function getImageBands(imageType: ImageType, imageBands: ImageBands): [scalar: number] | [u: number, v: number] {
-  return imageBands ?? (imageType === ImageType.VECTOR ? [1, 2] : [1]);
+// the second band is 0 in scalar data
+export function getImageBands(imageType: ImageType, imageBands: ImageBands): [band1: number, band2: number] {
+  if (imageBands) {
+    return [imageBands[0], imageBands[1] ?? 0];
+  } else {
+    return imageType === ImageType.VECTOR ? [1, 2] : [1, 0];
+  }
 }
 
 export function validateImageBands(image: TextureData | null, imageType: ImageType, imageBands: ImageBands): void {

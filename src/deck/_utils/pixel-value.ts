@@ -10,7 +10,7 @@ type VectorValue = [u: number, v: number];
 export function getPixelBands(pixel: number[], imageType: ImageType, imageBands: ImageBands): number[] {
   const bands = getImageBands(imageType, imageBands);
   const value1 = pixel[bands[0] - 1];
-  const value2 = bands.length === 2 ? pixel[bands[1] - 1] : 0;
+  const value2 = bands[1] > 0 ? pixel[bands[1] - 1] : 0;
   return pixel.length === 4 ? [value1, value2, 0, pixel[3]] : [value1, value2];
 }
 

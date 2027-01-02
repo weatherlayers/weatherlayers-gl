@@ -51,8 +51,6 @@ type RasterModuleBindings = {
 };
 
 function getUniforms(props: Partial<RasterModuleProps> = {}): Partial<RasterModuleUniforms & RasterModuleBindings> {
-  const imageBands = getImageBands(props.imageType ?? ImageType.SCALAR, props.imageBands ?? null);
-
   return {
     imageTexture: props.imageTexture,
     imageTexture2: props.imageTexture2,
@@ -61,7 +59,7 @@ function getUniforms(props: Partial<RasterModuleProps> = {}): Partial<RasterModu
     imageInterpolation: Object.values(ImageInterpolation).indexOf(props.imageInterpolation ?? ImageInterpolation.NEAREST),
     imageWeight: props.imageTexture2 !== props.imageTexture && props.imageWeight ? props.imageWeight : 0,
     imageType: Object.values(ImageType).indexOf(props.imageType ?? ImageType.SCALAR),
-    imageBands: [imageBands[0], imageBands[1] ?? imageBands[0]],
+    imageBands: getImageBands(props.imageType ?? ImageType.SCALAR, props.imageBands ?? null),
     imageUnscale: props.imageUnscale ?? [0, 0],
     imageMinValue: props.imageMinValue ?? Number.MIN_SAFE_INTEGER,
     imageMaxValue: props.imageMaxValue ?? Number.MAX_SAFE_INTEGER,
