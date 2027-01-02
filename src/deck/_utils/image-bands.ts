@@ -2,7 +2,7 @@ import {ImageType} from './image-type.js';
 import type {TextureData} from './texture-data.js';
 
 // numbered from 1, same as in GDAL
-export type ScalarBands = [scalar: number];
+export type ScalarBands = [magnitude: number];
 export type VectorBands = [u: number, v: number];
 export type ImageBands = ScalarBands | VectorBands | null;
 
