@@ -1,3 +1,4 @@
+import type {ScalarBands, VectorBands} from '../../src/deck/_utils/image-bands.js';
 import {ImageType} from '../../src/deck/_utils/image-type.js';
 import type {TextureData} from '../../src/deck/_utils/texture-data.js';
 import type {Palette} from 'cpt2js';
@@ -87,6 +88,10 @@ function createUint8x2Image(image: TextureData, unscale: [number, number]): Text
   return {...image, data: createUint8x4Image(image, unscale).data.filter((_, i) => i % 4 < 2) as Uint8Array};
 }
 
+function createUint8x3Image(uint8x4Image: TextureData): TextureData {
+  return {...uint8x4Image, data: uint8x4Image.data.filter((_, i) => i % 4 < 3) as Uint8Array};
+}
+
 // the same values in float16, values around 1000 are rounded to 0.5 or 1
 export function createFloat16Image(image: TextureData): TextureData {
   return {...image, data: new Float16Array(image.data)};
@@ -101,3 +106,40 @@ export const SCALAR_UINT8X1_PROPS = {image: createUint8x1Image(createScalarImage
 export const SCALAR_UINT8X4_PROPS = {image: createUint8x4Image(createScalarImage(), SCALAR_IMAGE_UNSCALE), imageType: ImageType.SCALAR, imageUnscale: SCALAR_IMAGE_UNSCALE};
 export const SCALAR_FLOAT16X1_PROPS = {image: createFloat16Image(createScalarImage()), imageType: ImageType.SCALAR};
 export const SCALAR_FLOAT32X1_PROPS = {image: createScalarImage(), imageType: ImageType.SCALAR};
+
+// v, u and scalar in a single image, not in the default order to test that the bands are used
+function createCombinedUint8x4Image(vectorImage: TextureData, scalarImage: TextureData): TextureData {
+  const vectorUint8x4Image = createUint8x4Image(vectorImage, VECTOR_IMAGE_UNSCALE);
+  const scalarUint8x4Image = createUint8x4Image(scalarImage, SCALAR_IMAGE_UNSCALE);
+  const data = new Uint8Array(vectorUint8x4Image.data.length);
+  for (let i = 0; i < data.length; i += 4) {
+    data[i] = vectorUint8x4Image.data[i + 1];
+    data[i + 1] = vectorUint8x4Image.data[i];
+    data[i + 2] = scalarUint8x4Image.data[i];
+    data[i + 3] = vectorUint8x4Image.data[i + 3];
+  }
+  return {...vectorImage, data};
+}
+
+function createCombinedFloat32x3Image(vectorImage: TextureData, scalarImage: TextureData): TextureData {
+  const data = new Float32Array(scalarImage.data.length * 3);
+  for (let i = 0; i < scalarImage.data.length; i++) {
+    data[i * 3] = vectorImage.data[i * 2 + 1];
+    data[i * 3 + 1] = vectorImage.data[i * 2];
+    data[i * 3 + 2] = scalarImage.data[i];
+  }
+  return {...vectorImage, data};
+}
+
+const COMBINED_UINT8X3_IMAGE = createUint8x3Image(createCombinedUint8x4Image(createVectorImage({nodata: false}), createScalarImage({nodata: false})));
+const COMBINED_UINT8X4_IMAGE = createCombinedUint8x4Image(createVectorImage(), createScalarImage());
+const COMBINED_FLOAT32X3_IMAGE = createCombinedFloat32x3Image(createVectorImage(), createScalarImage());
+const COMBINED_FLOAT16X3_IMAGE = createFloat16Image(COMBINED_FLOAT32X3_IMAGE);
+export const COMBINED_VECTOR_UINT8X3_PROPS = {...VECTOR_UINT8X4_PROPS, image: COMBINED_UINT8X3_IMAGE, imageBands: [2, 1] as VectorBands};
+export const COMBINED_VECTOR_UINT8X4_PROPS = {...VECTOR_UINT8X4_PROPS, image: COMBINED_UINT8X4_IMAGE, imageBands: [2, 1] as VectorBands};
+export const COMBINED_VECTOR_FLOAT16X3_PROPS = {...VECTOR_FLOAT16X2_PROPS, image: COMBINED_FLOAT16X3_IMAGE, imageBands: [2, 1] as VectorBands};
+export const COMBINED_VECTOR_FLOAT32X3_PROPS = {...VECTOR_FLOAT32X2_PROPS, image: COMBINED_FLOAT32X3_IMAGE, imageBands: [2, 1] as VectorBands};
+export const COMBINED_SCALAR_UINT8X3_PROPS = {...SCALAR_UINT8X4_PROPS, image: COMBINED_UINT8X3_IMAGE, imageBands: [3] as ScalarBands};
+export const COMBINED_SCALAR_UINT8X4_PROPS = {...SCALAR_UINT8X4_PROPS, image: COMBINED_UINT8X4_IMAGE, imageBands: [3] as ScalarBands};
+export const COMBINED_SCALAR_FLOAT16X3_PROPS = {...SCALAR_FLOAT16X1_PROPS, image: COMBINED_FLOAT16X3_IMAGE, imageBands: [3] as ScalarBands};
+export const COMBINED_SCALAR_FLOAT32X3_PROPS = {...SCALAR_FLOAT32X1_PROPS, image: COMBINED_FLOAT32X3_IMAGE, imageBands: [3] as ScalarBands};

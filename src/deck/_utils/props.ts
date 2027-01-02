@@ -20,19 +20,14 @@ export const DEFAULT_ICON_COLOR: Color = [255, 255, 255];
 // TODO: report deck.gl bug
 export function ensureDefaultProps<PropsT extends {}>(props: PropsT, defaultProps: DefaultProps<PropsT>): PropsT {
   const propsInstance = {} as PropsT;
+  // for..in instead of spread, omitted props are inherited from the prototype
   for (const key in props) {
     if (props[key] === undefined && key in defaultProps) {
       const defaultProp = defaultProps[key] as any;
-      if (defaultProp) {
-        if ('value' in defaultProp) {
-          if (defaultProp.value) {
-            propsInstance[key] = defaultProp.value;
-          }
-        } else {
-          propsInstance[key] = defaultProp;
-        }
-      }
+      propsInstance[key] = defaultProp && typeof defaultProp === 'object' && 'value' in defaultProp ? defaultProp.value : defaultProp;
+    } else {
+      propsInstance[key] = props[key];
     }
   }
-  return Object.freeze({...props, ...propsInstance});
+  return Object.freeze(propsInstance);
 }

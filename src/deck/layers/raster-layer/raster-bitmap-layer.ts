@@ -6,6 +6,7 @@ import {DEFAULT_LINE_WIDTH, DEFAULT_LINE_COLOR, ensureDefaultProps} from '../../
 import {ensureWebGLDevice} from '../../_utils/device.js';
 import {ImageInterpolation} from '../../_utils/image-interpolation.js';
 import {ImageType} from '../../_utils/image-type.js';
+import type {ImageBands} from '../../_utils/image-bands.js';
 import type {ImageUnscale} from '../../_utils/image-unscale.js';
 import {isViewportGlobe, isViewportInZoomBounds, getViewportSubdivisionStep} from '../../_utils/viewport.js';
 import type {RasterPointProperties} from '../../_utils/raster-data.js';
@@ -28,6 +29,7 @@ type _RasterBitmapLayerProps = BitmapLayerProps & {
   imageInterpolation: ImageInterpolation;
   imageWeight: number;
   imageType: ImageType;
+  imageBands: ImageBands;
   imageUnscale: ImageUnscale;
   imageMinValue: number | null;
   imageMaxValue: number | null;
@@ -53,6 +55,7 @@ const defaultProps: DefaultProps<RasterBitmapLayerProps> = {
   imageInterpolation: {type: 'object', value: ImageInterpolation.CUBIC},
   imageWeight: {type: 'number', value: 0},
   imageType: {type: 'object', value: ImageType.SCALAR},
+  imageBands: {type: 'array', value: null, compare: true},
   imageUnscale: {type: 'array', value: null},
   imageMinValue: {type: 'object', value: null},
   imageMaxValue: {type: 'object', value: null},
@@ -100,11 +103,12 @@ export class RasterBitmapLayer<ExtraPropsT extends {} = {}> extends BitmapLayer<
   }
 
   updateState(params: UpdateParameters<this>): void {
-    const {palette} = params.props;
+    const {palette} = ensureDefaultProps(params.props, defaultProps);
+    const oldProps = ensureDefaultProps(params.oldProps, defaultProps);
 
     super.updateState(params);
 
-    if (palette !== params.oldProps.palette) {
+    if (palette !== oldProps.palette) {
       this._updatePalette();
     }
   }
@@ -112,7 +116,7 @@ export class RasterBitmapLayer<ExtraPropsT extends {} = {}> extends BitmapLayer<
   draw(opts: any): void {
     const {device, viewport} = this.context;
     const {model} = this.state;
-    const {imageTexture, imageTexture2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, bounds, _imageCoordinateSystem, transparentColor, minZoom, maxZoom, borderEnabled, borderWidth, borderColor, gridEnabled, gridSize, gridColor} = ensureDefaultProps(this.props, defaultProps);
+    const {imageTexture, imageTexture2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue, bounds, _imageCoordinateSystem, transparentColor, minZoom, maxZoom, borderEnabled, borderWidth, borderColor, gridEnabled, gridSize, gridColor} = ensureDefaultProps(this.props, defaultProps);
     const {paletteTexture, paletteBounds} = this.state;
     if (!imageTexture) {
       return;
@@ -129,7 +133,7 @@ export class RasterBitmapLayer<ExtraPropsT extends {} = {}> extends BitmapLayer<
         raster: {
           imageTexture: imageTexture ?? createEmptyTextureCached(device),
           imageTexture2: imageTexture2 ?? createEmptyTextureCached(device),
-          imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue,
+          imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue,
           borderEnabled, borderWidth, borderColor,
           gridEnabled, gridSize, gridColor,
         } satisfies RasterModuleProps,

@@ -5,6 +5,9 @@ import type {TextureData} from '../../_utils/texture-data.js';
 import {createTextureCached, createEmptyTextureCached} from '../../_utils/texture.js';
 import {isRepeatBounds} from '../../_utils/bounds.js';
 import {bleedImageCached} from '../../_utils/bleed.js';
+import {validateImageBands} from '../../_utils/image-bands.js';
+import {validateImageUnscale} from '../../_utils/image-unscale.js';
+import {ensureDefaultProps} from '../../_utils/props.js';
 import {ParticleLineLayer} from './particle-line-layer.js';
 import type {ParticleLineLayerProps} from './particle-line-layer.js';
 
@@ -63,17 +66,16 @@ export class ParticleLayer<ExtraPropsT extends {} = {}> extends CompositeLayer<E
   }
 
   updateState(params: UpdateParameters<this>): void {
-    const {image, image2, imageBleed, imageUnscale, bounds} = params.props;
+    const {image, image2, imageBleed, imageType, imageBands, imageUnscale, bounds} = ensureDefaultProps(params.props, defaultProps);
+    const oldProps = ensureDefaultProps(params.oldProps, defaultProps);
 
     super.updateState(params);
 
-    if (image && imageUnscale && !(image.data instanceof Uint8Array || image.data instanceof Uint8ClampedArray)) {
-      throw new Error('imageUnscale can be applied to Uint8 data only');
-    }
+    validateImageUnscale(image, imageUnscale);
+    validateImageBands(image, imageType, imageBands);
 
-    if (image !== params.oldProps.image || image2 !== params.oldProps.image2 || imageBleed !== params.oldProps.imageBleed) {
+    if (image !== oldProps.image || image2 !== oldProps.image2 || imageBleed !== oldProps.imageBleed) {
       const {device} = this.context;
-      const {image, image2} = this.props;
       const repeat = isRepeatBounds(bounds as GeoJSON.BBox);
   
       const imageTexture = image ? createTextureCached(device, bleedImageCached(image, imageBleed, repeat)) : null;

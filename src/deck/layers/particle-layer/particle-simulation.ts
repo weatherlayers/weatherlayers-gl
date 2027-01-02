@@ -4,6 +4,7 @@ import type {Buffer, Device, Texture} from '@luma.gl/core';
 import {BufferTransform} from '@luma.gl/engine';
 import type {ImageInterpolation} from '../../_utils/image-interpolation.js';
 import type {ImageType} from '../../_utils/image-type.js';
+import type {ImageBands} from '../../_utils/image-bands.js';
 import type {ImageUnscale} from '../../_utils/image-unscale.js';
 import {bitmapModule} from '../../shaderlib/bitmap-module/bitmap-module.js';
 import type {BitmapModuleProps} from '../../shaderlib/bitmap-module/bitmap-module.js';
@@ -33,6 +34,7 @@ export type ParticleSimulationInputs = {
   imageInterpolation: ImageInterpolation;
   imageWeight: number;
   imageType: ImageType;
+  imageBands: ImageBands;
   imageUnscale: ImageUnscale;
   imageMinValue: number | null;
   imageMaxValue: number | null;
@@ -122,7 +124,7 @@ export class ParticleSimulation {
   }
 
   step(inputs: ParticleSimulationInputs): void {
-    const {imageTexture, imageTexture2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, bounds, paletteTexture, paletteBounds, paletteColor, viewportGlobe, viewportGlobeCenter, viewportGlobeRadius, viewportBounds, viewportZoomChangeFactor, speedFactor, time, seed} = inputs;
+    const {imageTexture, imageTexture2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue, bounds, paletteTexture, paletteBounds, paletteColor, viewportGlobe, viewportGlobeCenter, viewportGlobeRadius, viewportBounds, viewportZoomChangeFactor, speedFactor, time, seed} = inputs;
 
     // copy→TF order (instead of TF→copy) avoids bad performance on Xclipse GPU (Samsung S23 FE, S24 Plus)
     this._copyAgedParticles();
@@ -133,7 +135,7 @@ export class ParticleSimulation {
         viewportGlobe, bounds, _imageCoordinateSystem: 'lnglat',
       } satisfies BitmapModuleProps,
       raster: {
-        imageTexture, imageTexture2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue,
+        imageTexture, imageTexture2, imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue,
       } satisfies RasterModuleProps,
       palette: {
         paletteTexture, paletteBounds, paletteColor,

@@ -12,6 +12,13 @@ bool isNaN(float value) {
   return (valueUint & 0x7fffffffu) > 0x7f800000u;
 }
 
+// move the selected bands to the beginning, keep alpha
+vec4 getPixelBands(vec4 pixel, vec2 imageTextureBands) {
+  float value1 = pixel[int(imageTextureBands.x) - 1];
+  float value2 = imageTextureBands.y > 0. ? pixel[int(imageTextureBands.y) - 1] : 0.;
+  return vec4(value1, value2, 0., pixel.a);
+}
+
 bool hasPixelValue(vec4 pixel, vec2 imageUnscale) {
   if (imageUnscale[0] < imageUnscale[1]) {
     // pixel.a == 1. may cause incorrect nodata pixels in Safari, because Canvas.getImageData returns different data from the original image, with lower values

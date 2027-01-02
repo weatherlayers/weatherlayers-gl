@@ -4,6 +4,8 @@ import type {Color} from '@deck.gl/core';
 import {deckColorToGl} from '../../_utils/color.js';
 import {ImageInterpolation} from '../../_utils/image-interpolation.js';
 import {ImageType} from '../../_utils/image-type.js';
+import {getImageTextureBands} from '../../_utils/image-bands.js';
+import type {ImageBands, ImageTextureBands} from '../../_utils/image-bands.js';
 import sourceCode from './raster-module.glsl.js';
 
 export type RasterModuleProps = {
@@ -13,6 +15,7 @@ export type RasterModuleProps = {
   imageInterpolation?: ImageInterpolation | null;
   imageWeight?: number | null;
   imageType?: ImageType | null;
+  imageBands?: ImageBands;
   imageUnscale?: [number, number] | null;
   imageMinValue?: number | null;
   imageMaxValue?: number | null;
@@ -30,6 +33,7 @@ type RasterModuleUniforms = {
   imageInterpolation: number;
   imageWeight: number;
   imageType: number;
+  imageTextureBands: ImageTextureBands;
   imageUnscale: [number, number];
   imageMinValue: number;
   imageMaxValue: number;
@@ -55,6 +59,7 @@ function getUniforms(props: Partial<RasterModuleProps> = {}): Partial<RasterModu
     imageInterpolation: Object.values(ImageInterpolation).indexOf(props.imageInterpolation ?? ImageInterpolation.NEAREST),
     imageWeight: props.imageTexture2 !== props.imageTexture && props.imageWeight ? props.imageWeight : 0,
     imageType: Object.values(ImageType).indexOf(props.imageType ?? ImageType.SCALAR),
+    imageTextureBands: getImageTextureBands(props.imageType ?? ImageType.SCALAR, props.imageBands ?? null),
     imageUnscale: props.imageUnscale ?? [0, 0],
     imageMinValue: props.imageMinValue ?? Number.MIN_SAFE_INTEGER,
     imageMaxValue: props.imageMaxValue ?? Number.MAX_SAFE_INTEGER,
@@ -77,6 +82,7 @@ export const rasterModule = {
     imageInterpolation: 'f32',
     imageWeight: 'f32',
     imageType: 'f32',
+    imageTextureBands: 'vec2<f32>',
     imageUnscale: 'vec2<f32>',
     imageMinValue: 'f32',
     imageMaxValue: 'f32',

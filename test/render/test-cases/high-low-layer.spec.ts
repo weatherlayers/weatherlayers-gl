@@ -2,7 +2,7 @@ import {beforeAll} from 'vitest';
 import {GlobeView} from '@deck.gl/core';
 import {HighLowLayer} from '../../../src/deck/layers/high-low-layer/high-low-layer.js';
 import type {HighLowLayerProps} from '../../../src/deck/layers/high-low-layer/high-low-layer.js';
-import {createUint8x4Image, createFloat16Image, createScalarImage, GLOBAL_BOUNDS, SCALAR_IMAGE_UNSCALE, SCALAR_PALETTE} from '../data.js';
+import {COMBINED_SCALAR_UINT8X4_PROPS, createUint8x4Image, createFloat16Image, createScalarImage, GLOBAL_BOUNDS, SCALAR_IMAGE_UNSCALE, SCALAR_PALETTE} from '../data.js';
 import {waitForLayer} from '../deck-test-utils.js';
 import type {TestCase} from '../deck-test-utils.js';
 import {loadTestFont, TEST_FONT_FAMILY} from '../font.js';
@@ -75,6 +75,12 @@ const testCases: TestCase[] = [
     name: 'high-low-layer-collision',
     viewState: VIEW_STATE,
     layers: [createLayer({textSize: 30})],
+    onAfterRender: onAfterRender(),
+  },
+  {
+    name: 'high-low-layer-image-bands.scalar.uint8x4',
+    viewState: VIEW_STATE,
+    layers: [createLayer(COMBINED_SCALAR_UINT8X4_PROPS)],
     onAfterRender: onAfterRender(),
   },
 ];

@@ -1,5 +1,8 @@
 import {CompositeLayer} from '@deck.gl/core';
 import type {LayerProps, DefaultProps, UpdateParameters, LayersList} from '@deck.gl/core';
+import {validateImageBands} from '../../_utils/image-bands.js';
+import {validateImageUnscale} from '../../_utils/image-unscale.js';
+import {ensureDefaultProps} from '../../_utils/props.js';
 import {GridCompositeLayer} from './grid-composite-layer.js';
 import type {GridCompositeLayerProps} from './grid-composite-layer.js';
 import {GridStyle} from './grid-style.js';
@@ -34,13 +37,12 @@ export class GridLayer<ExtraPropsT extends {} = {}> extends CompositeLayer<Extra
   }
 
   updateState(params: UpdateParameters<this>): void {
-    const {image, imageUnscale} = params.props;
+    const {image, imageType, imageBands, imageUnscale} = ensureDefaultProps(params.props, defaultProps);
 
     super.updateState(params);
 
-    if (image && imageUnscale && !(image.data instanceof Uint8Array || image.data instanceof Uint8ClampedArray)) {
-      throw new Error('imageUnscale can be applied to Uint8 data only');
-    }
+    validateImageUnscale(image, imageUnscale);
+    validateImageBands(image, imageType, imageBands);
 
     this.setState({props: params.props});
   }

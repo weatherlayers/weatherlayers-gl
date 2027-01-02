@@ -11,6 +11,7 @@ import {isRepeatBounds} from '../../_utils/bounds.js';
 import {bleedImageCached} from '../../_utils/bleed.js';
 import {ImageInterpolation} from '../../_utils/image-interpolation.js';
 import {ImageType} from '../../_utils/image-type.js';
+import type {ImageBands} from '../../_utils/image-bands.js';
 import type {ImageUnscale} from '../../_utils/image-unscale.js';
 import type {UnitFormat} from '../../_utils/unit-format.js';
 import {randomString} from '../../_utils/random-string.js';
@@ -38,6 +39,7 @@ type _HighLowCompositeLayerProps = CompositeLayerProps & {
   imageInterpolation: ImageInterpolation;
   imageWeight: number;
   imageType: ImageType;
+  imageBands: ImageBands;
   imageUnscale: ImageUnscale;
   imageMinValue: number | null;
   imageMaxValue: number | null;
@@ -67,6 +69,7 @@ const defaultProps: DefaultProps<HighLowCompositeLayerProps> = {
   imageInterpolation: {type: 'object', value: ImageInterpolation.CUBIC},
   imageWeight: {type: 'number', value: 0},
   imageType: {type: 'object', value: ImageType.SCALAR},
+  imageBands: {type: 'array', value: null, compare: true},
   imageUnscale: {type: 'array', value: null},
   imageMinValue: {type: 'object', value: null},
   imageMaxValue: {type: 'object', value: null},
@@ -167,7 +170,8 @@ export class HighLowCompositeLayer<ExtraPropsT extends {} = {}> extends Composit
   }
 
   updateState(params: UpdateParameters<this>): void {
-    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue, bounds, radius, unitFormat, textFormatFunction, textFontFamily, textSize, textColor, textOutlineWidth, textOutlineColor, palette, visible} = params.props;
+    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue, bounds, radius, unitFormat, textFormatFunction, textFontFamily, textSize, textColor, textOutlineWidth, textOutlineColor, palette, visible} = ensureDefaultProps(params.props, defaultProps);
+    const oldProps = ensureDefaultProps(params.oldProps, defaultProps);
 
     super.updateState(params);
 
@@ -181,35 +185,36 @@ export class HighLowCompositeLayer<ExtraPropsT extends {} = {}> extends Composit
     }
 
     if (
-      image !== params.oldProps.image ||
-      image2 !== params.oldProps.image2 ||
-      imageBleed !== params.oldProps.imageBleed ||
-      imageSmoothing !== params.oldProps.imageSmoothing ||
-      imageInterpolation !== params.oldProps.imageInterpolation ||
-      imageWeight !== params.oldProps.imageWeight ||
-      imageType !== params.oldProps.imageType ||
-      imageUnscale !== params.oldProps.imageUnscale ||
-      imageMinValue !== params.oldProps.imageMinValue ||
-      imageMaxValue !== params.oldProps.imageMaxValue ||
-      !deepEqual(bounds, params.oldProps.bounds, 1) ||
-      radius !== params.oldProps.radius ||
-      visible !== params.oldProps.visible
+      image !== oldProps.image ||
+      image2 !== oldProps.image2 ||
+      imageBleed !== oldProps.imageBleed ||
+      imageSmoothing !== oldProps.imageSmoothing ||
+      imageInterpolation !== oldProps.imageInterpolation ||
+      imageWeight !== oldProps.imageWeight ||
+      imageType !== oldProps.imageType ||
+      !deepEqual(imageBands, oldProps.imageBands, 1) ||
+      imageUnscale !== oldProps.imageUnscale ||
+      imageMinValue !== oldProps.imageMinValue ||
+      imageMaxValue !== oldProps.imageMaxValue ||
+      !deepEqual(bounds, oldProps.bounds, 1) ||
+      radius !== oldProps.radius ||
+      visible !== oldProps.visible
     ) {
       this._updateFeatures();
     }
 
-    if (palette !== params.oldProps.palette) {
+    if (palette !== oldProps.palette) {
       this._updatePalette();
     }
 
     if (
-      unitFormat !== params.oldProps.unitFormat ||
-      textFormatFunction !== params.oldProps.textFormatFunction ||
-      textFontFamily !== params.oldProps.textFontFamily ||
-      textSize !== params.oldProps.textSize ||
-      textColor !== params.oldProps.textColor ||
-      textOutlineWidth !== params.oldProps.textOutlineWidth ||
-      textOutlineColor !== params.oldProps.textOutlineColor
+      unitFormat !== oldProps.unitFormat ||
+      textFormatFunction !== oldProps.textFormatFunction ||
+      textFontFamily !== oldProps.textFontFamily ||
+      textSize !== oldProps.textSize ||
+      textColor !== oldProps.textColor ||
+      textOutlineWidth !== oldProps.textOutlineWidth ||
+      textOutlineColor !== oldProps.textOutlineColor
     ) {
       this._redrawVisibleFeatures();
     }
@@ -218,7 +223,7 @@ export class HighLowCompositeLayer<ExtraPropsT extends {} = {}> extends Composit
   }
 
   private async _updateFeatures(): Promise<void> {
-    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageType, imageUnscale, imageMinValue, imageMaxValue, imageWeight, bounds, radius} = ensureDefaultProps(this.props, defaultProps);
+    const {image, image2, imageBleed, imageSmoothing, imageInterpolation, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue, imageWeight, bounds, radius} = ensureDefaultProps(this.props, defaultProps);
     if (!image) {
       return;
     }
@@ -230,7 +235,7 @@ export class HighLowCompositeLayer<ExtraPropsT extends {} = {}> extends Composit
     const imageProperties = {
       image: bleedImageCached(image, imageBleed, repeat),
       image2: image2 ? bleedImageCached(image2, imageBleed, repeat) : null,
-      imageSmoothing, imageInterpolation, imageWeight, imageType, imageUnscale, imageMinValue, imageMaxValue,
+      imageSmoothing, imageInterpolation, imageWeight, imageType, imageBands, imageUnscale, imageMinValue, imageMaxValue,
     };
     const points = (await getHighLowPoints(imageProperties, bounds as GeoJSON.BBox, radius)).features;
 

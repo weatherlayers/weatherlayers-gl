@@ -173,7 +173,8 @@ export class FrontCompositeLayer<DataT = any, ExtraPropsT extends {} = {}> exten
   }
 
   updateState(params: UpdateParameters<this>): void {
-    const {data, getType, getPath} = params.props;
+    const {data, getType, getPath} = ensureDefaultProps<FrontCompositeLayerProps<DataT>>(params.props, defaultProps);
+    const oldProps = ensureDefaultProps<FrontCompositeLayerProps<DataT>>(params.oldProps, defaultProps);
 
     super.updateState(params);
 
@@ -190,8 +191,8 @@ export class FrontCompositeLayer<DataT = any, ExtraPropsT extends {} = {}> exten
     }
 
     if (
-      data !== params.oldProps.data ||
-      getPath !== params.oldProps.getPath
+      data !== oldProps.data ||
+      getPath !== oldProps.getPath
     ) {
       this._updateFeatures();
     }

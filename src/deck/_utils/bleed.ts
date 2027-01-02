@@ -6,7 +6,7 @@ const cache = new WeakMap<TextureData, Map<string, TextureData>>();
 /**
  * extend edge values into nodata by the given distance in pixels, to avoid eroded edges (e.g. coastlines) with interpolation
  *
- * nodata is NaN in float data, or alpha < 255 in RGBA data, see hasPixelValue
+ * nodata is NaN in all bands in float data, or alpha < 255 in uint8x4 data
  */
 export function bleedImage(image: TextureData, distance: number, repeat: boolean = false): TextureData {
   const {data, width, height} = image;
@@ -21,7 +21,15 @@ export function bleedImage(image: TextureData, distance: number, repeat: boolean
   const valueBandsCount = isFloat ? bandsCount : bandsCount - 1;
   const hasValue = new Uint8Array(pixelsCount);
   for (let i = 0; i < pixelsCount; i++) {
-    hasValue[i] = (isFloat ? !isNaN(data[i * bandsCount]) : data[i * bandsCount + 3] >= 255) ? 1 : 0;
+    if (isFloat) {
+      for (let band = 0; band < bandsCount; band++) {
+        if (!isNaN(data[i * bandsCount + band])) {
+          hasValue[i] = 1;
+        }
+      }
+    } else {
+      hasValue[i] = data[i * bandsCount + 3] >= 255 ? 1 : 0;
+    }
   }
 
   // reused to avoid allocation per pixel
