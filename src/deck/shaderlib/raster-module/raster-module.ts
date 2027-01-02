@@ -6,6 +6,7 @@ import {ImageInterpolation} from '../../_utils/image-interpolation.js';
 import {ImageType} from '../../_utils/image-type.js';
 import {getImageTextureBands} from '../../_utils/image-bands.js';
 import type {ImageBands, ImageTextureBands} from '../../_utils/image-bands.js';
+import {getImageDownscaleResolution} from '../../_utils/pixel.js';
 import sourceCode from './raster-module.glsl.js';
 
 export type RasterModuleProps = {
@@ -29,7 +30,7 @@ export type RasterModuleProps = {
 
 type RasterModuleUniforms = {
   imageResolution: [number, number];
-  imageSmoothing: number;
+  imageDownscaleResolution: [number, number];
   imageInterpolation: number;
   imageWeight: number;
   imageType: number;
@@ -55,7 +56,7 @@ function getUniforms(props: Partial<RasterModuleProps> = {}): Partial<RasterModu
     imageTexture: props.imageTexture,
     imageTexture2: props.imageTexture2,
     imageResolution: props.imageTexture ? [props.imageTexture.width, props.imageTexture.height] : [0, 0],
-    imageSmoothing: props.imageSmoothing ?? 0,
+    imageDownscaleResolution: props.imageTexture ? getImageDownscaleResolution(props.imageTexture.width, props.imageTexture.height, props.imageSmoothing ?? 0) : [0, 0], // smooth by downscaling resolution
     imageInterpolation: Object.values(ImageInterpolation).indexOf(props.imageInterpolation ?? ImageInterpolation.NEAREST),
     imageWeight: props.imageTexture2 !== props.imageTexture && props.imageWeight ? props.imageWeight : 0,
     imageType: Object.values(ImageType).indexOf(props.imageType ?? ImageType.SCALAR),
@@ -78,7 +79,7 @@ export const rasterModule = {
   fs: sourceCode,
   uniformTypes: {
     imageResolution: 'vec2<f32>',
-    imageSmoothing: 'f32',
+    imageDownscaleResolution: 'vec2<f32>',
     imageInterpolation: 'f32',
     imageWeight: 'f32',
     imageType: 'f32',

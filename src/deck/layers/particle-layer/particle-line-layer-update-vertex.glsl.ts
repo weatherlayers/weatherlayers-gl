@@ -195,11 +195,7 @@ void main() {
   }
 
   vec2 uv = getUV(sourcePosition + sourcePosition64Low); // imageTexture is in COORDINATE_SYSTEM.LNGLAT, no coordinate conversion needed
-
-  // smooth by downscaling resolution
-  vec2 imageDownscaleResolution = getImageDownscaleResolution(raster.imageResolution, raster.imageSmoothing);
-
-  vec4 pixel = getPixelBands(getPixelInterpolate(imageTexture, imageTexture2, imageDownscaleResolution, raster.imageInterpolation, raster.imageWeight, bool(bitmap2.isRepeatBounds), uv), raster.imageTextureBands);
+  vec4 pixel = getPixelBands(getPixelInterpolate(imageTexture, imageTexture2, raster.imageDownscaleResolution, raster.imageInterpolation, raster.imageWeight, bool(bitmap2.isRepeatBounds), uv), raster.imageTextureBands);
   if (!hasPixelValue(pixel, raster.imageUnscale)) {
     // drop nodata
     setTargetPosition(sourcePosition, sourcePosition64Low);
