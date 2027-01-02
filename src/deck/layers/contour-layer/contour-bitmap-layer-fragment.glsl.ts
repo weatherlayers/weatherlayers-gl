@@ -19,7 +19,10 @@ out vec4 fragColor;
 void main(void) {
   vec2 uv = getUVWithCoordinateConversion(vTexCoord, vTexPos);
   
-  vec4 pixel = getPixelBands(getPixelSmoothInterpolate(imageTexture, imageTexture2, raster.imageResolution, raster.imageSmoothing, raster.imageInterpolation, raster.imageWeight, bool(bitmap2.isRepeatBounds), uv), raster.imageTextureBands);
+  // smooth by downscaling resolution
+  vec2 imageDownscaleResolution = getImageDownscaleResolution(raster.imageResolution, raster.imageSmoothing);
+
+  vec4 pixel = getPixelBands(getPixelInterpolate(imageTexture, imageTexture2, imageDownscaleResolution, raster.imageInterpolation, raster.imageWeight, bool(bitmap2.isRepeatBounds), uv), raster.imageTextureBands);
   if (!hasPixelValue(pixel, raster.imageUnscale)) {
     // drop nodata
     discard;

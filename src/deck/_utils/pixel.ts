@@ -130,12 +130,3 @@ export function getImageDownscaleResolution(width: number, height: number, image
   const imageDownscaleResolutionFactor = 1 + Math.max(0, imageSmoothing);
   return [width / imageDownscaleResolutionFactor, height / imageDownscaleResolutionFactor];
 }
-
-export function getPixelSmoothInterpolate(image: TextureData, image2: TextureData | null, imageSmoothing: number, imageInterpolation: ImageInterpolation, imageWeight: number, isRepeatBounds: boolean, uvX: number, uvY: number): number[] {
-  const {width, height} = image;
-
-  // smooth by downscaling resolution
-  const imageDownscaleResolution = getImageDownscaleResolution(width, height, imageSmoothing);
-
-  return getPixelInterpolate(image, image2, imageDownscaleResolution, imageInterpolation, imageWeight, isRepeatBounds, uvX, uvY);
-}
