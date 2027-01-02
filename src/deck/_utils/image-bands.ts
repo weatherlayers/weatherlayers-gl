@@ -6,9 +6,9 @@ export type ScalarBands = [magnitude: number];
 export type VectorBands = [u: number, v: number];
 export type ImageBands = ScalarBands | VectorBands | null;
 
-export type TextureBands = [x: number, y: number];
+export type ImageTextureBands = [x: number, y: number];
 
-export function getTextureBands(imageType: ImageType, imageBands: ImageBands): TextureBands {
+export function getImageTextureBands(imageType: ImageType, imageBands: ImageBands): ImageTextureBands {
   if (imageBands) {
     return [imageBands[0], imageBands[1] ?? 0];
   } else {

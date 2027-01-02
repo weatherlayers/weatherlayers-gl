@@ -13,9 +13,9 @@ bool isNaN(float value) {
 }
 
 // move the selected bands to the beginning, keep alpha
-vec4 getPixelBands(vec4 pixel, vec2 textureBands) {
-  float value1 = pixel[int(textureBands.x) - 1];
-  float value2 = textureBands.y > 0. ? pixel[int(textureBands.y) - 1] : 0.;
+vec4 getPixelBands(vec4 pixel, vec2 imageTextureBands) {
+  float value1 = pixel[int(imageTextureBands.x) - 1];
+  float value2 = imageTextureBands.y > 0. ? pixel[int(imageTextureBands.y) - 1] : 0.;
   return vec4(value1, value2, 0., pixel.a);
 }
 
