@@ -1,12 +1,11 @@
 import {ImageType} from './image-type.js';
 import type {TextureData} from './texture-data.js';
 
-// numbered from 1, same as in GDAL
+// bands are indexed from 1, same as in GDAL, 0 is a missing band
 export type ScalarBands = [magnitude: number];
 export type VectorBands = [u: number, v: number];
 export type ImageBands = ScalarBands | VectorBands | null;
 
-// 0 is a missing band
 export type TextureBands = [x: number, y: number];
 
 export function getTextureBands(imageType: ImageType, imageBands: ImageBands): TextureBands {
