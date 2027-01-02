@@ -195,7 +195,7 @@ void main() {
   }
 
   vec2 uv = getUV(sourcePosition + sourcePosition64Low); // imageTexture is in COORDINATE_SYSTEM.LNGLAT, no coordinate conversion needed
-  vec4 pixel = getPixelBands(getPixelSmoothInterpolate(imageTexture, imageTexture2, raster.imageResolution, raster.imageSmoothing, raster.imageInterpolation, raster.imageWeight, bool(bitmap2.isRepeatBounds), uv), raster.imageBands);
+  vec4 pixel = getPixelBands(getPixelSmoothInterpolate(imageTexture, imageTexture2, raster.imageResolution, raster.imageSmoothing, raster.imageInterpolation, raster.imageWeight, bool(bitmap2.isRepeatBounds), uv), raster.imageTextureBands);
   if (!hasPixelValue(pixel, raster.imageUnscale)) {
     // drop nodata
     setTargetPosition(sourcePosition, sourcePosition64Low);

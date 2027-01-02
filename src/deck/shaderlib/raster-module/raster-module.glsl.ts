@@ -8,7 +8,7 @@ layout(std140) uniform rasterUniforms {
   float imageInterpolation;
   float imageWeight;
   float imageType;
-  vec2 imageBands;
+  vec2 imageTextureBands;
   vec2 imageUnscale;
   float imageMinValue;
   float imageMaxValue;

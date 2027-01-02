@@ -33,7 +33,7 @@ type RasterModuleUniforms = {
   imageInterpolation: number;
   imageWeight: number;
   imageType: number;
-  imageBands: ImageTextureBands;
+  imageTextureBands: ImageTextureBands;
   imageUnscale: [number, number];
   imageMinValue: number;
   imageMaxValue: number;
@@ -59,7 +59,7 @@ function getUniforms(props: Partial<RasterModuleProps> = {}): Partial<RasterModu
     imageInterpolation: Object.values(ImageInterpolation).indexOf(props.imageInterpolation ?? ImageInterpolation.NEAREST),
     imageWeight: props.imageTexture2 !== props.imageTexture && props.imageWeight ? props.imageWeight : 0,
     imageType: Object.values(ImageType).indexOf(props.imageType ?? ImageType.SCALAR),
-    imageBands: getImageTextureBands(props.imageType ?? ImageType.SCALAR, props.imageBands ?? null),
+    imageTextureBands: getImageTextureBands(props.imageType ?? ImageType.SCALAR, props.imageBands ?? null),
     imageUnscale: props.imageUnscale ?? [0, 0],
     imageMinValue: props.imageMinValue ?? Number.MIN_SAFE_INTEGER,
     imageMaxValue: props.imageMaxValue ?? Number.MAX_SAFE_INTEGER,
@@ -82,7 +82,7 @@ export const rasterModule = {
     imageInterpolation: 'f32',
     imageWeight: 'f32',
     imageType: 'f32',
-    imageBands: 'vec2<f32>',
+    imageTextureBands: 'vec2<f32>',
     imageUnscale: 'vec2<f32>',
     imageMinValue: 'f32',
     imageMaxValue: 'f32',
