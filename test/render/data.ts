@@ -1,3 +1,4 @@
+import type {ScalarBands, VectorBands} from '../../src/deck/_utils/image-bands.js';
 import {ImageType} from '../../src/deck/_utils/image-type.js';
 import type {TextureData} from '../../src/deck/_utils/texture-data.js';
 import type {Palette} from 'cpt2js';
@@ -134,11 +135,11 @@ const COMBINED_UINT8X3_IMAGE = createUint8x3Image(createCombinedUint8x4Image(cre
 const COMBINED_UINT8X4_IMAGE = createCombinedUint8x4Image(createVectorImage(), createScalarImage());
 const COMBINED_FLOAT32X3_IMAGE = createCombinedFloat32x3Image(createVectorImage(), createScalarImage());
 const COMBINED_FLOAT16X3_IMAGE = createFloat16Image(COMBINED_FLOAT32X3_IMAGE);
-export const COMBINED_VECTOR_UINT8X3_PROPS = {...VECTOR_UINT8X4_PROPS, image: COMBINED_UINT8X3_IMAGE, imageBands: [2, 1] as [number, number]};
-export const COMBINED_VECTOR_UINT8X4_PROPS = {...VECTOR_UINT8X4_PROPS, image: COMBINED_UINT8X4_IMAGE, imageBands: [2, 1] as [number, number]};
-export const COMBINED_VECTOR_FLOAT16X3_PROPS = {...VECTOR_FLOAT16X2_PROPS, image: COMBINED_FLOAT16X3_IMAGE, imageBands: [2, 1] as [number, number]};
-export const COMBINED_VECTOR_FLOAT32X3_PROPS = {...VECTOR_FLOAT32X2_PROPS, image: COMBINED_FLOAT32X3_IMAGE, imageBands: [2, 1] as [number, number]};
-export const COMBINED_SCALAR_UINT8X3_PROPS = {...SCALAR_UINT8X4_PROPS, image: COMBINED_UINT8X3_IMAGE, imageBands: [3] as [number]};
-export const COMBINED_SCALAR_UINT8X4_PROPS = {...SCALAR_UINT8X4_PROPS, image: COMBINED_UINT8X4_IMAGE, imageBands: [3] as [number]};
-export const COMBINED_SCALAR_FLOAT16X3_PROPS = {...SCALAR_FLOAT16X1_PROPS, image: COMBINED_FLOAT16X3_IMAGE, imageBands: [3] as [number]};
-export const COMBINED_SCALAR_FLOAT32X3_PROPS = {...SCALAR_FLOAT32X1_PROPS, image: COMBINED_FLOAT32X3_IMAGE, imageBands: [3] as [number]};
+export const COMBINED_VECTOR_UINT8X3_PROPS = {...VECTOR_UINT8X4_PROPS, image: COMBINED_UINT8X3_IMAGE, imageBands: [2, 1] as VectorBands};
+export const COMBINED_VECTOR_UINT8X4_PROPS = {...VECTOR_UINT8X4_PROPS, image: COMBINED_UINT8X4_IMAGE, imageBands: [2, 1] as VectorBands};
+export const COMBINED_VECTOR_FLOAT16X3_PROPS = {...VECTOR_FLOAT16X2_PROPS, image: COMBINED_FLOAT16X3_IMAGE, imageBands: [2, 1] as VectorBands};
+export const COMBINED_VECTOR_FLOAT32X3_PROPS = {...VECTOR_FLOAT32X2_PROPS, image: COMBINED_FLOAT32X3_IMAGE, imageBands: [2, 1] as VectorBands};
+export const COMBINED_SCALAR_UINT8X3_PROPS = {...SCALAR_UINT8X4_PROPS, image: COMBINED_UINT8X3_IMAGE, imageBands: [3] as ScalarBands};
+export const COMBINED_SCALAR_UINT8X4_PROPS = {...SCALAR_UINT8X4_PROPS, image: COMBINED_UINT8X4_IMAGE, imageBands: [3] as ScalarBands};
+export const COMBINED_SCALAR_FLOAT16X3_PROPS = {...SCALAR_FLOAT16X1_PROPS, image: COMBINED_FLOAT16X3_IMAGE, imageBands: [3] as ScalarBands};
+export const COMBINED_SCALAR_FLOAT32X3_PROPS = {...SCALAR_FLOAT32X1_PROPS, image: COMBINED_FLOAT32X3_IMAGE, imageBands: [3] as ScalarBands};
