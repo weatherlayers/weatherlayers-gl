@@ -22,10 +22,8 @@ export function getRasterPoints(imageProperties: ImageProperties, bounds: GeoJSO
   const {width, height} = image;
   const project = getProjectFunction(width, height, bounds);
 
-  // smooth by downscaling resolution
-  const imageDownscaleResolution = getImageDownscaleResolution(width, height, imageSmoothing);
-
   const isRepeatBoundsCache = isRepeatBounds(bounds);
+  const imageDownscaleResolution = getImageDownscaleResolution(width, height, imageSmoothing);
   const imageTextureBands = getImageTextureBands(imageType, imageBands);
 
   const rasterPoints = positions.map(position => {
@@ -77,10 +75,8 @@ export function getRasterMagnitudeData(imageProperties: ImageProperties, bounds:
   // TODO: move getRasterMagnitudeData to GPU
   const effectiveImageInterpolation = imageInterpolation !== ImageInterpolation.NEAREST ? ImageInterpolation.NEAREST : imageInterpolation;
 
-  // smooth by downscaling resolution
-  const imageDownscaleResolution = getImageDownscaleResolution(width, height, imageSmoothing);
-
   const isRepeatBoundsCache = isRepeatBounds(bounds);
+  const imageDownscaleResolution = getImageDownscaleResolution(width, height, imageSmoothing);
   const imageTextureBands = getImageTextureBands(imageType, imageBands);
 
   const magnitudeData = new Float32Array(width * height);

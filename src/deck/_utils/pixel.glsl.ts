@@ -100,12 +100,4 @@ vec4 getPixelInterpolate(sampler2D image, sampler2D image2, vec2 imageDownscaleR
     return getPixelFilter(image, imageDownscaleResolution, imageInterpolation, isRepeatBounds, uvWithOffset);
   }
 }
-
-vec4 getPixelSmoothInterpolate(sampler2D image, sampler2D image2, vec2 imageResolution, float imageSmoothing, float imageInterpolation, float imageWeight, bool isRepeatBounds, vec2 uv) {
-  // smooth by downscaling resolution
-  float imageDownscaleResolutionFactor = 1. + max(0., imageSmoothing);
-  vec2 imageDownscaleResolution = imageResolution / imageDownscaleResolutionFactor;
-
-  return getPixelInterpolate(image, image2, imageDownscaleResolution, imageInterpolation, imageWeight, isRepeatBounds, uv);
-}
 `;

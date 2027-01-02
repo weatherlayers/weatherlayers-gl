@@ -4,7 +4,7 @@ uniform sampler2D imageTexture2;
 
 layout(std140) uniform rasterUniforms {
   vec2 imageResolution;
-  float imageSmoothing;
+  vec2 imageDownscaleResolution;
   float imageInterpolation;
   float imageWeight;
   float imageType;
