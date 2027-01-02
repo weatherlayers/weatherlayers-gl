@@ -1,18 +1,18 @@
 import assert from 'node:assert';
 import test from 'node:test';
 
-import {getImageBands, validateImageBands} from './image-bands.js';
+import {getTextureBands, validateImageBands} from './image-bands.js';
 import {ImageType} from './image-type.js';
 
-test('getImageBands', async t => {
+test('getTextureBands', async t => {
   await t.test('returns the first bands by default', () => {
-    assert.deepStrictEqual(getImageBands(ImageType.SCALAR, null), [1, 0]);
-    assert.deepStrictEqual(getImageBands(ImageType.VECTOR, null), [1, 2]);
+    assert.deepStrictEqual(getTextureBands(ImageType.SCALAR, null), [1, 0]);
+    assert.deepStrictEqual(getTextureBands(ImageType.VECTOR, null), [1, 2]);
   });
 
   await t.test('returns the selected bands', () => {
-    assert.deepStrictEqual(getImageBands(ImageType.SCALAR, [3]), [3, 0]);
-    assert.deepStrictEqual(getImageBands(ImageType.VECTOR, [2, 3]), [2, 3]);
+    assert.deepStrictEqual(getTextureBands(ImageType.SCALAR, [3]), [3, 0]);
+    assert.deepStrictEqual(getTextureBands(ImageType.VECTOR, [2, 3]), [2, 3]);
   });
 });
 

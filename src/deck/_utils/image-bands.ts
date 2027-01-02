@@ -6,8 +6,10 @@ export type ScalarBands = [magnitude: number];
 export type VectorBands = [u: number, v: number];
 export type ImageBands = ScalarBands | VectorBands | null;
 
-// the second band is 0 in scalar data
-export function getImageBands(imageType: ImageType, imageBands: ImageBands): [band1: number, band2: number] {
+// band2 is 0 in scalar data
+export type TextureBands = [band1: number, band2: number];
+
+export function getTextureBands(imageType: ImageType, imageBands: ImageBands): TextureBands {
   if (imageBands) {
     return [imageBands[0], imageBands[1] ?? 0];
   } else {
