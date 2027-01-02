@@ -61,7 +61,7 @@ const defaultProps: DefaultProps<ContourBitmapLayerProps> = {
   imageMaxValue: {type: 'object', value: null},
   bounds: {type: 'array', value: [-180, -90, 180, 90], compare: true},
   minZoom: {type: 'object', value: null},
-  maxZoom: {type: 'object', value: 10}, // drop rendering artifacts in high zoom levels due to a low precision
+  maxZoom: {type: 'object', value: 13}, // drop rendering artifacts in high zoom levels due to a low precision
 
   palette: {type: 'object', value: null},
   color: {type: 'color', value: DEFAULT_LINE_COLOR},

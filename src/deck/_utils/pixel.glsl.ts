@@ -1,4 +1,7 @@
 export default /* glsl */ `\
+// subtracted from pixels before interpolation, to not lose precision of small differences between large values
+vec4 pixelReference = vec4(0.);
+
 // read the nearest texel without a sampler, because float textures can't be filtered in WebGPU
 vec4 getPixel(sampler2D image, vec2 imageDownscaleResolution, bool isRepeatBounds, vec2 iuv, vec2 offset) {
   vec2 uv = (iuv + offset + 0.5) / imageDownscaleResolution;
@@ -13,7 +16,7 @@ vec4 getPixel(sampler2D image, vec2 imageDownscaleResolution, bool isRepeatBound
   position += 1. / 512.;
 
   ivec2 pixelPosition = clamp(ivec2(floor(position)), ivec2(0), imageResolution - 1);
-  return texelFetch(image, pixelPosition, 0);
+  return texelFetch(image, pixelPosition, 0) - pixelReference;
 }
 
 // cubic B-spline
