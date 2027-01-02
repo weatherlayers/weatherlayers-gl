@@ -120,9 +120,25 @@ function createCombinedUint8x4Image(vectorImage: TextureData, scalarImage: Textu
   return {...vectorImage, data};
 }
 
+function createCombinedFloat32x3Image(vectorImage: TextureData, scalarImage: TextureData): TextureData {
+  const data = new Float32Array(scalarImage.data.length * 3);
+  for (let i = 0; i < scalarImage.data.length; i++) {
+    data[i * 3] = vectorImage.data[i * 2 + 1];
+    data[i * 3 + 1] = vectorImage.data[i * 2];
+    data[i * 3 + 2] = scalarImage.data[i];
+  }
+  return {...vectorImage, data};
+}
+
 const COMBINED_UINT8X3_IMAGE = createUint8x3Image(createCombinedUint8x4Image(createVectorImage({nodata: false}), createScalarImage({nodata: false})));
 const COMBINED_UINT8X4_IMAGE = createCombinedUint8x4Image(createVectorImage(), createScalarImage());
+const COMBINED_FLOAT32X3_IMAGE = createCombinedFloat32x3Image(createVectorImage(), createScalarImage());
+const COMBINED_FLOAT16X3_IMAGE = createFloat16Image(COMBINED_FLOAT32X3_IMAGE);
 export const COMBINED_VECTOR_UINT8X3_PROPS = {...VECTOR_UINT8X4_PROPS, image: COMBINED_UINT8X3_IMAGE, imageBands: [2, 1] as [number, number]};
 export const COMBINED_VECTOR_UINT8X4_PROPS = {...VECTOR_UINT8X4_PROPS, image: COMBINED_UINT8X4_IMAGE, imageBands: [2, 1] as [number, number]};
+export const COMBINED_VECTOR_FLOAT16X3_PROPS = {...VECTOR_FLOAT16X2_PROPS, image: COMBINED_FLOAT16X3_IMAGE, imageBands: [2, 1] as [number, number]};
+export const COMBINED_VECTOR_FLOAT32X3_PROPS = {...VECTOR_FLOAT32X2_PROPS, image: COMBINED_FLOAT32X3_IMAGE, imageBands: [2, 1] as [number, number]};
 export const COMBINED_SCALAR_UINT8X3_PROPS = {...SCALAR_UINT8X4_PROPS, image: COMBINED_UINT8X3_IMAGE, imageBands: [3] as [number]};
 export const COMBINED_SCALAR_UINT8X4_PROPS = {...SCALAR_UINT8X4_PROPS, image: COMBINED_UINT8X4_IMAGE, imageBands: [3] as [number]};
+export const COMBINED_SCALAR_FLOAT16X3_PROPS = {...SCALAR_FLOAT16X1_PROPS, image: COMBINED_FLOAT16X3_IMAGE, imageBands: [3] as [number]};
+export const COMBINED_SCALAR_FLOAT32X3_PROPS = {...SCALAR_FLOAT32X1_PROPS, image: COMBINED_FLOAT32X3_IMAGE, imageBands: [3] as [number]};

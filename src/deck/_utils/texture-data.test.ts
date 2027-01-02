@@ -102,4 +102,12 @@ test('loadTextureData', async t => {
     assert.deepStrictEqual([...data], [1.5, NaN, 1000]);
     assert.deepStrictEqual([width, height], [3, 1]);
   });
+
+  await t.test('loads float32x3 GeoTIFF', async () => {
+    const url = await createGeotiffUrl(new Float32Array([1, 2, 3, -9999, -9999, -9999]), 3, -9999);
+    const {data, width, height} = await loadTextureData(url, {cache: false});
+    assert.ok(data instanceof Float32Array);
+    assert.deepStrictEqual([...data], [1, 2, 3, NaN, NaN, NaN]);
+    assert.deepStrictEqual([width, height], [2, 1]);
+  });
 });

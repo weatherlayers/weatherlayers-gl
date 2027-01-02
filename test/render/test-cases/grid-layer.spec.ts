@@ -1,7 +1,7 @@
 import {beforeAll} from 'vitest';
 import {GridLayer, GridStyle} from '../../../src/deck/layers/grid-layer/grid-layer.js';
 import type {GridLayerProps} from '../../../src/deck/layers/grid-layer/grid-layer.js';
-import {COMBINED_VECTOR_UINT8X3_PROPS, COMBINED_VECTOR_UINT8X4_PROPS, ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, LOCAL_BOUNDS, SCALAR_UINT8X1_PROPS, SCALAR_UINT8X4_PROPS, SCALAR_FLOAT16X1_PROPS, SCALAR_FLOAT32X1_PROPS, VECTOR_UINT8X2_PROPS, VECTOR_UINT8X4_PROPS, VECTOR_FLOAT16X2_PROPS, VECTOR_FLOAT32X2_PROPS, VECTOR_PALETTE, VIEW_STATE} from '../data.js';
+import {COMBINED_VECTOR_UINT8X3_PROPS, COMBINED_VECTOR_UINT8X4_PROPS, COMBINED_VECTOR_FLOAT32X3_PROPS, ANTIMERIDIAN_VIEW_STATE, GLOBAL_BOUNDS, LOCAL_BOUNDS, SCALAR_UINT8X1_PROPS, SCALAR_UINT8X4_PROPS, SCALAR_FLOAT16X1_PROPS, SCALAR_FLOAT32X1_PROPS, VECTOR_UINT8X2_PROPS, VECTOR_UINT8X4_PROPS, VECTOR_FLOAT16X2_PROPS, VECTOR_FLOAT32X2_PROPS, VECTOR_PALETTE, VIEW_STATE} from '../data.js';
 import {defaultOnAfterRender, waitForLayer} from '../deck-test-utils.js';
 import type {OnAfterRender, TestCase} from '../deck-test-utils.js';
 import {loadTestFont, TEST_FONT_FAMILY} from '../font.js';
@@ -122,6 +122,11 @@ const testCases: TestCase[] = [
     name: 'grid-layer-arrow-image-bands.vector.uint8x4',
     viewState: VIEW_STATE,
     layers: [createLayer(COMBINED_VECTOR_UINT8X4_PROPS)],
+  },
+  {
+    name: 'grid-layer-arrow-image-bands.vector.float32x3',
+    viewState: VIEW_STATE,
+    layers: [createLayer(COMBINED_VECTOR_FLOAT32X3_PROPS)],
   },
 ].map(testCase => ({onAfterRender: waitForLayer('grid-composite-icon'), ...testCase}));
 
