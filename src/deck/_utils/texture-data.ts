@@ -55,7 +55,7 @@ function maskUint8Data(data: Uint8Array | Uint8ClampedArray, bandsCount: number,
 }
 
 // expand uint8x2, uint8x3 with alpha in the last band to uint8x4, same as in PNG
-function expandUint8Data(data: Uint8Array | Uint8ClampedArray, bandsCount: number): Uint8Array | Uint8ClampedArray {
+function expandUint8DataWithAlpha(data: Uint8Array | Uint8ClampedArray, bandsCount: number): Uint8Array | Uint8ClampedArray {
   if (bandsCount !== 2 && bandsCount !== 3) {
     return data;
   }
@@ -172,7 +172,7 @@ async function loadGeotiff(url: string, options?: LoadOptions): Promise<TextureD
   if (isUint8) {
     // alpha has priority over nodata
     if (hasAlpha) {
-      data = expandUint8Data(typedData, bandsCount);
+      data = expandUint8DataWithAlpha(typedData, bandsCount);
     } else if (nodata != undefined) {
       data = maskUint8Data(typedData, bandsCount, nodata);
     }
